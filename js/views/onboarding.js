@@ -26,9 +26,8 @@ export function show(root, { go, param }) {
       h('div', { class: 'logo', lang: 'ja' }, '道'),
       h('h1', null, 'Michi'),
       h('p', null, 'Japanese from the very first sound to reading, listening, speaking and writing, in sittings as short or long as you like.'),
-      button('Start', why),
-      cloud.configured() ? button('I already have an account', () => cloud.signIn()
-        .catch(err => toast(err.message)), 'ghost') : null,
+      cloud.configured() ? button('Continue with Google', () => cloud.signIn().catch(err => toast(err.message))) : null,
+      button(cloud.configured() ? 'Try without an account' : 'Start', why, cloud.configured() ? 'ghost' : 'primary'),
     );
   }
 
