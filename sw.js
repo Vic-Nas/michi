@@ -1,7 +1,7 @@
 // Offline support. Online, the network always wins, so updates arrive at once; the copy kept
 // here is used when the network is missing or slow.
 
-const CACHE = 'michi-v11';
+const CACHE = 'michi-v12';
 const FOREVER = /cdn\.jsdelivr\.net\/gh\/KanjiVG|www\.gstatic\.com\/firebasejs\/|\/data\/strokes\//;
 
 const SHELL = [

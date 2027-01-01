@@ -183,7 +183,8 @@ export function sync() {
     await pull();
     if (first) state.docIds().forEach(id => dirty.add(id));
     await flush();
-    if (first) await fb.F.setDoc(ref('users', user.uid), summary());
+    // Written on every opening, so the owner page knows who signed up before they practise.
+    if (!status.lastSync) await fb.F.setDoc(ref('users', user.uid), summary());
     status.lastSync = Date.now();
     status.error = '';
   })().finally(() => { syncing = null; });
@@ -223,7 +224,7 @@ function summary() {
   return {
     name: String(user.displayName ?? '').slice(0, 100),
     email: String(user.email ?? '').slice(0, 200),
-    createdAt: profile.createdAt ?? Date.now(),
+    createdAt: profile.createdAt ?? (Date.parse(user.metadata?.creationTime ?? '') || Date.now()),
     lastActive: Date.now(),
     lastStudyDay: days.filter(([, t]) => t.n > 0).at(-1)?.[0] ?? '',
     minutes7: Math.round(days.filter(([k]) => k >= since).reduce((s, [, t]) => s + t.ms, 0) / 60000),
