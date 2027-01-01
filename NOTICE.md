@@ -10,5 +10,21 @@ from other people and keeps its own licence.
 - Firebase JavaScript SDK, © Google, Apache License 2.0. Loaded from Google's servers when
   accounts are set up.
 
-The course text, explanations and stories in `content/` were written for Michi and are
-covered by [LICENSE](LICENSE).
+## Open data in the course
+
+`content/stage3.json` to `content/stage6.json`, `content/sentences/` are adapted from open data and are available under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as that data requires:
+
+- [OpenJLPT](https://github.com/evanclan/OpenJLPT) (CC BY-SA 4.0), which uses
+  [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) and
+  [KANJIDIC2](https://www.edrdg.org/wiki/KANJIDIC_Project.html) (Electronic Dictionary Research
+  and Development Group, CC BY-SA 4.0),
+  [Jonathan Waller's JLPT lists](https://www.tanos.co.uk/jlpt/) (CC BY), and
+  [Tatoeba](https://tatoeba.org) sentences (CC BY 2.0 FR).
+- Changes made to that data: entries already taught in stages 0 to 2 left out, vulgar and
+  unsuitable entries and sentences filtered out, entries regrouped into units and lessons,
+  sentences tagged with the words they use, and ordering exercises derived from examples. See
+  `tools/import_openjlpt.py`.
+
+The lessons, explanations and stories of stages 0 to 2 (`content/units/`) were written for
+Michi and are covered by [LICENSE](LICENSE).

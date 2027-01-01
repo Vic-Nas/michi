@@ -29,9 +29,13 @@ export function cardOf(it, skill) {
   return state.card(it.unit, cardId(it.id, skill));
 }
 
+/** How many recognition questions a grammar point has: gap fills, or else its examples. */
+export const pickCount = it => (it.pick ?? it.examples ?? []).length;
+
 const hasData = (it, skill) => {
   if (it.type === 'kana' && skill === 'write') return it.jp.length === 1;
   if (it.type !== 'grammar') return true;
+  if (skill === 'pick') return pickCount(it) > 0;
   return (it[skill]?.length ?? 0) > 0;
 };
 

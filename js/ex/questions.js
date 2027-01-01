@@ -12,20 +12,32 @@ const CONFUSABLE = ['あお', 'いり', 'こに', 'さきち', 'ぬめねれわ'
 
 const alike = ch => CONFUSABLE.filter(g => g.includes(ch)).join('').replace(ch, '');
 
-/** Other items to draw wrong answers from: look-alikes first, then known ones, then neighbours. */
+/** A few different entries picked at random, without shuffling the whole list. */
+function pickSome(list, count, random, fits = () => true) {
+  const out = new Set();
+  for (let tries = 0; out.size < count && tries < count * 20; tries++) {
+    const x = list[Math.floor(random() * list.length)];
+    if (x !== undefined && fits(x)) out.add(x);
+  }
+  return [...out];
+}
+
+/** Other items to draw wrong answers from: look-alikes first, then neighbours, then anything. */
 export function distractors(it, label, count, random) {
-  const same = [...course.items.values()].filter(x => x.type === it.type && x.id !== it.id);
+  const all = course.byType[it.type];
   const twins = alike(it.jp);
+  const near = [it.unit, course.units[it.order - 1]?.id, course.units[it.order + 1]?.id]
+    .flatMap(id => unitById(id)?.items ?? []).filter(x => x.type === it.type);
   const ranked = [
-    ...shuffle(same.filter(x => twins.includes(x.jp)), random),
-    ...shuffle(same.filter(x => srs.introduced(x) || x.unit === it.unit), random),
-    ...shuffle(same.filter(x => Math.abs(x.order - it.order) <= 2), random),
-    ...shuffle(same, random),
+    ...(twins ? shuffle(all.filter(x => twins.includes(x.jp)), random) : []),
+    ...shuffle(near.filter(x => srs.introduced(x) || x.unit === it.unit), random),
+    ...shuffle(near, random),
+    ...pickSome(all, count * 4, random),
   ];
   // Compare what is actually shown: readings above kanji can be hidden.
   const shown = x => plain(String(label(x))).toLowerCase();
   const answer = shown(it);
-  return uniqueBy(ranked, shown).filter(x => shown(x) !== answer).slice(0, count);
+  return uniqueBy(ranked, shown).filter(x => x.id !== it.id && shown(x) !== answer).slice(0, count);
 }
 
 function options(it, label, random) {
@@ -36,11 +48,25 @@ function options(it, label, random) {
 /** A taught word that contains the kanji, for asking its reading in context. */
 export function wordWith(it) {
   if (it.example) return { jp: it.example[0], en: it.example[1] };
-  const found = [...course.items.values()].find(w => w.type === 'word' && plain(w.jp).includes(it.jp));
+  const found = course.byType.word.find(w => plain(w.jp).includes(it.jp));
   return found ? { jp: found.jp, en: found.en } : null;
 }
 
 const drill = (it, kind, n) => it[kind][(n ?? 0) % it[kind].length];
+
+/** For points without hand-made gap fills: read an example and say what it means. */
+function meaningOfExample(it, base, step, random) {
+  const [sentence, en] = drill(it, 'examples', step.n ?? Math.floor(random() * it.examples.length));
+  // Two translations from the same point, so the pattern alone does not give the answer away.
+  const same = shuffle(it.examples.map(e => e[1]).filter(x => x !== en), random).slice(0, 2);
+  const others = pickSome(course.byType.grammar, 6, random, g => g.id !== it.id && g.examples?.length)
+    .map(g => g.examples[0][1]);
+  const wrong = uniqueBy([...same, ...others], x => x).filter(x => x !== en).slice(0, 3);
+  return {
+    ...base, format: 'choose', ask: 'What does this mean?', sentence, say: sentence, model: en,
+    options: shuffle([{ label: en, correct: true }, ...wrong.map(w => ({ label: w, correct: false }))], random),
+  };
+}
 
 export function build(step) {
   const it = itemById(step.item);
@@ -58,6 +84,7 @@ export function build(step) {
       const [en, accept] = drill(it, 'make', step.n);
       return { ...base, prompt: en, accept, model: accept[0] };
     }
+    if (!it.pick) return meaningOfExample(it, base, step, random);
     const n = step.n ?? Math.floor(random() * it.pick.length);
     const [sentence, answer, wrong, en] = drill(it, 'pick', n);
     return {
@@ -85,7 +112,8 @@ export function build(step) {
     if (it.type === 'word') {
       if (skill === 'hear') {
         // Words that sound alike would both be right, so keep them out.
-        const alikeSound = new Set([...course.items.values()].filter(x => x.type === 'word' && x.id !== it.id && soundOf(x.kana) === soundOf(it.kana)).map(x => x.en));
+        const sound = soundOf(it.kana);
+        const alikeSound = new Set(course.byType.word.filter(x => x.id !== it.id && soundOf(x.kana) === sound).map(x => x.en));
         return { ...q, ask: 'What does this mean?', audio: it.kana, options: options(it, x => x.en, random).filter(o => o.correct || !alikeSound.has(o.label)), model: `${plain(it.jp)}: ${it.en}` };
       }
       if (skill === 'say') return { ...q, ask: 'Which is it in Japanese?', big: it.en, options: options(it, x => x.jp, random), model: it.jp };
@@ -94,8 +122,8 @@ export function build(step) {
     // Kanji.
     const w = wordWith(it);
     if (skill === 'read' && w) {
-      const pool = [...course.items.values()].filter(x => x.type === 'word' && plain(x.jp) !== plain(w.jp) && [...plain(x.jp)].some(isKanji));
-      const wrong = uniqueBy(shuffle(pool, random), x => x.kana).filter(x => x.kana !== reading(w.jp)).slice(0, 3);
+      const other = x => plain(x.jp) !== plain(w.jp) && x.kana !== reading(w.jp) && [...plain(x.jp)].some(isKanji);
+      const wrong = uniqueBy(pickSome(course.byType.word, 8, random, other), x => x.kana).slice(0, 3);
       return {
         ...q, ask: 'How is this word read?', big: plain(w.jp), sub: w.en, say: reading(w.jp), model: reading(w.jp),
         options: shuffle([{ label: reading(w.jp), correct: true }, ...wrong.map(x => ({ label: x.kana, correct: false }))], random),

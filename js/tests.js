@@ -138,6 +138,22 @@ export async function run() {
     }
   });
 
+  test('levels up to the top exam load, and their grammar can be asked', () => {
+    ok(content.course.byType.word.length > 7000, 'words: ' + content.course.byType.word.length);
+    ok(content.course.byType.kanji.length > 2000, 'kanji');
+    const generated = content.course.byType.grammar.filter(g => !g.pick);
+    ok(generated.length > 400, 'grammar points');
+    for (const g of generated) {
+      const built = q.build({ f: 'choose', item: g.id, skill: 'pick', n: 1, seed: 7 });
+      equal(built.options.filter(o => o.correct).length, 1, g.id);
+      ok(built.options.length >= 3 && srs.skillsOf(g).includes('pick'), g.id);
+      for (const [n] of (g.build ?? []).entries()) {
+        const order = q.build({ f: 'build', item: g.id, skill: 'build', n, seed: 7 });
+        equal(order.tiles.length, order.answers[0].length, g.id);
+      }
+    }
+  });
+
   test('every unit has a checkpoint of checkable questions', () => {
     for (const unit of content.course.units) {
       const steps = planner.checkpointSteps(unit, state.DEFAULT_PREFS);
@@ -175,6 +191,7 @@ export async function run() {
     const all = createPlacement(4);
     guard = 0;
     while (all.next() && guard++ < 500) all.answer(true);
+    ok(guard < 100, 'a few questions per stage: ' + guard);
     equal(all.result(), content.course.units.length);
     const some = createPlacement(5);
     const target = new Set(content.course.units.slice(0, 12).map(u => u.id));

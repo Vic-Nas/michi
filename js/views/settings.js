@@ -156,6 +156,9 @@ export function showAbout(root, { go }) {
     h('h1', null, 'Credits'),
     h('p', null, 'Stroke order data: ', h('a', { href: 'https://kanjivg.tagaini.net', rel: 'noopener' }, 'KanjiVG'), ', © Ulrich Apel, CC BY-SA 3.0.'),
     h('p', null, 'Memory scheduling follows FSRS by Jarrett Ye and the open spaced repetition community.'),
-    h('p', null, 'Course text and stories were written for Michi.'),
+    h('p', null, 'Stages 0 to 2 and their stories were written for Michi.'),
+    h('p', null, 'Stages 3 to 6 contain data from ', h('a', { href: 'https://github.com/evanclan/OpenJLPT', rel: 'noopener' }, 'OpenJLPT'),
+      ' (CC BY-SA 4.0), which uses JMdict and KANJIDIC2 (EDRDG), Jonathan Waller’s JLPT lists, and ',
+      h('a', { href: 'https://tatoeba.org', rel: 'noopener' }, 'Tatoeba'), ' sentences (CC BY 2.0 FR). It was filtered and rearranged.'),
   ));
 }

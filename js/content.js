@@ -3,7 +3,7 @@
 
 import { plain, reading, toRomaji, isKanji } from './kana.js';
 
-export const course = { stages: [], units: [], items: new Map(), lessons: new Map() };
+export const course = { stages: [], units: [], items: new Map(), lessons: new Map(), byType: {} };
 
 const json = async url => {
   const res = await fetch(url);
@@ -13,19 +13,21 @@ const json = async url => {
 
 export async function load(base = './content/') {
   const index = await json(base + 'course.json');
-  const ids = index.stages.flatMap(s => s.units);
-  const files = await Promise.all(ids.map(id => json(`${base}units/${id}.json`)));
-  build(index, files);
+  // Early stages have one file per unit, later ones one file per stage.
+  const stages = await Promise.all(index.stages.map(async s => (s.file
+    ? (await json(base + s.file)).units
+    : Promise.all(s.units.map(id => json(`${base}units/${id}.json`))))));
+  build(index, stages);
   return course;
 }
 
-export function build(index, files) {
+export function build(index, stages) {
   course.stages = index.stages;
   course.units = [];
   course.items.clear();
   course.lessons.clear();
-  files.forEach((file, order) => {
-    const stage = index.stages.findIndex(s => s.units.includes(file.id));
+  course.byType = { kana: [], word: [], kanji: [], grammar: [] };
+  stages.flatMap((files, stage) => files.map(file => [file, stage])).forEach(([file, stage], order) => {
     const unit = { ...file, stage, order, items: [], lessonIds: [] };
     file.lessons.forEach((lesson, n) => {
       const id = `${file.id}.${n + 1}`;
@@ -33,6 +35,7 @@ export function build(index, files) {
       for (const item of items) {
         if (course.items.has(item.id)) continue;
         course.items.set(item.id, item);
+        course.byType[item.type].push(item);
         unit.items.push(item);
       }
       course.lessons.set(id, { id, unit, title: lesson.t, notes: lesson.notes ?? [], items });

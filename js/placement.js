@@ -11,7 +11,7 @@ const PASS = 0.75;
 
 function sample(items, count, random) {
   const steps = [];
-  for (const it of shuffle(items.filter(i => i.type !== 'grammar' || i.pick?.length), random).slice(0, count)) {
+  for (const it of shuffle(items.filter(i => i.type !== 'grammar' || srs.pickCount(i)), random).slice(0, count)) {
     const skill = it.type === 'grammar' ? 'pick' : it.type === 'kanji' && random() < 0.5 ? 'read' : srs.SKILLS[it.type][0];
     steps.push({ f: 'choose', item: it.id, skill, seed: Math.floor(random() * 1e9) });
   }
@@ -26,7 +26,9 @@ export function createPlacement(seed = Date.now()) {
   const random = rng(seed);
   const stages = [...new Set(course.units.map(u => u.stage))];
   let stageAt = 0;
-  let unitAt = null; // set once a stage has failed, to find the exact unit
+  // Once a stage has failed, search inside it for the first unit not mostly known.
+  let low = null;
+  let high = null;
   let passed = 0;
   let queue = [];
   let right = 0;
@@ -34,32 +36,34 @@ export function createPlacement(seed = Date.now()) {
   let over = false;
 
   const unitsOfStage = () => course.units.filter(u => u.stage === stages[stageAt]);
+  const middle = () => Math.floor((low + high) / 2);
 
   function fill() {
     right = 0;
     asked = 0;
-    if (unitAt === null) {
-      const units = unitsOfStage();
-      queue = sample(units.flatMap(u => u.items), 8, random);
-    } else {
-      queue = sample(unitsOfStage()[unitAt].items, 5, random);
-    }
+    queue = low === null
+      ? sample(unitsOfStage().flatMap(u => u.items), 8, random)
+      : sample(unitsOfStage()[middle()].items, 5, random);
     if (!queue.length) over = true;
   }
 
   function judge() {
     const good = asked > 0 && right / asked >= PASS;
-    if (unitAt === null) {
+    if (low === null) {
       if (good) {
         passed += unitsOfStage().length;
         stageAt++;
         if (stageAt >= stages.length) over = true;
-      } else unitAt = 0;
-    } else if (good) {
-      passed++;
-      unitAt++;
-      if (unitAt >= unitsOfStage().length) over = true;
-    } else over = true;
+      } else {
+        low = 0;
+        high = unitsOfStage().length;
+      }
+    } else if (good) low = middle() + 1;
+    else high = middle();
+    if (low !== null && low >= high) {
+      passed += low;
+      over = true;
+    }
     if (!over) fill();
   }
 
@@ -79,7 +83,12 @@ export function createPlacement(seed = Date.now()) {
       if (hopeless) { queue = []; }
       if (!queue.length) judge();
     },
-    stop() { over = true; },
+    stop() {
+      if (over) return;
+      // Units already proven inside the stage being searched still count.
+      passed += low ?? 0;
+      over = true;
+    },
     result: () => passed,
   };
 }
@@ -87,16 +96,18 @@ export function createPlacement(seed = Date.now()) {
 /** Mark the first n units as already known. */
 export function apply(n, now = Date.now()) {
   const random = rng(n + 17);
-  for (const unit of course.units.slice(0, n)) {
+  const units = course.units.slice(0, n);
+  // Spread the checks so that no more than about twenty fall due on one day.
+  const span = Math.max(37, Math.ceil(units.reduce((sum, u) => sum + u.items.length * 2, 0) / 20));
+  for (const unit of units) {
+    const cards = {};
     for (const it of unit.items) {
       for (const skill of srs.skillsOf(it).slice(0, 2)) {
-        const days = 7 + Math.floor(random() * 30);
-        state.putCard(it.unit, srs.cardId(it.id, skill), {
-          s: days, d: 5, t: now, due: now + Math.ceil(random() * days) * DAY, n: 2, l: 0, u: now,
-        });
+        const days = 1 + Math.floor(random() * span);
+        cards[srs.cardId(it.id, skill)] = { s: Math.max(7, days), d: 5, t: now, due: now + days * DAY, n: 2, l: 0, u: now };
       }
     }
-    unit.lessonIds.forEach(id => state.markLesson(id));
-    state.markCheckpoint(unit.id, 0, true);
+    state.putCards(unit.id, cards);
   }
+  state.markPassed(units.map(u => u.id), units.flatMap(u => u.lessonIds));
 }

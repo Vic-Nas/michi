@@ -51,34 +51,34 @@
    ]
   },
   {
-   "title": "Getting around",
-   "about": "A2, about N4. Errands, the past and plans",
+   "title": "Everyday life",
+   "about": "A2, about JLPT N5 and N4. Errands, the past and plans",
    "units": [],
-   "later": "Being written. Your reviews and extra reading keep going until it arrives."
+   "file": "stage3.json"
   },
   {
    "title": "Independent",
    "about": "B1, about N3. Everyday conversation and simple native material",
    "units": [],
-   "later": "Planned after Stage 3."
+   "file": "stage4.json"
   },
   {
    "title": "Upper intermediate",
    "about": "B2, about N2. News, shows with support, arguing a view",
    "units": [],
-   "later": "Planned after Stage 4."
+   "file": "stage5.json"
   },
   {
    "title": "Advanced",
    "about": "C1, about N1. Most texts and unscripted speech",
    "units": [],
-   "later": "Planned after Stage 5."
+   "file": "stage6.json"
   },
   {
    "title": "Beyond",
-   "about": "C2. Native material and long writing, with no last lesson",
+   "about": "C2. Your own texts and long writing, with no last lesson",
    "units": [],
-   "later": "Open-ended. Opens after Stage 6."
+   "later": "There is no last lesson. Keep reading, listening and writing."
   }
  ]
 }

@@ -78,6 +78,17 @@ export function markCheckpoint(unit, score, placed = false) {
   save('lessons', { ...d, checks: { ...d.checks, [unit]: { at: Date.now(), score, placed } }, u: Date.now() });
 }
 
+/** Units skipped by the placement check, saved in one go. */
+export function markPassed(units, lessons) {
+  const d = lessonsDoc();
+  const at = Date.now();
+  save('lessons', {
+    done: { ...Object.fromEntries(lessons.map(id => [id, at])), ...d.done },
+    checks: { ...d.checks, ...Object.fromEntries(units.map(id => [id, { at, score: 0, placed: true }])) },
+    u: at,
+  });
+}
+
 const marks = () => docs.get('marks') ?? { hooks: {}, seen: {} };
 export const hook = item => marks().hooks[item] ?? '';
 export const setHook = (item, text) => save('marks', { ...marks(), hooks: { ...marks().hooks, [item]: text.slice(0, 200) }, u: Date.now() });
@@ -94,6 +105,11 @@ export function putCard(unit, cardId, value) {
   const deck = docs.get(id) ?? { cards: {} };
   deck.cards[cardId] = value;
   save(id, deck);
+}
+
+export function putCards(unit, cards) {
+  const id = 'deck.' + unit;
+  save(id, { cards: { ...docs.get(id)?.cards, ...cards } });
 }
 
 export function* allCards() {

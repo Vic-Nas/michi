@@ -76,7 +76,7 @@ export function lessonSteps(lesson, prefs = state.prefs()) {
   }
   for (const it of lesson.items.filter(i => i.type === 'grammar')) {
     steps.push({ f: 'intro', item: it.id });
-    (it.pick ?? []).forEach((_, n) => steps.push({ f: 'choose', item: it.id, skill: 'pick', n, seed: hash(it.id + n) }));
+    for (let n = 0; n < srs.pickCount(it); n++) steps.push({ f: 'choose', item: it.id, skill: 'pick', n, seed: hash(it.id + n) });
     (it.build ?? []).slice(0, 2).forEach((_, n) => steps.push({ f: 'build', item: it.id, skill: 'build', n, seed: hash(it.id + 'b' + n) }));
     if (it.make?.length) steps.push({ f: 'make', item: it.id, skill: 'make', n: 0, seed: hash(it.id + 'm') });
   }
@@ -103,7 +103,7 @@ export function checkpointSteps(unit, prefs = state.prefs()) {
   const candidates = [];
   for (const it of unit.items) {
     if (it.type === 'grammar') {
-      (it.pick ?? []).forEach((_, n) => candidates.push({ f: 'choose', item: it.id, skill: 'pick', n }));
+      for (let n = 0; n < srs.pickCount(it); n++) candidates.push({ f: 'choose', item: it.id, skill: 'pick', n });
       continue;
     }
     candidates.push({ f: 'choose', item: it.id, skill: srs.SKILLS[it.type][0] });
@@ -127,7 +127,7 @@ function drillSteps(lessons, prefs, count, random) {
   for (const it of lessons.flatMap(l => l.items)) {
     const add = (f, skill, extra) => pool.push({ f, item: it.id, skill, ...extra, seed: Math.floor(random() * 1e9) });
     if (it.type === 'grammar') {
-      (it.pick ?? []).forEach((_, n) => add('choose', 'pick', { n }));
+      for (let n = 0; n < srs.pickCount(it); n++) add('choose', 'pick', { n });
       (it.build ?? []).forEach((_, n) => add('build', 'build', { n }));
       continue;
     }

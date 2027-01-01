@@ -31,6 +31,9 @@ def main(only_existing=False):
     taught, kanji, ids = set(), set(), {}
     counts = {"kana": 0, "words": 0, "kanji": 0, "grammar": 0, "units": 0}
     for stage in index["stages"]:
+        if stage.get("file"):
+            check_stage_file(stage["file"], ids, counts)
+            continue
         for uid in stage["units"]:
             path = ROOT / "units" / f"{uid}.json"
             if not path.exists():
@@ -44,12 +47,67 @@ def main(only_existing=False):
                 continue
             counts["units"] += 1
             check_unit(uid, unit, taught, kanji, ids, counts)
+    check_sentences(ids)
     for w in warnings:
         print("warning:", w)
     for e in errors:
         print("ERROR:", e)
     print(counts, f"{len(errors)} errors, {len(warnings)} warnings")
     return 1 if errors else 0
+
+
+def check_marked(s, where):
+    """Generated content: readings well formed, and no kanji left without one."""
+    bare = MARK.sub("", s)
+    if any(c in bare for c in "{}|"):
+        errors.append(f"{where}: broken furigana in {s}")
+    if KANJI.search(bare):
+        errors.append(f"{where}: kanji without reading in {s}")
+
+
+def check_stage_file(name, ids, counts):
+    for unit in json.loads((ROOT / name).read_text())["units"]:
+        uid = unit["id"]
+        counts["units"] += 1
+        for lesson in unit["lessons"]:
+            found = []
+            for jp, en, *tag in lesson.get("words", []):
+                found.append(f"w:{plain(jp)}" + (f":{tag[0]}" if tag else ""))
+                check_marked(jp, uid)
+                counts["words"] += 1
+                if not en:
+                    errors.append(f"{uid}: {jp} has no meaning")
+            for ch, en, on, kun, _, example in lesson.get("kanji", []):
+                found.append(f"j:{ch}")
+                counts["kanji"] += 1
+                if not en or not (on or kun):
+                    errors.append(f"{uid}: incomplete kanji {ch}")
+                if example:
+                    check_marked(example[0], uid)
+            for g in lesson.get("grammar", []):
+                found.append(f"g:{g['id']}")
+                counts["grammar"] += 1
+                if not g.get("title") or not g.get("pattern") or len(g.get("examples", [])) < 2:
+                    errors.append(f"{uid} {g['id']}: incomplete")
+                for jp, _ in g.get("examples", []):
+                    check_marked(jp, g["id"])
+                for chunks, en, *alt in g.get("build", []):
+                    for other in (alt[0] if alt else []):
+                        if sorted(other) != sorted(chunks):
+                            errors.append(f"{uid} {g['id']}: alternative uses other tiles {other}")
+            for i in found:
+                if i in ids:
+                    errors.append(f"{uid}: {i} already taught in {ids[i]}")
+                ids[i] = uid
+
+
+def check_sentences(ids):
+    for path in sorted((ROOT / "sentences").glob("*.json")):
+        for marked, en, needs in json.loads(path.read_text()):
+            check_marked(marked, path.name)
+            missing = [k for k in needs if f"w:{k}" not in ids]
+            if not en or missing:
+                errors.append(f"{path.name}: {marked} needs unknown {missing}")
 
 
 def check_unit(uid, unit, taught, kanji, ids, counts):

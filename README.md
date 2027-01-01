@@ -17,9 +17,10 @@ speaking and writing. Open the link, choose how much time you have, and start.
 - Optional, with a Google sign-in: progress on several devices, reminder emails, and short
   AI comments. AI never grades, and the course is complete without it.
 
-Stages 0 to 2 are written (kana, about 560 words, 104 kanji, 39 grammar points). Later stages
-are listed in the app and still to be written. The reasoning behind the design is in
-[docs/DESIGN.md](docs/DESIGN.md).
+Content runs from kana to about the top JLPT level: roughly 7,900 words, 2,400 kanji and 500
+grammar points, with about 7,900 tagged example sentences. Stages 0 to 2 are written for
+Michi. Stages 3 to 6 are built from open data, so they are less polished and have no stories
+yet. The reasoning behind the design is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Run it locally
 
@@ -81,7 +82,7 @@ A personal Google account can send about 100 of these emails a day.
 | `js/views/`, `js/ex/` | Screens and exercises |
 | `firestore.rules` | Who may read and write what |
 | `apps-script/` | Reminder emails |
-| `tools/` | Content check and icon generator |
+| `tools/` | Content check, dataset importer and icon generator |
 
 ## Licence
 

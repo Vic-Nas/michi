@@ -1,7 +1,7 @@
 // Offline support. Online, the network always wins, so updates arrive at once; the copy kept
 // here is used when the network is missing or slow.
 
-const CACHE = 'michi-v1';
+const CACHE = 'michi-v2';
 const FOREVER = /cdn\.jsdelivr\.net\/gh\/KanjiVG|www\.gstatic\.com\/firebasejs\/|\/data\/strokes\//;
 
 const SHELL = [
@@ -17,7 +17,10 @@ self.addEventListener('install', event => {
     const cache = await caches.open(CACHE);
     await cache.addAll(SHELL);
     const course = await (await fetch('./content/course.json')).json();
-    await cache.addAll(course.stages.flatMap(s => s.units).map(id => `./content/units/${id}.json`));
+    await cache.addAll([
+      ...course.stages.flatMap(s => s.units).map(id => `./content/units/${id}.json`),
+      ...course.stages.filter(s => s.file).map(s => `./content/${s.file}`),
+    ]);
     await self.skipWaiting();
   })());
 });
