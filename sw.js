@@ -1,7 +1,7 @@
 // Offline support. Online, the network always wins, so updates arrive at once; the copy kept
 // here is used when the network is missing or slow.
 
-const CACHE = 'michi-v7';
+const CACHE = 'michi-v8';
 const FOREVER = /cdn\.jsdelivr\.net\/gh\/KanjiVG|www\.gstatic\.com\/firebasejs\/|\/data\/strokes\//;
 
 const SHELL = [
@@ -35,7 +35,8 @@ self.addEventListener('activate', event => {
 
 async function networkFirst(request) {
   const cache = await caches.open(CACHE);
-  const network = fetch(request).then(response => {
+  const own = new URL(request.url).origin === self.location.origin;
+  const network = fetch(request, own ? { cache: 'no-cache' } : undefined).then(response => {
     if (response.ok) cache.put(request, response.clone());
     return response;
   });

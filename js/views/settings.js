@@ -88,7 +88,7 @@ export function show(root, ctx) {
         ? h('p', null, `Signed in as ${user.email ?? user.displayName}. `, cloud.status.error ? 'Sync is not working right now. Your progress is safe on this phone.' : 'Your progress syncs on its own.')
         : h('p', null, 'Sign in to keep your progress safe and continue on any phone.'),
       user ? button('Sign out', () => cloud.signOut().then(again), 'ghost')
-        : button('Sign in with Google', () => cloud.signIn().then(again).catch(() => toast('Sign-in did not work'))),
+        : button('Sign in with Google', () => cloud.signIn().catch(err => toast(err.message))),
     );
 
     const r = prefs.reminder;

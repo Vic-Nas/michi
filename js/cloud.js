@@ -3,7 +3,7 @@
 // Sync is local first. The device is the working copy. Now and then changed documents are
 // pulled, merged with the local ones, and written back. This keeps within the free quotas.
 
-import { firebaseConfig, appCheckSiteKey, VERSION } from './config.js';
+import { firebaseConfig, appCheckSiteKey, googleClientId, VERSION } from './config.js';
 import * as state from './state.js';
 import * as db from './db.js';
 import * as srs from './srs.js';
@@ -12,6 +12,7 @@ import { dayKey, DAY } from './util.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const FLUSH_MS = 300000;
+const PENDING = 'michi-signin';
 
 export const configured = () => !!firebaseConfig;
 
@@ -41,7 +42,9 @@ export function start(options = {}) {
       const C = await import(sdkUrl('app-check'));
       C.initializeAppCheck(app, { provider: new C.ReCaptchaEnterpriseProvider(appCheckSiteKey), isTokenAutoRefreshEnabled: true });
     }
-    fb = { app, A, F, auth: A.getAuth(app), store: F.getFirestore(app) };
+    // No popup or redirect helper: it lives on another site, which phones wall off (see signIn).
+    const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence] });
+    fb = { app, A, F, auth, store: F.getFirestore(app) };
     await new Promise(resolve => {
       A.onAuthStateChanged(fb.auth, async next => {
         user = next;
@@ -63,13 +66,77 @@ function noteError(err) {
   console.warn('Sync', err);
 }
 
-export async function signIn() {
+// Signing in: the whole page goes to Google and comes back with a signed token, which Firebase
+// accepts. Nothing is kept on a third site, so it works where phone browsers block that
+// (pop-up sign-in failed on iPhone with “missing initial state”).
+
+let returned = null; // what Google sent back, between takeReturn and finishSignIn
+
+/** Leaves for Google. The promise never settles, because this page is replaced. */
+export function signIn(after = '') {
+  if (!configured() || !navigator.onLine) return Promise.reject(new Error('Sign-in needs a connection'));
+  const pending = { state: crypto.randomUUID(), nonce: crypto.randomUUID(), after, hash: location.hash };
+  try {
+    localStorage.setItem(PENDING, JSON.stringify(pending));
+  } catch (err) {
+    return Promise.reject(err);
+  }
+  const back = new URL(location.pathname.endsWith('/admin.html') ? 'admin.html' : './', location.href);
+  back.hash = back.search = '';
+  const ask = new URLSearchParams({
+    client_id: googleClientId, redirect_uri: back.href, response_type: 'id_token',
+    scope: 'openid email profile', state: pending.state, nonce: pending.nonce,
+    ...(after && user?.email ? { login_hint: user.email } : { prompt: 'select_account' }),
+  });
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + ask);
+  return new Promise(() => {});
+}
+
+/** Call before anything reads the address: takes Google's answer out of it. */
+export function takeReturn() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (!params.get('state') || !(params.get('id_token') || params.get('error'))) return false;
+  let pending = null;
+  try {
+    pending = JSON.parse(localStorage.getItem(PENDING));
+    localStorage.removeItem(PENDING);
+  } catch {
+    // Treated as an expired attempt.
+  }
+  history.replaceState(null, '', location.pathname + location.search + (pending?.hash ?? ''));
+  returned = { pending, state: params.get('state'), token: params.get('id_token'), error: params.get('error') };
+  return true;
+}
+
+const claims = token => JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+
+/** The second half of signIn. Returns 'signin' or 'delete', or throws with words for the learner. */
+export async function finishSignIn() {
+  const answer = returned;
+  returned = null;
+  if (!answer) return '';
+  const { pending, token, error } = answer;
+  if (error) throw new Error(error === 'access_denied' ? 'Sign-in was cancelled' : `Google refused the sign-in (${error})`);
+  // Only an answer to a question this device asked is accepted.
+  if (!pending || pending.state !== answer.state || claims(token).nonce !== pending.nonce) throw new Error('That sign-in expired. Please try again.');
   if (!(await start())) throw new Error('Sign-in is not available right now');
-  const provider = new fb.A.GoogleAuthProvider();
-  await fb.A.signInWithPopup(fb.auth, provider);
+  const credential = fb.A.GoogleAuthProvider.credential(token);
+  try {
+    if (pending.after === 'delete') {
+      await removeEverything(credential);
+      return 'delete';
+    }
+    await fb.A.signInWithCredential(fb.auth, credential);
+  } catch (err) {
+    noteError(err);
+    report('error', { message: String(err?.message ?? err).slice(0, 300), where: 'sign-in', version: VERSION });
+    throw new Error(err?.code === 'auth/user-mismatch' ? 'That is a different account. Nothing was deleted.'
+      : `Sign-in did not work (${err?.code ?? 'unknown'})`);
+  }
   user = fb.auth.currentUser;
   // Wait for the saved progress, so the next screen knows who this is.
   await sync().catch(noteError);
+  return 'signin';
 }
 
 export async function signOut() {
@@ -221,12 +288,14 @@ export async function count(name) {
   await setDoc(ref('usage', name), { n: increment(1) }, { merge: true });
 }
 
+/** Deleting an account needs a fresh sign-in, so this goes to Google first and finishes on return. */
+export const deleteAccount = () => signIn('delete');
+
 /** Remove everything stored about this learner on the server, then the account itself. */
-export async function deleteAccount() {
-  if (!user) return;
+async function removeEverything(credential) {
+  if (!user) throw new Error('Not signed in');
   const { collection, query, where, getDocs, deleteDoc } = fb.F;
-  // Deleting the account needs a fresh sign-in.
-  await fb.A.reauthenticateWithPopup(user, new fb.A.GoogleAuthProvider());
+  await fb.A.reauthenticateWithCredential(user, credential);
   clearTimeout(timer);
   const data = await getDocs(collection(fb.store, 'users', user.uid, 'data'));
   const events = await getDocs(query(collection(fb.store, 'events'), where('uid', '==', user.uid)));
@@ -234,8 +303,10 @@ export async function deleteAccount() {
   await deleteDoc(ref('users', user.uid));
   await db.del('pulled:' + user.uid);
   await db.del('holder');
-  dirty.clear();
   await fb.A.deleteUser(user);
+  await state.wipe();
+  await db.del('outbox');
+  dirty.clear();
 }
 
 export async function isOwner() {

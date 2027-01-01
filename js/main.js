@@ -81,7 +81,27 @@ async function loadBanner() {
   }
 }
 
+/** Back from Google: finish signing in before showing anything that depends on who this is. */
+async function welcomeBack() {
+  clear(root).append(h('p', { class: 'center' }, 'Signing you in…'));
+  nav.hidden = true;
+  try {
+    const done = await cloud.finishSignIn();
+    if (done === 'delete') {
+      history.replaceState(null, '', location.pathname);
+      toast('Your account and progress are deleted');
+    } else if (done) {
+      await sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
+      // A new account carries on with the setup questions, not back to the front page.
+      if (!state.profile()?.onboarded) history.replaceState(null, '', '#welcome/why');
+    }
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
 async function boot() {
+  const returning = cloud.takeReturn();
   watchErrors(VERSION);
   clear(nav).append(...TABS.map(([route, name, label]) => h('a', { href: '#' + route, dataset: { route } }, icon(name), label)));
   await state.load();
@@ -95,6 +115,7 @@ async function boot() {
     clear(root).append(h('p', null, 'The course could not be loaded. Check your connection and reload.'));
     return;
   }
+  if (returning) await welcomeBack();
   addEventListener('hashchange', render);
   render();
   if (!db.persistent) toast('This browser is not saving data. Progress will be lost when you close it.');

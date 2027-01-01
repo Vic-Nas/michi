@@ -97,7 +97,7 @@ export function show(root, { go, app }) {
   if (cloud.configured() && !cloud.currentUser() && srs.skillSummary() && Object.keys(srs.skillSummary()).length) {
     extras.append(h('div', { class: 'card' },
       h('p', null, 'Your progress is only on this phone. Sign in to keep it safe and use it anywhere.'),
-      button('Sign in with Google', () => cloud.signIn().then(() => go('today')).catch(() => toast('Sign-in did not work')), 'ghost')));
+      button('Sign in with Google', () => cloud.signIn().catch(err => toast(err.message)), 'ghost')));
   }
   if (!canSpeak() && !prefs.silent) {
     extras.append(h('div', { class: 'card' },

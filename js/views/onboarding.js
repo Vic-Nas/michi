@@ -28,8 +28,7 @@ export function show(root, { go, param }) {
       h('p', null, 'Japanese from the very first sound to reading, listening, speaking and writing, in sittings as short or long as you like.'),
       button('Start', why),
       cloud.configured() ? button('I already have an account', () => cloud.signIn()
-        .then(() => (state.profile()?.onboarded ? go('today') : why()))
-        .catch(() => toast('Sign-in did not work')), 'ghost') : null,
+        .catch(err => toast(err.message)), 'ghost') : null,
     );
   }
 
@@ -114,5 +113,6 @@ export function show(root, { go, param }) {
   }
 
   if (param === 'placement') test();
+  else if (param === 'why') why();
   else welcome();
 }

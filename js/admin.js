@@ -195,7 +195,7 @@ async function settingsCard() {
 async function render(user) {
   if (!user) {
     return page(h('p', null, 'Sign in with the account that runs this copy of Michi.'),
-      h('button', { type: 'button', class: 'btn', onclick: () => cloud.signIn().catch(() => toast('Sign-in did not work')) }, 'Sign in with Google'));
+      h('button', { type: 'button', class: 'btn', onclick: () => cloud.signIn().catch(err => toast(err.message)) }, 'Sign in with Google'));
   }
   const out = h('button', { type: 'button', class: 'btn ghost', onclick: () => cloud.signOut() }, 'Sign out');
   if (!(await cloud.isOwner())) {
@@ -225,9 +225,11 @@ async function render(user) {
 
 async function boot() {
   if (!cloud.configured()) return page(h('p', null, 'This copy of the app has no online services set up.'));
+  const returning = cloud.takeReturn();
   await content.load().catch(err => console.warn('Course', err));
   cloud.onUser(render);
-  if (!(await cloud.start({ learner: false }))) page(h('p', null, 'The online service could not be reached.'));
+  if (!(await cloud.start({ learner: false }))) return page(h('p', null, 'The online service could not be reached.'));
+  if (returning) await cloud.finishSignIn().catch(err => toast(err.message));
 }
 
 boot();
