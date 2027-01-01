@@ -301,7 +301,7 @@ export async function run() {
   test('real-life tasks always have one right answer among four', () => {
     const random = rng(5);
     for (let i = 0; i < 300; i++) {
-      for (const step of life.round({ silent: i % 2 === 0 }, random)) {
+      for (const step of life.round({ silent: i % 2 === 0 }, random, 8, ['price', 'time', 'date', 'menu', 'sign', 'train'])) {
         if (step.f === 'quiz') ok(new Set(step.options).size === 4 && step.options[step.answer] !== undefined, `${step.ask}: ${step.options}`);
         else ok(step.answer > 0 && (step.say || step.big), step.ask);
       }
@@ -323,6 +323,63 @@ export async function run() {
     equal(words('高くなかった'), ['たかい']);
     equal(words('映画を見たいです'), ['映画', '見る']);
     equal(words('来週、東京に行きたい').at(-1), '行く');
+  });
+
+  const tokens = text => analyse(text)[0].tokens;
+  const found = text => tokens(text).filter(t => t.item).map(t => kana.plain(t.item.jp));
+
+  test('pasted text: particles, helpers and common endings', () => {
+    ok(tokens('東京に行く').find(t => t.text === 'に').small, 'に is a particle, not two');
+    equal(found('東京に行った'), ['東京', '行く'], '行った');
+    equal(found('友達が来てね').at(-1), '来る', '来てね');
+    ok(!found('していた').includes('指定'), 'していた is not designation');
+    equal(found('映画を見よう').at(-1), '見る', 'let’s');
+    equal(found('本を読めば').at(-1), '読む', 'if');
+    equal(found('全部食べちゃった').at(-1), '食べる', 'casual past');
+    ok(!tokens('猫がいます').at(-1).small?.startsWith('is …'), 'います alone is there is');
+    ok(tokens('本を読んでいます').at(-1).small?.startsWith('is …'), 'います after て is ongoing');
+  });
+
+  test('a blank never cuts a word or its reading in two', () => {
+    equal(sentences.blank('{大|おお}きい{木|き}です', 'き'), null);
+    equal(sentences.blank('{妹|いもうと}です', 'もう'), null);
+    equal(sentences.blank('ここでたばこを{吸|す}う', 'たばこ'), 'ここで＿＿を{吸|す}う');
+    equal(sentences.blank('{水|みず}が{欲|ほ}しい', '{水|みず}'), '＿＿が{欲|ほ}しい');
+    equal(sentences.blank('いけません', 'いけ'), null);
+  });
+
+  test('ん before a vowel or y is told apart', () => {
+    equal(kana.toRomaji('こんや'), "kon'ya");
+    equal(kana.toRomaji('こにゃ'), 'konya');
+    ok(kana.matchesJapanese("kon'ya", ['こんや']) && kana.matchesJapanese('konnya', ['こんや']), 'both spellings');
+    ok(kana.matchesJapanese('konnichiwa', ['こんにちは']), 'konnichiwa still works');
+  });
+
+  test('two devices keep both their saved texts and what was noticed', () => {
+    const texts = state.merge('texts', { list: [{ t: 1 }], u: 1 }, { list: [{ t: 2 }], u: 2 });
+    equal(texts.list.map(x => x.t), [2, 1]);
+    const merged = state.merge('model',
+      { acc: { all: { p: 0.9, n: 50 } }, confused: { 'a b': 3 }, taste: {}, seen: { x: 5 }, u: 1 },
+      { acc: { all: { p: 0.5, n: 10 } }, confused: { 'c d': 2 }, taste: {}, seen: { y: 6 }, u: 2 });
+    equal([merged.acc.all.n, Object.keys(merged.confused).sort(), Object.keys(merged.seen).sort()], [50, ['a b', 'c d'], ['x', 'y']]);
+  });
+
+  test('cannot listen: sound steps go, spoken tasks become written ones', () => {
+    session.startWith([{ kind: 'life', title: 'Real life', steps: [
+      { f: 'quiz', say: 'よじです。', options: ['a'], answer: 0 }, { f: 'ears', group: 'long', n: 0, which: 0 }, { f: 'number', say: 'せんえんです。', answer: 1000 },
+    ] }]);
+    session.drop('listen');
+    const steps = session.pending().blocks[0].steps;
+    equal(steps.map(x => [x.f, x.say, x.big]), [['quiz', null, 'よじです。'], ['number', null, 'せんえんです。']]);
+    session.abandon();
+  });
+
+  test('retaking the level test keeps what was already reviewed', () => {
+    const unit = content.course.units[0];
+    const id = srs.cardId(unit.items[0].id, srs.skillsOf(unit.items[0])[0]);
+    state.putCards(unit.id, { [id]: { s: 99, d: 5, t: 1, due: 2, n: 7, l: 0, u: 1 } });
+    apply(1);
+    equal(state.card(unit.id, id).n, 7);
   });
 
   return results;

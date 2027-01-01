@@ -16,6 +16,7 @@ const DROP_NAMES = { listen: 'listening', draw: 'drawing', speak: 'speaking' };
 
 export function show(root, { go }) {
   let cleanup = null;
+  let drawn = 0;
   if (!session.pending()) { go('today'); return null; }
   let nextBreak = session.pending().activeMs + BREAK_EVERY_MS;
   // How much can be read now, to show what the sitting added.
@@ -46,7 +47,7 @@ export function show(root, { go }) {
 
   function after(r, notice) {
     stop();
-    if (r.over) return summary(r.session);
+    if (r.over) return r.session ? summary(r.session) : go('today');
     if (r.needsChoice) return choose(notice);
     step(notice);
   }
@@ -66,7 +67,10 @@ export function show(root, { go }) {
     clear(host).append(notice ? h('p', { class: 'banner' }, notice) : '', box);
     session.shown();
     scrollTo(0, 0);
-    cleanup = render(box, now.step, ctx);
+    const mine = ++drawn;
+    const undo = render(box, now.step, ctx);
+    if (mine === drawn) cleanup = undo;
+    else undo?.();
   }
 
   const take = option => {

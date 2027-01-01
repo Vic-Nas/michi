@@ -47,6 +47,15 @@ export function speak(text, { rate, voice, pitch, speaker = 0 } = {}) {
 
 export const stopSpeaking = () => synth?.cancel();
 
+/** Sound is off in Settings, or the learner said they cannot listen during this sitting. */
+export function quiet() {
+  const sitting = state.session();
+  return !!state.prefs().silent || !!(sitting && !sitting.over && sitting.dropped?.includes('listen'));
+}
+
+/** For playback nobody asked for by pressing a button. */
+export const autoSpeak = (text, options) => (quiet() ? Promise.resolve(false) : speak(text, options));
+
 export const canRecord = () => !!(navigator.mediaDevices?.getUserMedia && globalThis.MediaRecorder);
 
 const STEP = 50;

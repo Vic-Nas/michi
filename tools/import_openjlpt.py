@@ -79,6 +79,12 @@ AUX = """は が を に で へ と も の や から まで より ね よ �
 下 前 後 間 的 お ご 御 ですか でしょうか くれ ください ましたか ませんか なら のです んです""".split()
 NAMES = "トム メアリー ジョン メアリ ボブ ケン ビル マイク ジム ナンシー ルーシー ジェーン スミス 花子 太郎".split()
 CASE = {"は", "が", "を", "に", "で", "へ", "から", "まで"}
+# Endings that only follow a verb. A noun spelled in kana right before one is a wrong reading of
+# the sentence: いけ "pond" in いけません, ぶた "pig" in ぶたないで.
+VERB_ONLY = ("ます", "ません", "ました", "ましょう", "ない", "なかった", "なくて", "れる", "られる", "せる", "させる", "れば")
+# Of those, these are helper phrases: the rest of the sentence was read correctly.
+HELPERS = re.compile("(いけ(ない|ません|なかった)|(いき|おり|き|しまい)(ます|ました|ません))")
+KANA_ONLY = re.compile(r"[\u3041-\u3096]+")
 
 
 def load(path):
@@ -321,6 +327,41 @@ def sentence_rows(lex, longest, stage_of):
 
 # ---------- grammar ----------
 
+def verbal_keys(core, words):
+    """Words that can take a verb or adjective ending."""
+    # Hand-written words carry no part of speech: an う-row or い ending may be a verb or adjective.
+    keys = {key for key, p, _, _ in core if p[-1:] in ROW or p.endswith("い")}
+    return keys | {w["key"] for w in words if any(x.startswith(("v", "adj")) for x in w["pos"])}
+
+
+def weed(banks, lex, longest, stage_of, verbal):
+    """Take out tags, or whole sentences, where a kana noun was read into a verb."""
+    out, dropped = collections.defaultdict(list), 0
+    for rows in banks.values():
+        for marked, en, needs in rows:
+            tokens = segment(plain(marked), lex, longest)
+            wrong, right, broken = set(), set(), False
+            for n, token in enumerate(tokens):
+                key = lex.get(token)
+                if not key:
+                    continue
+                rest = "".join(tokens[n:])
+                noun = key not in verbal and KANA_ONLY.fullmatch(token) and rest[len(token):].startswith(VERB_ONLY)
+                if noun and HELPERS.match(rest):
+                    wrong.add(key)
+                elif noun:
+                    broken = True
+                else:
+                    right.add(key)
+            needs = [k for k in needs if k not in wrong - right]
+            if broken or not needs:
+                dropped += 1
+                continue
+            out[max(2, max(stage_of[k] for k in needs))].append([marked, en, needs])
+    print("sentences removed as misread", dropped)
+    return out
+
+
 def slice_markup(marked, pieces):
     """Cut a marked sentence at the same places as its plain pieces, never inside a reading."""
     atoms = []  # (plain text, marked text)
@@ -501,7 +542,7 @@ def main():
     for number in STAGES:
         mine = [w for w in words if w["stage"] == number]
         write(ROOT / f"stage{number}.json", {"units": make_units(number, mine, kanji[number], grammar[number], words)})
-    for stage, rows in sorted(banks.items()):
+    for stage, rows in sorted(weed(banks, lex, longest, stage_of, verbal_keys(core, words)).items()):
         rows.sort(key=lambda r: len(plain(r[0])))
         write(ROOT / "sentences" / f"{stage}.json", rows)
 

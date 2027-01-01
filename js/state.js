@@ -7,6 +7,8 @@
 //   lessons       lessons done, checkpoints passed     union
 //   marks         memory hooks, sentences seen         union
 //   session       the sitting in progress              newer wins
+//   texts         your own pasted texts                union
+//   model         what the app noticed about you       merged entry by entry
 //   deck.<unit>   review cards of one unit             newer card wins
 //   days.<month>  study time and counts per device     per device maximum
 
@@ -89,7 +91,7 @@ export function markPassed(units, lessons) {
   const at = Date.now();
   save('lessons', {
     done: { ...Object.fromEntries(lessons.map(id => [id, at])), ...d.done },
-    checks: { ...d.checks, ...Object.fromEntries(units.map(id => [id, { at, score: 0, placed: true }])) },
+    checks: { ...Object.fromEntries(units.map(id => [id, { at, score: 0, placed: true }])), ...d.checks },
     u: at,
   });
 }
@@ -187,6 +189,20 @@ export function merge(id, mine, theirs) {
     return { d: union(mine.d, theirs.d, maxParts) };
   }
   const latest = newer(mine, theirs);
+  const older = latest === mine ? theirs : mine;
+  if (id === 'texts') {
+    const byTime = new Map([...(older.list ?? []), ...(latest.list ?? [])].map(x => [x.t, x]));
+    return { list: [...byTime.values()].sort((a, b) => b.t - a.t).slice(0, 20), u: latest.u };
+  }
+  if (id === 'model') {
+    return {
+      acc: union(older.acc, latest.acc, (x, y) => (y.n >= x.n ? y : x)),
+      confused: { ...older.confused, ...latest.confused },
+      taste: { ...older.taste, ...latest.taste },
+      seen: union(older.seen, latest.seen, Math.max),
+      u: latest.u,
+    };
+  }
   if (id === 'profile' && mine.createdAt && theirs.createdAt) {
     return { ...latest, createdAt: Math.min(mine.createdAt, theirs.createdAt) };
   }

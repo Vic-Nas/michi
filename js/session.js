@@ -14,10 +14,17 @@ const CAP_MS = { story: 420000, freewrite: 420000, speed: 90000, note: 180000, t
 const DEFAULT_CAP = 60000;
 
 const DROPS = {
-  listen: s => s.f === 'dictate' || (s.f === 'choose' && s.skill === 'hear'),
+  listen: s => s.f === 'dictate' || s.f === 'ears' || (s.f === 'choose' && s.skill === 'hear'),
   draw: s => s.f === 'draw',
   speak: s => s.f === 'shadow' || s.f === 'talk',
 };
+
+/** The same step read instead of heard, where that still makes sense. */
+function withoutSound(step) {
+  if (step.f === 'story' || step.f === 'read') return { ...step, listen: false };
+  if (step.say && (step.f === 'quiz' || step.f === 'number')) return { ...step, say: null, big: step.say };
+  return step;
+}
 
 let shownAt = 0;
 let interrupted = false;
@@ -74,6 +81,7 @@ export function choose(option) {
     state.setSession(s);
     return false;
   }
+  if (option.type === 'check') s.check = { right: 0, total: 0 };
   s.blocks = [...s.blocks, { kind: option.type, title: option.title, steps }];
   s.bi = s.blocks.length - 1;
   s.si = 0;
@@ -206,7 +214,7 @@ export function drop(reason) {
   const blockIndex = s.bi;
   const before = block.steps.slice(0, s.si);
   const strip = steps => steps.filter(x => !match(x))
-    .map(x => (reason === 'listen' && (x.f === 'story' || x.f === 'read') ? { ...x, listen: false } : x));
+    .map(x => (reason === 'listen' ? withoutSound(x) : x));
   block.steps = [...before, ...strip(block.steps.slice(s.si))];
   for (let i = s.bi + 1; i < s.blocks.length; i++) s.blocks[i].steps = strip(s.blocks[i].steps);
   // Keep the position valid when the block ran out.

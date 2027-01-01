@@ -85,10 +85,40 @@ export function using(keys, count, random = Math.random) {
   return choose(count, { from: fits, random });
 }
 
-/** A row with this word written as in its entry, so it can be blanked out. */
+// What may stand next to a word written in kana for it to be a word of its own: the start or end,
+// punctuation, a word with a reading, or a particle or "is". Hiragana runs together otherwise.
+const BEFORE = /(^|[}。、！？「」\s]|[はがをにでともへのやかねよな])$/;
+const AFTER = /^($|[{。、！？「」\s]|[はがをにでともへのやかねよ]|だ|です)/;
+const KATAKANA = /[\u30a1-\u30fc]/;
+
+/**
+ * The sentence with this word blanked, or null when it cannot be done without cutting another
+ * word in two. Readings are never split, and short hiragana words are left alone.
+ */
+export function blank(marked, word) {
+  const cut = at => marked.slice(0, at) + '＿＿' + marked.slice(at + word.length);
+  if (word.includes('{')) {
+    const at = marked.indexOf(word);
+    return at < 0 ? null : cut(at);
+  }
+  const katakana = [...word].every(c => KATAKANA.test(c));
+  if (!katakana && word.length < 3) return null;
+  const inside = [...marked.matchAll(/\{[^{}]*\}/g)].map(m => [m.index, m.index + m[0].length]);
+  for (let at = marked.indexOf(word); at >= 0; at = marked.indexOf(word, at + 1)) {
+    if (inside.some(([from, to]) => at < to && at + word.length > from)) continue;
+    const before = marked.slice(0, at);
+    const after = marked.slice(at + word.length);
+    const alone = katakana
+      ? !KATAKANA.test(before.slice(-1) || ' ') && !KATAKANA.test(after[0] ?? ' ')
+      : BEFORE.test(before) && AFTER.test(after);
+    if (alone) return cut(at);
+  }
+  return null;
+}
+
+/** A row in which this word can be blanked out. */
 export function withWord(it, random = Math.random) {
   const key = it.id.slice(2);
-  const word = plain(it.jp);
-  const fits = readable(1).filter(row => row[2].includes(key) && plain(row[0]).includes(word) && row[0].includes(it.jp));
+  const fits = readable(1).filter(row => row[2].includes(key) && blank(row[0], it.jp));
   return fits.length ? choose(1, { from: fits, random })[0] : null;
 }

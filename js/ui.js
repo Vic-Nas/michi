@@ -2,7 +2,7 @@
 
 import { h, clear } from './util.js';
 import { chunks, plain, reading, isKanji, toRomaji } from './kana.js';
-import { speak, canSpeak } from './audio.js';
+import { speak, canSpeak, autoSpeak } from './audio.js';
 import { item as itemById } from './content.js';
 import * as state from './state.js';
 import * as srs from './srs.js';
@@ -60,7 +60,7 @@ export function goalChips(get, set) {
 }
 
 export function autoplay(marked) {
-  if (canSpeak() && !state.prefs().silent) speak(plain(marked));
+  if (canSpeak()) autoSpeak(plain(marked));
 }
 
 /**

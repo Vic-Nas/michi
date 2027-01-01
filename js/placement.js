@@ -104,6 +104,7 @@ export function apply(n, now = Date.now()) {
     for (const it of unit.items) {
       for (const skill of srs.skillsOf(it).slice(0, 2)) {
         const days = 1 + Math.floor(random() * span);
+        if (state.card(unit.id, srs.cardId(it.id, skill))) continue;
         cards[srs.cardId(it.id, skill)] = { s: Math.max(7, days), d: 5, t: now, due: now + days * DAY, n: 2, l: 0, u: now };
       }
     }

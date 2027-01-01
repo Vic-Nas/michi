@@ -100,8 +100,9 @@ async function boot() {
   if (!db.persistent) toast('This browser is not saving data. Progress will be lost when you close it.');
   navigator.storage?.persist?.();
 
-  cloud.onUser(() => {
+  cloud.onUser(async () => {
     // Data may have arrived from another device; redraw screens that are safe to redraw.
+    await sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
     const route = location.hash.slice(1).split('/')[0] || 'today';
     if (['today', 'progress', 'course', 'library', 'settings'].includes(route)) { applyTheme(); render(); }
   });

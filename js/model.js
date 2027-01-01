@@ -52,7 +52,7 @@ export const confusions = () => Object.entries(read().confused)
 
 export function resolveConfusion(a, b) {
   const confused = { ...read().confused };
-  delete confused[pair(a, b)];
+  confused[pair(a, b)] = 0;
   write({ confused });
 }
 

@@ -44,11 +44,20 @@ const DRINKS = rows('コーヒー=coffee=5=12;{紅茶|こうちゃ}=black tea=5=
 const DISHES = rows('ラーメン=ramen=13=22;うどん=udon=8=18;そば=soba=8=18;カレー=curry=12=22;おにぎり=rice ball=2=5;ケーキ=cake=7=13;サンドイッチ=sandwich=6=14;ぎょうざ=dumplings=6=11;アイスクリーム=ice cream=3=8;{味噌汁|みそしる}=miso soup=2=5;{天丼|てんどん}=tempura rice bowl=16=28');
 const CITIES = rows('{東京|とうきょう}=Tokyo;{京都|きょうと}=Kyoto;{大阪|おおさか}=Osaka;{奈良|なら}=Nara;{横浜|よこはま}=Yokohama;{神戸|こうべ}=Kobe;{名古屋|なごや}=Nagoya;{札幌|さっぽろ}=Sapporo;{広島|ひろしま}=Hiroshima');
 
-/** Numbers and times are taught in the first unit of the daily basics. */
-export function ready() {
-  const unit = unitById('n1');
+const taught = id => {
+  const unit = unitById(id);
   return !!unit && (!!state.checkpoint(unit.id) || unit.lessonIds.every(state.lessonDone));
-}
+};
+
+/** Numbers and times are taught in the first unit of the daily basics. */
+export const ready = () => taught('n1');
+
+// 円, 千 and 万 arrive in unit n9, so anything with prices or large numbers waits for it.
+const LATER = ['price', 'menu', 'date'];
+export const kinds = () => Object.keys(TASKS).filter(k => !LATER.includes(k) || taught('n9'));
+
+const DATE_HINT = 'A month is its number and がつ (4月 しがつ, 7月 しちがつ, 9月 くがつ). The first ten days have their own names: '
+  + FIRST_DAYS.slice(1).join('、') + '. The 14th is じゅうよっか, the 20th はつか, the 24th にじゅうよっか. Other days are the number and にち.';
 
 const int = (random, lo, hi) => lo + Math.floor(random() * (hi - lo + 1));
 const yen = n => `¥${n.toLocaleString('en-US')}`;
@@ -85,7 +94,7 @@ const TASKS = {
     const day = int(random, 1, 28);
     const text = `${MONTH_KANA[month]}${dayKana(day)}です。`;
     const near = () => (random() < 0.5 ? `${MONTHS[month]} ${int(random, 1, 28)}` : `${MONTHS[int(random, 1, 12)]} ${day}`);
-    return quiz({ ask: 'Which date is it?', say: listen ? text : null, big: listen ? null : text, note: text, ...choices(random, `${MONTHS[month]} ${day}`, near) });
+    return quiz({ ask: 'Which date is it?', hint: DATE_HINT, say: listen ? text : null, big: listen ? null : text, note: text, ...choices(random, `${MONTHS[month]} ${day}`, near) });
   },
 
   menu(random) {
@@ -98,7 +107,10 @@ const TASKS = {
       ask: two ? `You order the ${a[1]} and the ${b[1]}. How much altogether?` : `How much is the ${a[1]}?`,
       board: list.map(([jp, , price]) => [jp, `${price}円`]),
       note: two ? `${a[0]}と${b[0]}` : a[0],
-      ...choices(random, yen(total), () => yen(two ? total + int(random, -6, 6) * 50 || 100 : pick(list, random)[2] + (random() < 0.3 ? 50 : 0))),
+      ...choices(random, yen(total), () => {
+        const other = two ? total + int(random, -6, 6) * 50 : pick(list, random)[2] + (random() < 0.3 ? 50 : 0);
+        return yen(other > 0 ? other : total + 100);
+      }),
     });
   },
 
@@ -122,8 +134,8 @@ const TASKS = {
   },
 };
 
-export function round(prefs, random = Math.random, count = 8) {
+export function round(prefs, random = Math.random, count = 8, only = kinds()) {
   const listen = canSpeak() && !prefs.silent;
-  const kinds = shuffle(Object.keys(TASKS), random);
-  return Array.from({ length: count }, (_, i) => TASKS[kinds[i % kinds.length]](random, listen));
+  const order = shuffle(only, random);
+  return Array.from({ length: count }, (_, i) => TASKS[order[i % order.length]](random, listen));
 }

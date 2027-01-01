@@ -6,32 +6,42 @@ import { course, item } from './content.js';
 import { plain, isKanji } from './kana.js';
 
 const SMALL = {
-  は: 'marks the topic: “as for…”', が: 'marks the subject', を: 'marks the object', に: 'to, at, in', で: 'at, by, with', と: 'and, with; also quotes', も: 'too, also', の: 'of, ’s', へ: 'towards', や: 'and, among others', か: 'makes a question', ね: 'right? isn’t it', よ: 'I’m telling you', わ: 'gentle emphasis', な: 'don’t, or how…', ぞ: 'strong emphasis', さ: 'casual emphasis',
+  は: 'marks the topic: “as for…”', が: 'marks the subject', を: 'marks the object', に: 'to, at, in', で: 'at, by, with', と: 'and, with; also quotes', も: 'too, also', の: 'of, ’s', へ: 'towards', や: 'and, among others', か: 'makes a question', ね: 'right? isn’t it', よ: 'I’m telling you', わ: 'gentle emphasis', な: 'joins a な-adjective to a noun; at the end, “don’t” or “how…”', ぞ: 'strong emphasis', さ: 'casual emphasis',
   から: 'from; because', まで: 'until, as far as', より: 'than', ので: 'because', のに: 'even though', けど: 'but', けれど: 'but', だけ: 'only', しか: 'only (with a negative)', など: 'and so on', くらい: 'about', ぐらい: 'about', って: 'quoting, or “as for”',
   だ: 'is (plain)', です: 'is (polite)', だった: 'was (plain)', でした: 'was (polite)', じゃない: 'is not', じゃありません: 'is not (polite)', ではありません: 'is not (polite)', でしょう: 'probably', だろう: 'probably (plain)',
   いる: 'is …ing', います: 'is …ing (polite)', いた: 'was …ing', いました: 'was …ing (polite)', いない: 'is not …ing', いません: 'is not …ing (polite)', てる: 'is …ing (casual)', ください: 'please', しまう: 'ends up', しまった: 'ended up, sadly', みる: 'try …ing', ん: 'explaining', たち: 'makes a group', ように: 'so that; in a way like', ような: 'like, such as', ようだ: 'it seems', みたい: 'like, seems', んだ: 'explains or stresses', んです: 'explains (polite)', お: 'makes a word polite', じゃ: 'well then; is (casual)', なら: 'if it is', ちゃう: 'ends up (casual)', なきゃ: 'must (casual)', さん: 'Mr, Ms', ちゃん: 'affectionate name ending', くん: 'friendly name ending',
 };
 
+// Helpers that mean this only after a て-form. Elsewhere they are ordinary verbs (猫がいます).
+const HELPERS = new Set(['いる', 'います', 'いた', 'いました', 'いない', 'いません', 'みる', 'しまう', 'しまった']);
+const PLAIN_VERB = { いる: 'there is (a living thing)', います: 'there is (a living thing, polite)', いた: 'there was (a living thing)', いました: 'there was (polite)', いない: 'there is not', いません: 'there is not (polite)', みる: 'to see, to look', しまう: 'to put away', しまった: 'oh no; put away' };
+
 const I_ROW = { い: 'う', き: 'く', ぎ: 'ぐ', し: 'す', ち: 'つ', に: 'ぬ', び: 'ぶ', み: 'む', り: 'る' };
 const A_ROW = { わ: 'う', か: 'く', が: 'ぐ', さ: 'す', た: 'つ', な: 'ぬ', ば: 'ぶ', ま: 'む', ら: 'る' };
 const E_ROW = { え: 'う', け: 'く', げ: 'ぐ', せ: 'す', て: 'つ', ね: 'ぬ', べ: 'ぶ', め: 'む', れ: 'る' };
+const O_ROW = { お: 'う', こ: 'く', ご: 'ぐ', そ: 'す', と: 'つ', の: 'ぬ', ぼ: 'ぶ', も: 'む', ろ: 'る' };
 
 const swap = (stem, table) => (table[stem.at(-1)] ? [stem.slice(0, -1) + table[stem.at(-1)]] : []);
-const masu = s => [s + 'る', ...swap(s, I_ROW), ...(s.endsWith('し') ? [s.slice(0, -1) + 'する'] : []), ...(s === 'き' || s === '来' ? ['来る', 'くる'] : [])];
+const masu = s => [...(s.endsWith('降り') ? [s.slice(0, -1) + 'る'] : []), s + 'る', ...swap(s, I_ROW), ...(s.endsWith('し') ? [s.slice(0, -1) + 'する'] : []), ...(s === 'き' || s === '来' ? ['来る', 'くる'] : [])];
 const nai = s => [s + 'る', ...swap(s, A_ROW), ...(s.endsWith('し') ? [s.slice(0, -1) + 'する'] : []), ...(s === 'こ' || s === '来' ? ['来る', 'くる'] : [])];
-const small = s => [s + 'う', s + 'つ', s + 'る', ...(s === '行' || s === 'い' ? [s + 'く'] : [])];
+const small = s => [...(s === '行' || s === 'い' ? [s + 'く'] : []), s + 'う', s + 'つ', s + 'る'];
 const add = (...ends) => s => ends.map(e => s + e);
 
 const RULES = [
   ['ませんでした', 'polite, past, negative', masu], ['ました', 'polite past', masu], ['ません', 'polite negative', masu], ['ましょう', 'let’s', masu], ['ます', 'polite', masu],
   ['たくない', 'does not want to', masu], ['たかった', 'wanted to', masu], ['たい', 'wants to', masu], ['ながら', 'while doing', masu], ['すぎる', 'too much', masu],
   ['なかった', 'past negative', nai], ['なくて', 'not, and', nai], ['ないで', 'without doing', nai], ['ない', 'negative', nai],
-  ['くなかった', 'was not', add('い')], ['くない', 'not', add('い')], ['かった', 'past', add('い')], ['くて', '…and (joins)', add('い')], ['く', 'as an adverb', add('い')],
+  ['くなかった', 'was not', add('い'), 'last'], ['くない', 'not', add('い'), 'last'], ['かった', 'past', add('い'), 'last'], ['くて', '…and (joins)', add('い'), 'last'], ['く', 'as an adverb', add('い'), 'last'],
   ['って', 'て-form', small], ['った', 'past', small], ['いて', 'て-form', add('く')], ['いた', 'past', add('く')], ['いで', 'て-form', add('ぐ')], ['いだ', 'past', add('ぐ')],
   ['して', 'て-form', add('す', 'する')], ['した', 'past', add('す', 'する')], ['んで', 'て-form', add('む', 'ぶ', 'ぬ')], ['んだ', 'past', add('む', 'ぶ', 'ぬ')],
+  ['っちゃった', 'ended up (casual)', small], ['んじゃった', 'ended up (casual)', add('む', 'ぶ', 'ぬ')], ['いちゃった', 'ended up (casual)', add('く')], ['しちゃった', 'ended up (casual)', add('す', 'する')], ['ちゃった', 'ended up (casual)', add('る')], ['ちゃう', 'ends up (casual)', add('る')],
+  ['ったら', 'if, when', small], ['たら', 'if, when', add('る')],
   ['て', 'て-form', add('る')], ['た', 'past', add('る')],
   ['られる', 'can be, or is done', add('る')], ['れる', 'is done to', s => swap(s, A_ROW)], ['せる', 'makes or lets do', s => swap(s, A_ROW)],
   ['る', 'can do', s => swap(s, E_ROW)],
+  ['よう', 'let’s', add('る')], ['う', 'let’s', s => swap(s, O_ROW)],
+  ['ければ', 'if', add('い'), 'last'], ['ば', 'if', s => swap(s, E_ROW)],
+  ['そう', 'looks like', s => [...masu(s), s + 'い']],
 ];
 
 // Early units teach some words in kana. These are how they are usually written.
@@ -66,8 +76,9 @@ function lookup(form, depth = 2) {
   if (written.has(form)) return { item: written.get(form), notes: [] };
   if (depth < 2 && read.has(form)) return { item: read.get(form), notes: [] };
   if (!depth) return null;
-  for (const [end, note, bases] of RULES) {
-    if (!form.endsWith(end)) continue;
+  for (const [end, note, bases, only] of RULES) {
+    // An adjective ending closes a word: nothing else can have been added after it.
+    if (!form.endsWith(end) || (only === 'last' && depth < 2)) continue;
     for (const base of bases(form.slice(0, -end.length))) {
       const found = base !== form && lookup(base, depth - 1);
       if (found) return { item: found.item, notes: [...found.notes, note] };
@@ -79,12 +90,27 @@ function lookup(form, depth = 2) {
 function match(piece) {
   const { written, read } = dictionary();
   const size = piece.length * piece.length;
+  // Particles before words: に is far more often “to” than the word for two.
+  if (SMALL[piece]) return { score: size + 1.2, small: SMALL[piece] };
   if (written.has(piece)) return { score: size + 1, item: written.get(piece), notes: [] };
-  if (SMALL[piece]) return { score: size + 0.5, small: SMALL[piece] };
   const found = lookup(piece);
-  if (found) return { score: size, ...found };
-  if (read.has(piece)) return { score: piece.length > 2 ? size - 0.5 : 2.9, item: read.get(piece), notes: [] };
+  if (found) return { score: size + 0.3, ...found };
+  // A word usually written in kanji, found in kana only: the weakest kind of evidence.
+  if (read.has(piece)) return { score: piece.length > 2 ? size - 3 : 2.9, item: read.get(piece), notes: [] };
   return null;
+}
+
+/** Helpers are only helpers after a て-form; otherwise show them as the verbs they are. */
+function settleHelpers(tokens) {
+  tokens.forEach((token, i) => {
+    if (!token.small || !HELPERS.has(token.text)) return;
+    const before = tokens[i - 1];
+    if (before && !before.small && (before.notes?.includes('て-form') || /[てで]$/.test(before.text))) return;
+    const found = lookup(token.text);
+    if (found) Object.assign(token, { small: undefined, ...found });
+    else token.small = PLAIN_VERB[token.text];
+  });
+  return tokens;
 }
 
 /** Best split of one run of Japanese, preferring long known words. */
@@ -97,7 +123,8 @@ function split(run) {
       const found = match(text);
       if (!found && j > i + 1) continue;
       const score = (found?.score ?? 0) + best[j].score;
-      if (!best[i] || score > best[i].score) best[i] = { score, next: j, token: { ...found, text, score: undefined } };
+      // On equal scores the longer word wins: 来て is a verb, not 来 and 手.
+      if (!best[i] || score >= best[i].score) best[i] = { score, next: j, token: { ...found, text, score: undefined } };
     }
   }
   const out = [];
@@ -110,7 +137,7 @@ function split(run) {
     else if (unknown && last && !last.item && !last.small && !last.kanji && !last.plain && !isKanji(token.text)) last.text += token.text;
     else out.push(token);
   }
-  return out;
+  return settleHelpers(out);
 }
 
 const JAPANESE = /[\u3041-\u309f\u30a1-\u30ff\u3400-\u9fff々]/;

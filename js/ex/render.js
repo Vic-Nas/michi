@@ -8,7 +8,7 @@ import { h, clear, shuffle, rng, toast } from '../util.js';
 import { item as itemById, unitById, sentencesFor, course } from '../content.js';
 import { plain, reading, matchesJapanese, toRomaji, romajiToKana, withEnding } from '../kana.js';
 import { jp, romaji, sayButton, button, autoplay, feedback, prose } from '../ui.js';
-import { speak, stopSpeaking, canSpeak, canRecord, record, canRecognise, recognise } from '../audio.js';
+import { speak, autoSpeak, quiet, stopSpeaking, canSpeak, canRecord, record, canRecognise, recognise } from '../audio.js';
 import { scene, portrait, icon, maru, batsu } from '../art.js';
 import { chime } from '../sfx.js';
 import { strokes as loadStrokes } from '../strokes.js';
@@ -95,7 +95,8 @@ const renderers = {
           h('li', null, h('div', null, jp(s), sayButton(s) ?? ''), h('div', { class: 'en' }, en)))),
       );
     }
-    host.append(card, button('Got it', () => ctx.done({ counted: false, learned: true })), reportLink(it.id));
+    const unmet = !srs.introduced(it);
+    host.append(card, button('Got it', () => ctx.done({ counted: false, learned: unmet })), reportLink(it.id));
   },
 
   choose(host, step, ctx) {
@@ -104,9 +105,9 @@ const renderers = {
     const after = h('div');
     const prompt = h('div', { class: 'prompt' }, h('div', { class: 'ask' }, data.ask));
     if (data.audio) {
-      if (!canSpeak() || state.prefs().silent) return ctx.done({ counted: false });
+      if (!canSpeak() || quiet()) return ctx.done({ counted: false });
       prompt.append(h('button', { type: 'button', class: 'play', onclick: () => speak(data.audio) }, '🔊 Play'));
-      speak(data.audio);
+      autoSpeak(data.audio);
     } else if (data.sentence) {
       prompt.append(h('div', { class: 'big' }, jp(data.sentence)), data.sub ? h('div', { class: 'en' }, data.sub) : '');
     } else {
@@ -124,7 +125,7 @@ const renderers = {
         if (!opt.correct && opt.id) ctx.confused(data.item.id, opt.id);
         btn.classList.add(opt.correct ? 'right' : 'wrong');
         [...grid.children].forEach((c, i) => { c.disabled = true; if (data.options[i].correct) c.classList.add('right'); });
-        if (data.say) speak(data.say);
+        if (data.say) autoSpeak(data.say);
         const finish = () => {
           ctx.grade(data.item.id, data.skill, rate(opt.correct, ms), 'choose');
           ctx.done({ correct: opt.correct, counted: true });
@@ -143,7 +144,7 @@ const renderers = {
   read(host, step, ctx) {
     const data = q.build(step);
     const after = h('div');
-    const listen = step.listen && canSpeak() && !state.prefs().silent;
+    const listen = step.listen && canSpeak() && !quiet();
     const text = plain(data.sentence);
     model.noteSeen(text);
     const line = h('div', { class: 'sentence' }, jp(data.sentence), sayButton(data.sentence) ?? '');
@@ -161,7 +162,7 @@ const renderers = {
         button('🔊 Play', () => speak(text), 'ghost'),
         button('🐢 Slower', () => speak(text, { rate: 0.6 }), 'ghost'),
         button('Show text', () => { line.hidden = false; words.hidden = false; }, 'ghost')));
-      speak(text);
+      autoSpeak(text);
     }
     prompt.append(line, words);
     const grid = h('div', { class: 'options long' });
@@ -199,7 +200,7 @@ const renderers = {
         if (!opt.correct && opt.id) ctx.confused(data.item.id, opt.id);
         btn.classList.add(opt.correct ? 'right' : 'wrong');
         [...grid.children].forEach((c, i) => { c.disabled = true; if (data.options[i].correct) c.classList.add('right'); });
-        speak(plain(data.model));
+        autoSpeak(plain(data.model));
         feedback(after, {
           correct: opt.correct, model: data.model, say: data.model,
           onContinue: () => {
@@ -227,7 +228,7 @@ const renderers = {
       box.disabled = true;
       const correct = q.checkTyped(data, given);
       const ms = ctx.elapsed();
-      if (data.say) speak(plain(data.say));
+      if (data.say) autoSpeak(plain(data.say));
       feedback(after, {
         correct, model: data.model, say: data.say, override: true, note: correct ? null : `You typed: ${given}`,
         onContinue: overridden => {
@@ -256,7 +257,7 @@ const renderers = {
       answered = true;
       const correct = q.checkOrder(data, chosen.map(c => plain(c.t)).map((t, i) => chosen[i].t));
       const ms = ctx.elapsed();
-      speak(plain(data.model));
+      autoSpeak(plain(data.model));
       feedback(after, {
         correct, model: data.model, say: data.model,
         onContinue: () => {
@@ -288,7 +289,7 @@ const renderers = {
       answered = true;
       box.disabled = true;
       const correct = matchesJapanese(given, data.accept);
-      speak(plain(data.model));
+      autoSpeak(plain(data.model));
       feedback(after, {
         correct, model: data.model, say: data.model, override: true,
         note: correct ? null : 'If yours means the same and is correct, use "I was right".',
@@ -364,7 +365,7 @@ const renderers = {
         check.disabled = true;
         pad.ghost(paths);
         show();
-        speak(it.type === 'kana' ? it.jp : it.kun[0]?.replace(/[.\-]/g, '') ?? it.on[0] ?? it.jp);
+        autoSpeak(it.type === 'kana' ? it.jp : it.kun[0]?.replace(/[.\-]/g, '') ?? it.on[0] ?? it.jp);
         const ms = ctx.elapsed();
         feedback(after, {
           correct: result.pass, override: true, note: problems || null,
@@ -383,7 +384,7 @@ const renderers = {
     const line = unitById(step.unit)?.story?.lines[step.n];
     const it = step.item ? itemById(step.item) : null;
     const target = line ? line[1] : it?.jp;
-    if (!target || !canSpeak() || state.prefs().silent) return ctx.done({ counted: false });
+    if (!target || !canSpeak() || quiet()) return ctx.done({ counted: false });
     const after = h('div');
     const box = input({ placeholder: 'what you heard', 'aria-label': 'What you heard' });
     const form = h('form', { class: 'typing' }, box, h('button', { class: 'btn primary', type: 'submit' }, 'Check'));
@@ -411,14 +412,14 @@ const renderers = {
           button('🐢 Slower', () => speak(text, { rate: 0.6 }), 'ghost'))),
       form, skipRow(ctx, "Can't listen now", 'listen'), after,
     );
-    speak(text);
+    autoSpeak(text);
   },
 
   story(host, step, ctx) {
     const unit = unitById(step.unit);
     const story = unit.story;
     state.see('story:' + unit.id);
-    const listen = step.listen && canSpeak() && !state.prefs().silent;
+    const listen = step.listen && canSpeak() && !quiet();
     const last = story.lines.length - 1;
     let at = 0;
     let playing = false;
@@ -452,7 +453,7 @@ const renderers = {
       back.disabled = at === 0;
       ahead.disabled = at === last;
       if (at === last) ask.hidden = false;
-      if (!voice || !canSpeak() || state.prefs().silent) return;
+      if (!voice || !canSpeak() || quiet()) return;
       const line = at;
       const cast = voiceOf(who);
       actor.classList.add('speaking');
@@ -608,6 +609,7 @@ const renderers = {
   },
 
   ears(host, step, ctx) {
+    if (!canSpeak() || quiet()) return ctx.done({ counted: false });
     const group = GROUPS[step.group];
     const pair = group.pairs[step.n];
     const heard = pair[step.which][0];
@@ -638,7 +640,7 @@ const renderers = {
       button('🔊 Play again', () => speak(heard), 'ghost'),
       options, after,
       skipRow(ctx, "Can't listen now", 'listen'));
-    speak(heard);
+    autoSpeak(heard);
   },
 
   quiz(host, step, ctx) {
@@ -657,8 +659,9 @@ const renderers = {
       });
       return b;
     }));
-    host.append(h('p', { class: 'ask center' }, step.ask), ...prompt(step), options, after);
-    if (step.say) { speak(step.say); host.append(skipRow(ctx, "Can't listen now", 'listen')); }
+    const task = heardOrRead(step);
+    host.append(h('p', { class: 'ask center' }, task.ask), ...prompt(task), options, after);
+    if (task.say) { autoSpeak(task.say); host.append(skipRow(ctx, "Can't listen now", 'listen')); }
   },
 
   number(host, step, ctx) {
@@ -675,8 +678,9 @@ const renderers = {
       model.noteAnswer(step.skill, correct);
       feedback(after, { correct, model: step.note, say: step.note, note: `¥${step.answer.toLocaleString('en-US')}`, onContinue: () => ctx.done({ correct, counted: true }) });
     });
-    host.append(h('p', { class: 'ask center' }, step.ask), ...prompt(step), form, after);
-    if (step.say) { speak(step.say); host.append(skipRow(ctx, "Can't listen now", 'listen')); }
+    const task = heardOrRead(step);
+    host.append(h('p', { class: 'ask center' }, task.ask), ...prompt(task), form, after);
+    if (task.say) { autoSpeak(task.say); host.append(skipRow(ctx, "Can't listen now", 'listen')); }
   },
 
   done(host, step, ctx) {
@@ -708,12 +712,15 @@ const renderers = {
   },
 };
 
+const heardOrRead = step => (step.say && (quiet() || !canSpeak()) ? { ...step, say: null, big: step.say } : step);
+
 /** What a real-life task shows: something to hear, a line, a sign or a board. */
 function prompt(step) {
   return [
     step.say ? button('🔊 Play again', () => speak(step.say), 'ghost') : '',
-    step.big ? h('div', { class: 'big center' }, jp(step.big, { ruby: 'always' })) : '',
-    step.sign ? h('div', { class: 'signboard' }, h('span', { lang: 'ja' }, plain(step.sign))) : '',
+    step.big ? h('div', { class: 'big center' + (plain(step.big).length > 8 ? ' long' : '') }, jp(step.big, { ruby: 'always' })) : '',
+    step.sign ? h('div', { class: 'signboard' }, jp(step.sign)) : '',
+    step.hint ? h('details', { class: 'pattern-hint' }, h('summary', null, 'How dates are said'), h('p', null, step.hint)) : '',
     step.board ? h('table', { class: 'board' }, h('tbody', null, step.board.map(([left, right]) => h('tr', null,
       h('td', null, jp(left)), h('td', null, jp(right)))))) : '',
   ];
@@ -732,6 +739,10 @@ function speakingScreen(host, ctx, { ask, shown, target, before, reveal }) {
       recording = await record();
     } catch {
       toast('The microphone is not available');
+      if (mic.isConnected) {
+        mic.replaceWith(h('p', { class: 'note' }, 'The microphone is not available. Say it aloud anyway.'),
+          button('I said it', () => ctx.done({ counted: true, ungraded: true })));
+      }
       return;
     }
     if (gone) { recording.cancel(); return; }

@@ -91,7 +91,7 @@ export function build(step) {
   const base = { item: it, skill, format: step.f };
   if (step.f === 'cloze') {
     const [jp, en] = step.row;
-    return { ...base, ask: 'Which word is missing?', sentence: jp.replace(it.jp, '＿＿'), sub: en, say: jp, model: jp, options: options(it, x => x.jp, random) };
+    return { ...base, ask: 'Which word is missing?', sentence: sentences.blank(jp, it.jp) ?? jp, sub: en, say: jp, model: jp, options: options(it, x => x.jp, random) };
   }
   // A contrast drill offers exactly the things that get mixed up.
   const rivals = step.rivals?.map(itemById).filter(Boolean);

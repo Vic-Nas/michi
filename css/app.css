@@ -166,6 +166,8 @@ meter { width: 5rem; height: 0.7rem; }
 .big { font-size: 2rem; line-height: 1.8; }
 .big.long { font-size: 1.5rem; line-height: 2; }
 .big-en { font-size: 1.35rem; margin: 0.4rem 0; }
+.pattern-hint { margin: 0.4rem 0 0.8rem; color: var(--soft); }
+.pattern-hint summary { cursor: pointer; text-align: center; }
 .intro { text-align: center; }
 .intro > p, .intro .hint { text-align: left; }
 .intro .examples { text-align: left; }

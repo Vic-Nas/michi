@@ -2,6 +2,8 @@ import { h, clear, toast } from '../util.js';
 import * as state from '../state.js';
 import * as cloud from '../cloud.js';
 import * as q from '../ex/questions.js';
+import * as sentences from '../sentences.js';
+import * as srs from '../srs.js';
 import { createPlacement, apply } from '../placement.js';
 import { jp, button, autoplay, goalChips } from '../ui.js';
 import { PACES } from '../director.js';
@@ -13,7 +15,11 @@ export function show(root, { go, param }) {
   clear(root).append(main);
   const page = (...kids) => { clear(main).append(...kids.filter(Boolean)); scrollTo(0, 0); };
 
-  const finish = () => { state.setProfile({ onboarded: true }); go('today'); };
+  const finish = async () => {
+    state.setProfile({ onboarded: true });
+    await sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
+    go('today');
+  };
 
   function welcome() {
     page(

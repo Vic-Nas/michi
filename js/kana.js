@@ -100,6 +100,7 @@ export function toRomaji(kana) {
     if (s[i] === 'ー') { out += out.slice(-1); continue; }
     let r = TO_ROMAJI.get(pair);
     if (r) i++;
+    else if (s[i] === 'ん' && /[あいうえおやゆよ]/.test(s[i + 1] ?? '')) r = "n'";
     else r = TO_ROMAJI.get(s[i]) ?? s[i];
     if (double) { r = r[0] + r; double = false; }
     out += r;
@@ -165,11 +166,15 @@ export function normalise(s) {
  */
 export function matchesJapanese(given, accepted) {
   const typedRomaji = /[a-zāīūēōâîûêô]/i.test(given);
-  let mine = normalise(typedRomaji ? romajiToKana(given.replace(/(?<=\s)wa(?=\s|$)/g, 'ha').replace(/(?<=\s)e(?=\s|$)/g, 'he').replace(/(?<=\s)o(?=\s|$)/g, 'wo')) : given);
-  if (!mine) return false;
   const loose = s => (typedRomaji ? s.replace(/は/g, 'わ').replace(/へ/g, 'え').replace(/を/g, 'お').replace(/おう/g, 'おお') : s);
-  mine = loose(mine);
-  return accepted.some(form => [plain(form), reading(form)].some(v => loose(normalise(v)) === mine));
+  let tries = [given];
+  if (typedRomaji) {
+    const particles = given.replace(/(?<=\s)wa(?=\s|$)/g, 'ha').replace(/(?<=\s)e(?=\s|$)/g, 'he').replace(/(?<=\s)o(?=\s|$)/g, 'wo');
+    // Keyboards take "nn" for ん even before a vowel or y (konnya for こんや).
+    tries = [romajiToKana(particles), romajiToKana(particles.replace(/nn(?=[aiueoy])/gi, "n'"))];
+  }
+  return tries.map(t => loose(normalise(t))).some(mine => !!mine
+    && accepted.some(form => [plain(form), reading(form)].some(v => loose(normalise(v)) === mine)));
 }
 
 /** English answers: ignore case, articles and bracketed notes, accept any listed meaning. */
