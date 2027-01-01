@@ -274,8 +274,8 @@ export async function run() {
   await state.wipe();
   await sentences.load(6, './content/');
 
-  // A learner who has met everything in the hand-written stages.
-  const early = content.course.units.filter(u => u.stage <= 2);
+  // A learner who has met everything in the hand-written stages and the one after.
+  const early = content.course.units.filter(u => u.stage <= 3);
   for (const unit of early) for (const it of unit.items) srs.record(it.id, srs.skillsOf(it)[0], 3, 'choose', Date.now() - 2 * DAY);
   const made = maker.compose(400, { random: rng(5) });
 

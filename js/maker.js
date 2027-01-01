@@ -437,6 +437,89 @@ export const FRAMES = {
     );
   },
 
+  can(t) {
+    const ways = [...(taught('n4-eru-rareru-potential') ? ['potential'] : []), ...(taught('n4-koto-ga-dekiru') ? ['koto'] : [])];
+    const way = t.pick('way', ways, () => 1);
+    const no = t.pick('no', ['no', 'yes'], () => 1) === 'yes';
+    const verb = t.pick('verb', verbsWith(v => ['eat', 'drink', 'read', 'write', 'speak', 'use', 'sing', 'instrument', 'sport'].some(k => L.VERBS[k] === v)));
+    const obj = t.pick('obj', known(L.NOUNS[verb.obj]).filter(o => !o.meal));
+    const subj = t.pick('subj', subjects(), subjectWeight);
+    const en = join([subjectEn(subj), no ? 'can’t' : 'can', verbFor(verb, obj)[0], mine(obj.en)]) + '.';
+    const end = no ? 'ません' : 'ます';
+    if (way === 'koto') {
+      return one(
+        [subjectChunk(t, subj), t.w(obj) + 'を'], [verbIn(t, verb, 'dict'), 'ことが', 'でき' + end], en,
+        ['n4-koto-ga-dekiru'], [verbIn(t, verb, 'te')],
+      );
+    }
+    const able = verbIn(t, verb, 'potential').slice(0, -2);
+    const out = one([subjectChunk(t, subj), t.w(obj) + 'が'], able + end, en, ['n4-eru-rareru-potential'], [verbIn(t, verb, no ? 'masen' : 'masu'), t.w(obj) + 'に']);
+    out.also = [['が', 'を']];
+    return out;
+  },
+
+  must(t) {
+    const kinds = [...(taught('n5-nakereba-naranai-nakute-wa-ikenai') ? ['must'] : []), ...(taught('n5-nakute-mo-ii') ? ['neednt'] : [])];
+    const kind = t.pick('kind', kinds, () => 1);
+    const verb = t.pick('verb', verbsWith(v => v.obj && ['food', 'drink', 'reading', 'writing', 'language', 'words'].includes(v.obj)));
+    const obj = t.pick('obj', known(L.NOUNS[verb.obj]).filter(o => !o.meal));
+    const subj = t.pick('subj', subjects(), subjectWeight);
+    const time = t.pick('time', [NOTHING, ...timesFor(false).filter(x => x.when === 'future')], x => (x.none ? 2 : 1));
+    if (obj.own && !subj.me) throw NONE;
+    const stem = verbIn(t, verb, 'nai').slice(0, -1);
+    const must = [stem + 'ければ', 'なりません'];
+    const neednt = [stem + 'くても', 'いいです'];
+    const head = kind === 'must' ? (subj.me ? 'have to' : 'has to') : subj.me ? 'don’t have to' : 'doesn’t have to';
+    return one(
+      [subjectChunk(t, subj), timeChunk(t, time), t.w(obj) + 'を'], kind === 'must' ? must : neednt,
+      join([subjectEn(subj), head, verbFor(verb, obj)[0], mine(obj.en), time.en]) + '.',
+      [kind === 'must' ? 'n5-nakereba-naranai-nakute-wa-ikenai' : 'n5-nakute-mo-ii'], kind === 'must' ? neednt : must,
+    );
+  },
+
+  plan(t) {
+    if (!taught('n4-you-to-omou')) throw NONE;
+    const verb = t.pick('verb', verbsWith(v => v.obj && ['food', 'reading', 'writing', 'watching', 'language', 'sport', 'instrument'].includes(v.obj)));
+    const obj = t.pick('obj', known(L.NOUNS[verb.obj]).filter(o => !o.meal));
+    const time = t.pick('time', [NOTHING, ...timesFor(false).filter(x => x.when === 'future')], x => (x.none ? 2 : 1));
+    const place = t.pick('place', [NOTHING, ...placesFor(verb.at)], x => (x.none ? 2 : 1));
+    if (indoors(obj, place)) throw NONE;
+    const think = t.w({ ids: ['思う'] });
+    return one(
+      [timeChunk(t, time), place.none ? null : t.w(place) + 'で', t.w(obj) + 'を'],
+      [verbIn(t, verb, 'volitional') + 'と', conjugate(think, 'v5', 'teiru')],
+      join(['I’m thinking of', verbFor(verb, obj)[3], mine(obj.en), place.none ? '' : place.at, time.en]) + '.',
+      ['n4-you-to-omou'], [verbIn(t, verb, 'dict') + 'と'],
+    );
+  },
+
+  when(t) {
+    if (!taught('n4-tara')) throw NONE;
+    const START = [
+      { key: 'home', verb: L.MOTION.back, to: L.PLACES.home, en: 'get home' },
+      { key: 'up', verb: L.VERBS.getup, en: 'get up' },
+      { key: 'park', verb: { ids: ['着く'] }, to: L.PLACES.park, en: 'get to the park' },
+      { key: 'library', verb: { ids: ['着く'] }, to: L.PLACES.library, en: 'get to the library' },
+      { key: 'station', verb: { ids: ['着く'] }, to: L.PLACES.station, en: 'get to the station' },
+      { key: 'office', verb: { ids: ['着く'] }, to: L.PLACES.office, en: 'get to the office' },
+    ].filter(x => met(x.verb) && (!x.to || met(x.to)));
+    const start = t.pick('start', START, () => 1);
+    const verb = t.pick('verb', verbsWith(v => v.obj && ['food', 'drink', 'reading', 'watching', 'sound'].includes(v.obj)));
+    const obj = t.pick('obj', known(L.NOUNS[verb.obj]).filter(o => !o.meal));
+    const cls = classOf(met(start.verb));
+    const word = t.w(start.verb);
+    const before = start.to ? [t.w(start.to) + 'に'] : [];
+    return {
+      clauses: [
+        { free: before, end: conjugate(word, cls, 'tara') },
+        { free: [t.w(obj) + 'を'], end: verbIn(t, verb, 'masu') },
+      ],
+      en: `When I ${start.en}, I ${verbFor(verb, obj)[0]} ${mine(obj.en)}.`,
+      grammar: ['n4-tara'],
+      spare: [conjugate(word, cls, 'dict') + 'まえに', verbIn(t, verb, 'mashita')],
+    };
+  },
+
   this(t) {
     if (!taught('desu')) throw NONE;
     const how = t.pick('how', ['is', ...(taught('janai') ? ['not'] : []), ...(taught('ka') ? ['ask'] : []), ...(taught('mo') ? ['too'] : [])], x => (x === 'is' ? 2 : 1));
@@ -525,6 +608,8 @@ const GRAMMAR_FRAMES = {
   ikeiyoushi: ['describe', 'weather'], nakeiyoushi: ['describe'], gasuki: ['like'], gahoshii: ['wish'], tai: ['want', 'go'], masenka: ['invite'],
   tekudasai: ['request'], naidekudasai: ['request'], teconnect: ['sequence'], maeato: ['sequence'], teiru: ['now'], temoii: ['may'],
   takotoga: ['ever'], kara: ['because'], yori: ['compare'], toomou: ['think'],
+  'n4-eru-rareru-potential': ['can'], 'n4-koto-ga-dekiru': ['can'], 'n5-nakereba-naranai-nakute-wa-ikenai': ['must'], 'n5-nakute-mo-ii': ['must'],
+  'n4-you-to-omou': ['plan'], 'n4-tara': ['when'],
 };
 export const covers = grammarId => !!GRAMMAR_FRAMES[grammarId.slice(2)];
 
