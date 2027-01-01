@@ -48,7 +48,10 @@ const block = (kind, title, steps) => ({ kind, title, steps });
 function cardSteps(cards, prefs, random) {
   return cards.map(c => {
     const it = itemById(c.item);
-    return { f: formatFor(it, c.skill, prefs, random), item: c.item, skill: c.skill, seed: hash(c.item + c.skill + random()) };
+    const step = { f: formatFor(it, c.skill, prefs, random), item: c.item, skill: c.skill, seed: hash(c.item + c.skill + random()) };
+    // Move on to another example each time a sentence skill comes back.
+    if (c.skill === 'build' || c.skill === 'make') step.n = srs.cardOf(it, c.skill)?.n ?? 0;
+    return step;
   });
 }
 

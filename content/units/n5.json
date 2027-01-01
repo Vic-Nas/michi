@@ -4,14 +4,14 @@
  "cando": ["Say where you are going and how", "Say who you go with", "Read station signs"],
  "lessons": [
   {"t": "Kanji: on the road", "kanji": [
-   ["行", "go", ["コウ", "ギョウ"], ["い", "おこな"], "A crossroads seen from above.", ["{行|い}く", "to go"]],
-   ["来", "come", ["ライ"], ["く", "き", "こ"], "A tree heavy with grain: the harvest has come.", ["{来|く}る", "to come"]],
+   ["行", "go", ["コウ", "ギョウ"], ["い.く", "おこな.う"], "A crossroads seen from above.", ["{行|い}く", "to go"]],
+   ["来", "come", ["ライ"], ["く.る", "き.ます", "こ.ない"], "A tree heavy with grain: the harvest has come.", ["{来|く}る", "to come"]],
    ["車", "car, wheel", ["シャ"], ["くるま"], "A cart seen from above, with axle and wheels.", ["{車|くるま}", "car"]],
    ["駅", "station", ["エキ"], [], "A horse 馬 at a measured stop 尺.", ["{駅|えき}", "station"]],
    ["道", "road, way", ["ドウ"], ["みち"], "A head 首 moving along 辶. This is michi.", ["{道|みち}", "road"]],
    ["電", "electricity", ["デン"], [], "Rain 雨 with a bolt under it.", ["{電車|でんしゃ}", "train"]],
-   ["出", "go out", ["シュツ"], ["で", "だ"], "Shoots pushing up and out.", ["{出口|でぐち}", "exit"]],
-   ["入", "go in", ["ニュウ"], ["い", "はい"], "Like 人 but leaning the other way, stepping in.", ["{入口|いりぐち}", "entrance"]]
+   ["出", "go out", ["シュツ"], ["で.る", "だ.す"], "Shoots pushing up and out.", ["{出口|でぐち}", "exit"]],
+   ["入", "go in", ["ニュウ"], ["い.る", "はい.る"], "Like 人 but leaning the other way, stepping in.", ["{入口|いりぐち}", "entrance"]]
   ]},
   {"t": "Transport", "words": [
    ["{飛行機|ひこうき}", "aeroplane"], ["{地下鉄|ちかてつ}", "underground, subway"], ["{自転車|じてんしゃ}", "bicycle (kanji)"], ["{船|ふね}", "ship (kanji)"], ["タクシー{乗|の}り{場|ば}", "taxi rank"], ["{歩|ある}いて", "on foot"]
@@ -54,7 +54,7 @@
     "pick": [
      ["バス__{行|い}きます。", "で", ["と", "を", "へ"], "I go by bus."],
      ["{家族|かぞく}__{旅行|りょこう}します。", "と", ["で", "を", "へ"], "I travel with my family."],
-     ["{駅|えき}まで__{行|い}きました。", "{歩|ある}いて", ["{歩|ある}いてで", "{歩|ある}くで", "{歩|ある}き と"], "I walked to the station."]
+     ["{駅|えき}まで__{行|い}きました。", "{歩|ある}いて", ["{歩|ある}いてで", "{歩|ある}くで", "{歩|ある}きを"], "I walked to the station."]
     ],
     "build": [
      [["{友|とも}だち", "と", "{電車|でんしゃ}", "で", "{行|い}きます"], "I am going by train with a friend.", [["{電車|でんしゃ}", "で", "{友|とも}だち", "と", "{行|い}きます"]]],

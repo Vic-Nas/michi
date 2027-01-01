@@ -30,8 +30,8 @@
     "examples": [["{昨日|きのう}　{映画|えいが}を　{見|み}ました。", "I watched a film yesterday."], ["{朝|あさ}ごはんは　{食|た}べませんでした。", "I did not eat breakfast."], ["{先週|せんしゅう}は　やすみでした。", "Last week was a holiday."]],
     "pick": [
      ["{昨日|きのう}　{本|ほん}を　{読|よ}み__。", "ました", ["ます", "ません", "です"], "Yesterday I read a book."],
-     ["{先週|せんしゅう}は　{行|い}き__。", "ませんでした", ["ません", "ました か", "じゃないでした"], "Last week I did not go."],
-     ["{一昨日|おととい}は　あめ__。", "でした", ["ました", "です か", "ます"], "It was rainy the day before yesterday."]
+     ["{先週|せんしゅう}は　{行|い}き__。", "ませんでした", ["ません", "ますでした", "じゃないでした"], "Last week I did not go."],
+     ["{一昨日|おととい}は　あめ__。", "でした", ["ました", "です", "ます"], "It was rainy the day before yesterday."]
     ],
     "build": [
      [["{昨日|きのう}", "{図書館|としょかん}", "へ", "{行|い}きました"], "Yesterday I went to the library."],

@@ -6,7 +6,7 @@
 
 import { h, clear, shuffle, rng, toast } from '../util.js';
 import { item as itemById, unitById, sentencesFor, course } from '../content.js';
-import { plain, reading, matchesJapanese, toRomaji, romajiToKana } from '../kana.js';
+import { plain, reading, matchesJapanese, toRomaji, romajiToKana, withEnding } from '../kana.js';
 import { jp, romaji, sayButton, button, autoplay, feedback, prose } from '../ui.js';
 import { speak, canSpeak, canRecord, record, canRecognise, recognise } from '../audio.js';
 import { strokes as loadStrokes } from '../strokes.js';
@@ -68,7 +68,7 @@ const renderers = {
         h('div', { class: 'huge', lang: 'ja' }, it.jp),
         h('div', { class: 'meaning' }, it.en),
         it.on.length ? h('div', { class: 'readings' }, 'On: ', h('span', { lang: 'ja' }, it.on.join('、'))) : '',
-        it.kun.length ? h('div', { class: 'readings' }, 'Kun: ', h('span', { lang: 'ja' }, it.kun.join('、'))) : '',
+        it.kun.length ? h('div', { class: 'readings' }, 'Kun: ', h('span', { lang: 'ja' }, it.kun.map(withEnding).join('、'))) : '',
         w ? h('div', { class: 'example' }, jp(w.jp, { ruby: 'always' }), ' ', w.en, sayButton(w.jp) ?? '') : '',
         it.hint ? h('p', { class: 'hint' }, it.hint) : '',
       );
@@ -228,7 +228,7 @@ const renderers = {
       prompt.append(
         h('div', { class: 'ask' }, it.type === 'kanji' ? 'Write the character meaning' : 'Write the kana for'),
         h('div', { class: 'big-en' }, it.type === 'kanji' ? it.en : it.romaji),
-        it.type === 'kana' ? (sayButton(it.jp) ?? '') : h('div', { class: 'en', lang: 'ja' }, [...it.kun, ...it.on].slice(0, 3).join('、')),
+        it.type === 'kana' ? (sayButton(it.jp) ?? '') : h('div', { class: 'en', lang: 'ja' }, [...it.kun.map(withEnding), ...it.on].slice(0, 3).join('、')),
         /[\u30a1-\u30fc]/.test(it.jp) ? h('div', { class: 'en' }, 'in katakana') : it.type === 'kana' ? h('div', { class: 'en' }, 'in hiragana') : '',
       );
     }

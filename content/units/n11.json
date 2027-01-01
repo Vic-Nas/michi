@@ -7,8 +7,8 @@
    ["雨", "rain", ["ウ"], ["あめ"], "Drops falling from under a cloud.", ["{雨|あめ}", "rain"]],
    ["天", "sky, heaven", ["テン"], ["あま"], "A line above a big 大 person.", ["{天気|てんき}", "weather"]],
    ["気", "spirit, air", ["キ", "ケ"], [], "Steam curling upwards.", ["{元気|げんき}", "well, lively"]],
-   ["学", "study", ["ガク"], ["まな"], "A child 子 under a roof with sparks of ideas.", ["{大学|だいがく}", "university"]],
-   ["生", "life, birth", ["セイ", "ショウ"], ["い", "う", "なま"], "A plant pushing out of the ground.", ["{学生|がくせい}", "student"]],
+   ["学", "study", ["ガク"], ["まな.ぶ"], "A child 子 under a roof with sparks of ideas.", ["{大学|だいがく}", "university"]],
+   ["生", "life, birth", ["セイ", "ショウ"], ["い.きる", "う.まれる", "なま"], "A plant pushing out of the ground.", ["{学生|がくせい}", "student"]],
    ["校", "school", ["コウ"], [], "A tree 木 where paths cross 交.", ["{学校|がっこう}", "school"]]
   ]},
   {"t": "Weather", "words": [
@@ -52,7 +52,7 @@
     "examples": [["とうきょうに　{住|す}んでいます。", "I live in Tokyo."], ["その{人|ひと}を　{知|し}っていますか。", "Do you know that person?"], ["{車|くるま}を　{持|も}っていません。", "I do not have a car."]],
     "pick": [
      ["スイスに　{住|す}__います。", "んで", ["みて", "って", "いて"], "I live in Switzerland."],
-     ["はるさんを　{知|し}っていますか。いいえ、__。", "{知|し}りません", ["{知|し}っていません", "{知|し}らないです ね", "{知|し}りましたせん"], "Do you know Haru? No, I do not."],
+     ["はるさんを　{知|し}っていますか。いいえ、__。", "{知|し}りません", ["{知|し}っていません", "{知|し}りないです", "{知|し}るません"], "Do you know Haru? No, I do not."],
      ["かさを　{持|も}__いますか。", "って", ["ちて", "んで", "いて"], "Do you have an umbrella?"]
     ],
     "build": [

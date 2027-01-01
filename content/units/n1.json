@@ -7,24 +7,24 @@
    "Kanji carry meaning. Most have two kinds of reading: an on reading, borrowed long ago from Chinese and common in compounds, and a kun reading, the native Japanese word.",
    "Do not memorise reading lists. You will meet each reading inside real words."
   ], "kanji": [
-   ["一", "one", ["イチ"], ["ひと"], "One line: one.", ["{一|ひと}つ", "one thing"]],
-   ["二", "two", ["ニ"], ["ふた"], "Two lines: two.", ["{二|ふた}つ", "two things"]],
-   ["三", "three", ["サン"], ["みっ"], "Three lines: three.", ["{三|みっ}つ", "three things"]],
-   ["四", "four", ["シ"], ["よん", "よっ"], "A window with two curtains: four sides.", ["{四|よん}", "four"]],
-   ["五", "five", ["ゴ"], ["いつ"], "A squared-off number 5.", ["{五|ご}", "five"]]
+   ["一", "one", ["イチ"], ["ひと.つ"], "One line: one.", ["{一|ひと}つ", "one thing"]],
+   ["二", "two", ["ニ"], ["ふた.つ"], "Two lines: two.", ["{二|ふた}つ", "two things"]],
+   ["三", "three", ["サン"], ["みっ.つ"], "Three lines: three.", ["{三|みっ}つ", "three things"]],
+   ["四", "four", ["シ"], ["よん", "よっ.つ"], "A window with two curtains: four sides.", ["{四|よん}", "four"]],
+   ["五", "five", ["ゴ"], ["いつ.つ"], "A squared-off number 5.", ["{五|ご}", "five"]]
   ]},
   {"t": "Kanji: six to ten", "kanji": [
-   ["六", "six", ["ロク"], ["むっ"], "A lid over two legs.", ["{六|ろく}", "six"]],
+   ["六", "six", ["ロク"], ["むっ.つ"], "A lid over two legs.", ["{六|ろく}", "six"]],
    ["七", "seven", ["シチ"], ["なな"], "A 7 turned upside down and crossed.", ["{七|なな}", "seven"]],
-   ["八", "eight", ["ハチ"], ["やっ"], "Two strokes spreading like the sides of a mountain.", ["{八|はち}", "eight"]],
-   ["九", "nine", ["キュウ", "ク"], ["ここの"], "A person bent over, almost at ten.", ["{九|きゅう}", "nine"]],
+   ["八", "eight", ["ハチ"], ["やっ.つ"], "Two strokes spreading like the sides of a mountain.", ["{八|はち}", "eight"]],
+   ["九", "nine", ["キュウ", "ク"], ["ここの.つ"], "A person bent over, almost at ten.", ["{九|きゅう}", "nine"]],
    ["十", "ten", ["ジュウ"], ["とお"], "A cross: ten fingers crossed.", ["{十|じゅう}", "ten"]]
   ]},
   {"t": "Kanji: time", "kanji": [
    ["百", "hundred", ["ヒャク"], [], "One line over 白 (white): a hundred blank pages.", ["{百|ひゃく}", "one hundred"]],
    ["時", "time, o'clock", ["ジ"], ["とき"], "The sun 日 by a temple 寺: the temple bell tells the time.", ["{三時|さんじ}", "three o'clock"]],
-   ["分", "minute, part", ["フン", "ブン"], ["わ"], "A blade 刀 splitting something 八: a part, a minute.", ["{五分|ごふん}", "five minutes"]],
-   ["半", "half", ["ハン"], ["なか"], "Something cut down the middle.", ["{一時半|いちじはん}", "half past one"]]
+   ["分", "minute, part", ["フン", "ブン"], ["わ.かる"], "A blade 刀 splitting something 八: a part, a minute.", ["{五分|ごふん}", "five minutes"]],
+   ["半", "half", ["ハン"], ["なか.ば"], "Something cut down the middle.", ["{一時半|いちじはん}", "half past one"]]
   ]},
   {"t": "Around the clock", "words": [
    ["{何時|なんじ}", "what time"], ["{午前|ごぜん}", "a.m., morning"], ["{午後|ごご}", "p.m., afternoon"], ["{朝|あさ}ご{飯|はん}", "breakfast"], ["{昼|ひる}ご{飯|はん}", "lunch"], ["{晩|ばん}ご{飯|はん}", "dinner"]

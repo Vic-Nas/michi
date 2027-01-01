@@ -28,7 +28,7 @@
     ],
     "examples": [["{東京|とうきょう}は　{京都|きょうと}より　{大|おお}きいです。", "Tokyo is bigger than Kyoto."], ["いぬと　ねこと　どちらが　{好|す}きですか。", "Which do you like more, dogs or cats?"], ["ねこの　ほうが　{好|す}きです。", "I like cats better."]],
     "pick": [
-     ["{電車|でんしゃ}は　バス__{速|はや}いです。", "より", ["まで", "から", "ほど も"], "The train is faster than the bus."],
+     ["{電車|でんしゃ}は　バス__{速|はや}いです。", "より", ["まで", "から", "ほど"], "The train is faster than the bus."],
      ["{海|うみ}と　{山|やま}と__が　{好|す}きですか。", "どちら", ["どんな", "いくら", "どなた"], "Which do you like better, sea or mountains?"],
      ["{夏|なつ}の__が　{好|す}きです。", "ほう", ["より", "どちら", "いちばん"], "I like summer better."]
     ],
@@ -59,7 +59,7 @@
     ],
     "make": [
      ["I like sushi best.", ["すしがいちばん{好|す}きです"]],
-     ["Who is the tallest?", ["だれがいちばん{高|たか}いですか"]]
+     ["Who is the tallest?", ["だれがいちばんせが{高|たか}いですか", "だれがいちばん{背|せ}が{高|たか}いですか"]]
     ]
    }
   ]}

@@ -4,8 +4,8 @@
  "cando": ["Ask for permission", "Understand and state simple rules", "Ask someone not to do something"],
  "lessons": [
   {"t": "Kanji: people and signs", "kanji": [
-   ["立", "stand", ["リツ"], ["た"], "A person standing on the ground.", ["{立|た}つ", "to stand"]],
-   ["止", "stop", ["シ"], ["と", "や"], "A footprint that has stopped.", ["{止|と}まる", "to stop"]],
+   ["立", "stand", ["リツ"], ["た.つ"], "A person standing on the ground.", ["{立|た}つ", "to stand"]],
+   ["止", "stop", ["シ"], ["と.まる", "や.む"], "A footprint that has stopped.", ["{止|と}まる", "to stop"]],
    ["男", "man", ["ダン", "ナン"], ["おとこ"], "Strength 力 in the rice field 田.", ["{男|おとこ}の{人|ひと}", "man"]],
    ["女", "woman", ["ジョ", "ニョ"], ["おんな"], "A figure kneeling gracefully.", ["{女|おんな}の{人|ひと}", "woman"]],
    ["子", "child", ["シ", "ス"], ["こ"], "A baby with arms held out.", ["{子|こ}ども", "child"]]
@@ -31,7 +31,7 @@
     ],
     "examples": [["{写真|しゃしん}を　{撮|と}ってもいいですか。", "May I take a photo?"], ["ここで　たばこを　{吸|す}ってはいけません。", "You must not smoke here."], ["{入|はい}ってもいいですよ。", "You may come in."]],
     "pick": [
-     ["この　いすに　{座|すわ}って__ですか。", "もいい", ["はいい", "からいい", "がいい と"], "May I sit on this chair?"],
+     ["この　いすに　{座|すわ}って__ですか。", "もいい", ["はいい", "からいい", "のいい"], "May I sit on this chair?"],
      ["{美術館|びじゅつかん}で　{走|はし}っては__。", "いけません", ["いいです", "ください", "ほしいです"], "You must not run in the museum."],
      ["ペンを　__もいいですか。", "{使|つか}って", ["{使|つか}いて", "{使|つか}て", "{使|つか}んで"], "May I use the pen?"]
     ],

@@ -83,8 +83,15 @@ Object.entries({
 const VOWEL_KANA = { a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お' };
 const MACRONS = { ā: 'aa', ī: 'ii', ū: 'uu', ē: 'ee', ō: 'ou', â: 'aa', î: 'ii', û: 'uu', ê: 'ee', ô: 'ou' };
 
+/** Kana that sound the same, reduced to one spelling, so a listening question stays fair. */
+export const soundOf = kana => toHiragana(kana).replace(/を/g, 'お').replace(/ぢ/g, 'じ').replace(/づ/g, 'ず');
+
+/** "うし.ろ" means the character reads うし and ろ is written after it. */
+export const withEnding = reading => reading.replace(/\.(.+)$/, '($1)');
+
 export function toRomaji(kana) {
-  const s = toHiragana(kana);
+  // In these two greetings the final は is said wa.
+  const s = toHiragana(kana).replace(/(こんにち|こんばん)は/g, '$1わ');
   let out = '';
   let double = false;
   for (let i = 0; i < s.length; i++) {

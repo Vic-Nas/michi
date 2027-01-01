@@ -5,12 +5,12 @@
  "lessons": [
   {"t": "Kanji: position and size", "kanji": [
    ["上", "up, above", ["ジョウ"], ["うえ"], "A mark above the line.", ["{上|うえ}", "above"]],
-   ["下", "down, below", ["カ", "ゲ"], ["した", "くだ"], "A mark below the line.", ["{下|した}", "under"]],
+   ["下", "down, below", ["カ", "ゲ"], ["した", "くだ.さい"], "A mark below the line.", ["{下|した}", "under"]],
    ["中", "middle, inside", ["チュウ"], ["なか"], "A line straight through the middle of a box.", ["{中|なか}", "inside"]],
    ["外", "outside", ["ガイ"], ["そと"], "Evening 夕 and a fortune stick 卜: done outside at night.", ["{外|そと}", "outside"]],
    ["人", "person", ["ジン", "ニン"], ["ひと"], "Two legs walking.", ["この{人|ひと}", "this person"]],
-   ["大", "big", ["ダイ", "タイ"], ["おお"], "A person with arms stretched wide.", ["{大|おお}きい", "big"]],
-   ["小", "small", ["ショウ"], ["ちい", "こ"], "Something split into small crumbs.", ["{小|ちい}さい", "small"]]
+   ["大", "big", ["ダイ", "タイ"], ["おお.きい"], "A person with arms stretched wide.", ["{大|おお}きい", "big"]],
+   ["小", "small", ["ショウ"], ["ちい.さい", "こ"], "Something split into small crumbs.", ["{小|ちい}さい", "small"]]
   ]},
   {"t": "Positions", "words": [
    ["{前|まえ}", "in front"], ["{後|うし}ろ", "behind"], ["{隣|となり}", "next to"], ["{近|ちか}く", "nearby"], ["{右|みぎ}", "right side"], ["{左|ひだり}", "left side"]
@@ -31,7 +31,7 @@
     "examples": [["{机|つくえ}の　{上|うえ}に　{本|ほん}が　あります。", "There is a book on the desk."], ["{公園|こうえん}に　{子|こ}どもが　います。", "There are children in the park."], ["ねこは　いすの　{下|した}に　います。", "The cat is under the chair."]],
     "pick": [
      ["{公園|こうえん}に　いぬが__。", "います", ["あります", "です", "します"], "There is a dog in the park."],
-     ["はこの　{中|なか}に　テープが__。", "あります", ["います", "です か", "いきます"], "There is a tape in the box."],
+     ["はこの　{中|なか}に　テープが__。", "あります", ["います", "いきます", "たべます"], "There is a tape in the box."],
      ["{部屋|へや}__ねこが　います。", "に", ["を", "で", "から"], "There is a cat in the room."],
      ["いすの　__に　かばんが　あります。", "{下|した}", ["{下|しも}いの", "{下|げ}", "{下|か}"], "There is a bag under the chair."]
     ],

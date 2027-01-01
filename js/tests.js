@@ -47,6 +47,8 @@ export async function run() {
     equal(kana.romajiToKana('kippu'), 'きっぷ');
     equal(kana.romajiToKana('ryokou'), 'りょこう');
     equal(kana.toRomaji('コーヒー'), 'koohii');
+    equal(kana.toRomaji('こんにちは'), 'konnichiwa');
+    equal(kana.soundOf('を'), 'お');
   });
 
   test('typed answers accept kana, kanji and romaji, and reject wrong ones', () => {
@@ -125,6 +127,15 @@ export async function run() {
       }
     }
     ok(asked > 1000, 'questions: ' + asked);
+  });
+
+  test('answer buttons never look the same, whatever readings are hidden', () => {
+    const it = content.item('w:下') ?? [...content.course.items.values()].find(i => i.type === 'word' && /下/.test(i.jp));
+    for (let seed = 1; seed < 40; seed++) {
+      const built = q.build({ f: 'choose', item: it.id, skill: 'say', seed });
+      const shown = built.options.map(o => kana.plain(o.label));
+      equal(new Set(shown).size, shown.length, shown.join(' '));
+    }
   });
 
   test('every unit has a checkpoint of checkable questions', () => {

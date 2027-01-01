@@ -5,7 +5,7 @@
  "lessons": [
   {"t": "Kanji: health", "kanji": [
    ["元", "origin", ["ゲン", "ガン"], ["もと"], "Two lines above a pair of legs: the head, where it starts.", ["{元気|げんき}", "well"]],
-   ["病", "illness", ["ビョウ"], ["や"], "A sickbed frame 疒 around someone.", ["{病気|びょうき}", "illness"]],
+   ["病", "illness", ["ビョウ"], ["や.む"], "A sickbed frame 疒 around someone.", ["{病気|びょうき}", "illness"]],
    ["院", "institution", ["イン"], [], "A wall 阝 around a finished 完 building.", ["{病院|びょういん}", "hospital"]],
    ["心", "heart, mind", ["シン"], ["こころ"], "A heart with its beats.", ["{心配|しんぱい}", "worry"]]
   ]},
@@ -27,7 +27,7 @@
     ],
     "examples": [["{熱|ねつ}が　あるから、{休|やす}みます。", "I have a fever, so I will rest."], ["どうして　{行|い}きませんか。{雨|あめ}だからです。", "Why are you not going? Because it is raining."], ["{危|あぶ}ないから、{触|さわ}らないで。", "Don't touch, it's dangerous."]],
     "pick": [
-     ["{眠|ねむ}い__、ねます。", "から", ["まで", "より", "のに を"], "I am sleepy, so I am going to bed."],
+     ["{眠|ねむ}い__、ねます。", "から", ["まで", "より", "のに"], "I am sleepy, so I am going to bed."],
      ["{病気|びょうき}__から、{病院|びょういん}へ　{行|い}きます。", "だ", ["な", "の", "に"], "I am ill, so I am going to the hospital."],
      ["__{休|やす}みましたか。{風邪|かぜ}でしたから。", "どうして", ["どんな", "いくら", "どれ"], "Why did you take the day off? I had a cold."]
     ],

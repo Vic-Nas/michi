@@ -4,9 +4,9 @@
  "cando": ["Form the て form of any verb", "Ask someone politely to do something", "Link several actions in one sentence"],
  "lessons": [
   {"t": "Kanji: words and senses", "kanji": [
-   ["話", "talk", ["ワ"], ["はな", "はなし"], "Words 言 coming off a tongue 舌.", ["{話|はな}す", "to speak"]],
-   ["言", "say", ["ゲン", "ゴン"], ["い", "こと"], "Lines of sound leaving a mouth.", ["{言|い}う", "to say"]],
-   ["語", "language, word", ["ゴ"], ["かた"], "The words 言 that I 吾 speak.", ["{日本語|にほんご}", "Japanese language"]],
+   ["話", "talk", ["ワ"], ["はな.す", "はなし"], "Words 言 coming off a tongue 舌.", ["{話|はな}す", "to speak"]],
+   ["言", "say", ["ゲン", "ゴン"], ["い.う", "こと"], "Lines of sound leaving a mouth.", ["{言|い}う", "to say"]],
+   ["語", "language, word", ["ゴ"], ["かた.る"], "The words 言 that I 吾 speak.", ["{日本語|にほんご}", "Japanese language"]],
    ["手", "hand", ["シュ"], ["て"], "A hand with its fingers.", ["{手|て}", "hand"]],
    ["口", "mouth", ["コウ"], ["くち"], "An open mouth.", ["{入口|いりぐち}", "entrance"]],
    ["目", "eye", ["モク"], ["め"], "An eye turned on its end.", ["{目|め}", "eye"]],

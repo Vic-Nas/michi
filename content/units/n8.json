@@ -5,8 +5,8 @@
  "lessons": [
   {"t": "Kanji: friends and outdoors", "kanji": [
    ["友", "friend", ["ユウ"], ["とも"], "Two hands reaching to help each other.", ["{友|とも}だち", "friend"]],
-   ["会", "meet", ["カイ"], ["あ"], "People gathering under one roof.", ["{会|あ}う", "to meet"]],
-   ["休", "rest", ["キュウ"], ["やす"], "A person 亻 leaning against a tree 木.", ["{休|やす}み", "rest, holiday"]],
+   ["会", "meet", ["カイ"], ["あ.う"], "People gathering under one roof.", ["{会|あ}う", "to meet"]],
+   ["休", "rest", ["キュウ"], ["やす.む"], "A person 亻 leaning against a tree 木.", ["{休|やす}み", "rest, holiday"]],
    ["山", "mountain", ["サン"], ["やま"], "Three peaks.", ["{山|やま}", "mountain"]],
    ["川", "river", ["セン"], ["かわ"], "Three lines of flowing water.", ["{川|かわ}", "river"]]
   ]},

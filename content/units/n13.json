@@ -31,7 +31,7 @@
     ],
     "examples": [["{昨日|きのう}、{何|なに}　した？", "What did you do yesterday?"], ["{何|なに}も　しなかった。", "I did nothing."], ["あした　{来|く}る？　ううん、{来|こ}ない。", "Coming tomorrow? No, I'm not."]],
     "pick": [
-     ["もう　{食|た}べ__？", "た", ["ます", "て", "ない た"], "Have you eaten already?"],
+     ["もう　{食|た}べ__？", "た", ["る", "ます", "て"], "Have you eaten already?"],
      ["{今日|きょう}は　{行|い}か__。", "ない", ["ません", "なかて", "じゃない"], "I am not going today."],
      ["{昨日|きのう}は　{本|ほん}を　__。", "{読|よ}んだ", ["{読|よ}みた", "{読|よ}むだ", "{読|よ}った"], "I read a book yesterday."],
      ["{母|はは}に　{電話|でんわ}し__。", "なかった", ["ないた", "ませんだ", "なくた"], "I did not phone my mother."]
@@ -55,7 +55,7 @@
     "examples": [["はるさんは　{来|く}ると　{思|おも}います。", "I think Haru will come."], ["いい　{歌|うた}だと　{思|おも}います。", "I think it is a good song."], ["{雨|あめ}は　{降|ふ}らないと　{思|おも}います。", "I do not think it will rain."]],
     "pick": [
      ["あの{人|ひと}は　{先生|せんせい}__と　{思|おも}います。", "だ", ["です", "な", "の"], "I think that person is a teacher."],
-     ["あした　{雨|あめ}が　{降|ふ}__と　{思|おも}います。", "る", ["ります", "って", "ります か"], "I think it will rain tomorrow."],
+     ["あした　{雨|あめ}が　{降|ふ}__と　{思|おも}います。", "る", ["ります", "って", "り"], "I think it will rain tomorrow."],
      ["この　まちは　{静|しず}か__と　{思|おも}います。", "だ", ["な", "の", "い"], "I think this town is quiet."]
     ],
     "build": [

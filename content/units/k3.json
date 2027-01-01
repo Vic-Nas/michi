@@ -7,7 +7,7 @@
    ["ハ", "ha", "Two lines sliding apart."], ["ヒ", "hi", "A heel in a shoe."], ["フ", "fu", "Half of Mount Fuji."], ["ヘ", "he", "The same hill as へ."], ["ホ", "ho", "A cross with two drops beside it."]
   ]},
   {"t": "M in katakana", "kana": [
-   ["マ", "ma", "A tipped cocktail glass."], ["ミ", "mi", "Three lines, as in three mice."], ["ム", "mu", "A flexed muscle."], ["メ", "me", "Two crossed swords."], ["モ", "mo", "も without the hook."]
+   ["マ", "ma", "A tipped cocktail glass."], ["ミ", "mi", "Three lines, as in three mice."], ["ム", "mu", "A flexed muscle."], ["メ", "me", "Two crossed swords."], ["モ", "mo", "Like も in straighter lines. The two bars come first."]
   ]},
   {"t": "Café words", "words": [
    ["コーヒー", "coffee"], ["ハム", "ham"], ["トマト", "tomato"], ["メモ", "memo, note"], ["マスク", "face mask"], ["ヒーター", "heater"]
@@ -42,12 +42,12 @@
  ],
  "story": {"title": "Coffee and a name", "lines": [
   ["Shop", "コーヒーと　トーストです。どうぞ。", "Coffee and toast. Here you are."],
-  ["Hana", "ありがとうございます。このノートの　なまえを　しっていますか。", "Thank you. Do you know the names in this notebook?"],
+  ["Hana", "ありがとうございます。ノートに　なまえが　あります。このひとは　だれですか。", "Thank you. There is a name in this notebook. Who is this person?"],
   ["Shop", "どれ？　このひとは、あのハムの　みせの　おじいさんです。", "Which? This one is the old man from that ham shop."],
   ["Ken", "あのみせ？", "That shop over there?"],
   ["Shop", "ええ。でも、いまは　やすみです。", "Yes. But it is closed now."]
  ], "questions": [
-  ["Who is one of the names?", "The old man from the ham shop", ["Hana's teacher", "The taxi driver"]],
+  ["Whose name is in the notebook?", "The old man from the ham shop", ["Hana's teacher", "The taxi driver"]],
   ["Why can they not see him now?", "The shop is closed", ["He is in Tokyo", "It is too late at night"]]
  ]},
  "talk": [

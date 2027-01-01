@@ -14,7 +14,8 @@
    ["これ", "this"], ["それ", "that (near you)"], ["あれ", "that over there"], ["そら", "sky"], ["はる", "spring"], ["くるま", "car"]
   ]},
   {"t": "The last three", "notes": [
-   "を is said o. It is only used to mark the object of a sentence.",
+   "を is said o. It is a grammar mark, never part of a word. It usually marks what receives the action.",
+   "In こんにちは (hello) the last は is said wa.",
    "ん is the only consonant that stands alone, and it takes a whole beat: に・ほ・ん is three beats."
   ], "kana": [
    ["わ", "wa", "れ with a round belly: wow."],

@@ -5,10 +5,10 @@
  "lessons": [
   {"t": "Kanji: space and nature", "kanji": [
    ["前", "before, front", ["ゼン"], ["まえ"], "A boat and a blade under two horns, pushing forward.", ["{午前|ごぜん}", "morning"]],
-   ["後", "after, behind", ["ゴ", "コウ"], ["あと", "うし"], "Small steps lagging on the road.", ["{午後|ごご}", "afternoon"]],
+   ["後", "after, behind", ["ゴ", "コウ"], ["あと", "うし.ろ"], "Small steps lagging on the road.", ["{午後|ごご}", "afternoon"]],
    ["間", "between", ["カン", "ケン"], ["あいだ", "ま"], "The sun 日 seen between the doors of a gate 門.", ["{時間|じかん}", "time"]],
    ["海", "sea", ["カイ"], ["うみ"], "Water 氵 in every 毎 direction.", ["{海|うみ}", "sea"]],
-   ["空", "sky, empty", ["クウ"], ["そら", "あ", "から"], "A hole 穴 hollowed out by work 工.", ["{空|そら}", "sky"]],
+   ["空", "sky, empty", ["クウ"], ["そら", "あ.く", "から"], "A hole 穴 hollowed out by work 工.", ["{空|そら}", "sky"]],
    ["花", "flower", ["カ"], ["はな"], "A plant 艹 that transforms 化.", ["{花|はな}", "flower"]]
   ]},
   {"t": "Memories and hopes", "words": [
@@ -47,9 +47,9 @@
     ],
     "examples": [["ねるまえに　{本|ほん}を　{読|よ}みます。", "I read before going to sleep."], ["{勉強|べんきょう}してから　{遊|あそ}びます。", "I play after studying."], ["コンサートの　まえに　{練習|れんしゅう}します。", "We practise before the concert."]],
     "pick": [
-     ["{食|た}べる__、{手|て}を　あらいます。", "まえに", ["てから", "あとに の", "より"], "I wash my hands before eating."],
+     ["{食|た}べる__、{手|て}を　あらいます。", "まえに", ["てから", "あとで", "より"], "I wash my hands before eating."],
      ["{起|お}き__、コーヒーを　のみます。", "てから", ["まえに", "より", "まで"], "After getting up I have coffee."],
-     ["{出|で}かける__に　{天気|てんき}を　{見|み}ます。", "まえ", ["あいだ の", "から", "より"], "I check the weather before going out."]
+     ["{出|で}かける__に　{天気|てんき}を　{見|み}ます。", "まえ", ["あと", "から", "より"], "I check the weather before going out."]
     ],
     "build": [
      [["{帰|かえ}る", "まえに", "、", "{花|はな}を", "{買|か}います"], "I will buy flowers before going home."],
@@ -69,7 +69,7 @@
     "examples": [["{来年|らいねん}　にほんへ　{行|い}くつもりです。", "I plan to go to Japan next year."], ["ずっと　{勉強|べんきょう}を　{続|つづ}けるつもりです。", "I intend to keep studying."], ["{今夜|こんや}は　{出|で}かけないつもりです。", "I am not planning to go out tonight."]],
     "pick": [
      ["{夏|なつ}に　{引|ひ}っ{越|こ}す__です。", "つもり", ["こと", "まえ", "より"], "I plan to move house in summer."],
-     ["{毎日|まいにち}　{練習|れんしゅう}__つもりです。", "する", ["して", "した こと", "し"], "I intend to practise every day."],
+     ["{毎日|まいにち}　{練習|れんしゅう}__つもりです。", "する", ["して", "し", "しよう"], "I intend to practise every day."],
      ["お{酒|さけ}は　__つもりです。", "のまない", ["のみない", "のむない", "のみません"], "I do not intend to drink."]
     ],
     "build": [

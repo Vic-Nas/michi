@@ -4,12 +4,12 @@
  "cando": ["Describe people, places and things", "Say something was not, or used to be", "Say very and not very"],
  "lessons": [
   {"t": "Kanji: qualities", "kanji": [
-   ["高", "high, expensive", ["コウ"], ["たか"], "A tall tower with a roof and a door.", ["{高|たか}い", "high, expensive"]],
-   ["安", "cheap, at ease", ["アン"], ["やす"], "A woman 女 under a roof: at ease, and going cheap.", ["{安|やす}い", "cheap"]],
-   ["新", "new", ["シン"], ["あたら"], "Wood freshly cut with an axe 斤.", ["{新|あたら}しい", "new"]],
-   ["古", "old", ["コ"], ["ふる"], "Ten 十 mouths 口: a story ten generations old.", ["{古|ふる}い", "old"]],
-   ["白", "white", ["ハク"], ["しろ"], "The sun with one ray: white light.", ["{白|しろ}い", "white"]],
-   ["長", "long, chief", ["チョウ"], ["なが"], "Long hair streaming.", ["{長|なが}い", "long"]]
+   ["高", "high, expensive", ["コウ"], ["たか.い"], "A tall tower with a roof and a door.", ["{高|たか}い", "high, expensive"]],
+   ["安", "cheap, at ease", ["アン"], ["やす.い"], "A woman 女 under a roof: at ease, and going cheap.", ["{安|やす}い", "cheap"]],
+   ["新", "new", ["シン"], ["あたら.しい"], "Wood freshly cut with an axe 斤.", ["{新|あたら}しい", "new"]],
+   ["古", "old", ["コ"], ["ふる.い"], "Ten 十 mouths 口: a story ten generations old.", ["{古|ふる}い", "old"]],
+   ["白", "white", ["ハク"], ["しろ.い"], "The sun with one ray: white light.", ["{白|しろ}い", "white"]],
+   ["長", "long, chief", ["チョウ"], ["なが.い"], "Long hair streaming.", ["{長|なが}い", "long"]]
   ]},
   {"t": "Looks and weather", "words": [
    ["{短|みじか}い", "short"], ["{黒|くろ}い", "black (kanji)"], ["{暑|あつ}い", "hot (weather)"], ["{寒|さむ}い", "cold (weather)"], ["{明|あか}るい", "bright, cheerful"], ["{暗|くら}い", "dark"]

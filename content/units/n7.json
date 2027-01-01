@@ -4,13 +4,13 @@
  "cando": ["Say what you like and dislike", "Say what you are good or bad at", "Say what you would like to have"],
  "lessons": [
   {"t": "Kanji: senses and arts", "kanji": [
-   ["好", "like", ["コウ"], ["す", "この"], "A woman 女 with her child 子: fondness.", ["{好|す}き", "liked"]],
-   ["見", "see", ["ケン"], ["み"], "An eye 目 walking on legs.", ["{見|み}る", "to see"]],
-   ["聞", "hear, ask", ["ブン"], ["き"], "An ear 耳 pressed to a gate 門.", ["{聞|き}く", "to listen"]],
-   ["読", "read", ["ドク"], ["よ"], "Words 言 read out to sell 売.", ["{読|よ}む", "to read"]],
-   ["書", "write", ["ショ"], ["か"], "A hand holding a brush over paper.", ["{書|か}く", "to write"]],
+   ["好", "like", ["コウ"], ["す.き", "この.む"], "A woman 女 with her child 子: fondness.", ["{好|す}き", "liked"]],
+   ["見", "see", ["ケン"], ["み.る"], "An eye 目 walking on legs.", ["{見|み}る", "to see"]],
+   ["聞", "hear, ask", ["ブン"], ["き.く"], "An ear 耳 pressed to a gate 門.", ["{聞|き}く", "to listen"]],
+   ["読", "read", ["ドク"], ["よ.む"], "Words 言 read out to sell 売.", ["{読|よ}む", "to read"]],
+   ["書", "write", ["ショ"], ["か.く"], "A hand holding a brush over paper.", ["{書|か}く", "to write"]],
    ["音", "sound", ["オン"], ["おと", "ね"], "Standing 立 over the sun 日: a sound rising.", ["{音楽|おんがく}", "music"]],
-   ["楽", "fun, music", ["ガク", "ラク"], ["たの"], "A drum with bells on a wooden stand.", ["{楽|たの}しい", "fun"]]
+   ["楽", "fun, music", ["ガク", "ラク"], ["たの.しい"], "A drum with bells on a wooden stand.", ["{楽|たの}しい", "fun"]]
   ]},
   {"t": "Feelings about things", "words": [
    ["{好|す}き", "liked, to like"], ["{大好|だいす}き", "loved"], ["{嫌|きら}い", "disliked"], ["{上手|じょうず}", "good at"], ["{下手|へた}", "bad at"], ["{欲|ほ}しい", "wanted"]
@@ -54,7 +54,7 @@
     "pick": [
      ["{水|みず}__{欲|ほ}しいです。", "が", ["を", "で", "へ"], "I want some water."],
      ["{車|くるま}は　{欲|ほ}し__です。", "くない", ["じゃない", "ではない", "ません"], "I do not want a car."],
-     ["{誕生日|たんじょうび}に　{何|なに}が　__ですか。", "{欲|ほ}しい", ["{好|す}きな", "{欲|ほ}しく", "ほしいの"], "What do you want for your birthday?"]
+     ["{誕生日|たんじょうび}に　{何|なに}が　__ですか。", "{欲|ほ}しい", ["{好|す}きな", "{欲|ほ}しく", "{欲|ほ}しくて"], "What do you want for your birthday?"]
     ],
     "build": [
      [["{新|あたら}しい", "ギター", "が", "{欲|ほ}しいです"], "I want a new guitar."],

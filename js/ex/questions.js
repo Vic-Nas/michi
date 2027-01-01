@@ -1,7 +1,7 @@
 // Builds the content of a question from a planned step. No DOM here, so it can be tested.
 
 import { course, item as itemById, unitById } from '../content.js';
-import { plain, reading, isKanji, toRomaji, matchesJapanese, romajiToKana } from '../kana.js';
+import { plain, reading, isKanji, toRomaji, matchesJapanese, romajiToKana, soundOf } from '../kana.js';
 import * as srs from '../srs.js';
 import { rng, shuffle, uniqueBy } from '../util.js';
 
@@ -22,8 +22,10 @@ export function distractors(it, label, count, random) {
     ...shuffle(same.filter(x => Math.abs(x.order - it.order) <= 2), random),
     ...shuffle(same, random),
   ];
-  const answer = label(it);
-  return uniqueBy(ranked, x => label(x)).filter(x => label(x) !== answer).slice(0, count);
+  // Compare what is actually shown: readings above kanji can be hidden.
+  const shown = x => plain(String(label(x))).toLowerCase();
+  const answer = shown(it);
+  return uniqueBy(ranked, shown).filter(x => shown(x) !== answer).slice(0, count);
 }
 
 function options(it, label, random) {
@@ -77,11 +79,15 @@ export function build(step) {
   if (step.f === 'choose') {
     const q = { ...base, say: it.kana ?? null };
     if (it.type === 'kana') {
-      if (skill === 'hear') return { ...q, ask: 'Which did you hear?', audio: it.jp, options: options(it, x => x.jp, random).filter(o => o.correct || toRomaji(o.label) !== it.romaji), model: it.jp };
+      if (skill === 'hear') return { ...q, ask: 'Which did you hear?', audio: it.jp, options: options(it, x => x.jp, random).filter(o => o.correct || soundOf(o.label) !== soundOf(it.jp)), model: it.jp };
       return { ...q, ask: 'How does this sound?', big: it.jp, options: options(it, x => x.romaji, random), model: it.romaji };
     }
     if (it.type === 'word') {
-      if (skill === 'hear') return { ...q, ask: 'What does this mean?', audio: it.kana, options: options(it, x => x.en, random), model: `${plain(it.jp)}: ${it.en}` };
+      if (skill === 'hear') {
+        // Words that sound alike would both be right, so keep them out.
+        const alikeSound = new Set([...course.items.values()].filter(x => x.type === 'word' && x.id !== it.id && soundOf(x.kana) === soundOf(it.kana)).map(x => x.en));
+        return { ...q, ask: 'What does this mean?', audio: it.kana, options: options(it, x => x.en, random).filter(o => o.correct || !alikeSound.has(o.label)), model: `${plain(it.jp)}: ${it.en}` };
+      }
       if (skill === 'say') return { ...q, ask: 'Which is it in Japanese?', big: it.en, options: options(it, x => x.jp, random), model: it.jp };
       return { ...q, ask: 'What does this mean?', big: it.jp, options: options(it, x => x.en, random), model: it.en, hideReading: false };
     }
