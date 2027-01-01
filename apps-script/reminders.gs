@@ -3,7 +3,7 @@
 // Run install() once. Every hour it looks at learners who switched reminders on, and writes to
 // those whose chosen hour it is, on a chosen day, if they have not practised yet that day.
 
-const PROJECT = 'SET_PROJECT_ID';
+const PROJECT = 'michi-japanese';
 const APP_URL = 'https://vic-nas.github.io/michi/';
 
 // After a long silence, write less often, then stop. Nobody likes being nagged.

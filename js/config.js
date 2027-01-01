@@ -4,7 +4,15 @@
 // With firebaseConfig set to null the app works fully on the device, without accounts or AI.
 
 export const VERSION = '1.0.0';
-export const firebaseConfig = null;
-export const appCheckSiteKey = '';
+export const firebaseConfig = {
+  apiKey: 'AIzaSyDnyBdxxb7rTXN8EKzTc4JQcfGySQvBUwE',
+  authDomain: 'michi-japanese.firebaseapp.com',
+  projectId: 'michi-japanese',
+  storageBucket: 'michi-japanese.firebasestorage.app',
+  messagingSenderId: '765729575008',
+  appId: '1:765729575008:web:aa7bea43417e0ffae1b305',
+};
+// reCAPTCHA Enterprise key, limited to the published address. Public, like the values above.
+export const appCheckSiteKey = '6LfWWFYuAAAAAE8s5xTBbihH0QKACgjpRgnZf0W6';
 // True when data/strokes holds the stroke files for the course.
 export const bundledStrokes = false;
