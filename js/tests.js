@@ -16,6 +16,8 @@ import * as model from './model.js';
 import * as sentences from './sentences.js';
 import * as session from './session.js';
 import * as q from './ex/questions.js';
+import * as maker from './maker.js';
+import { conjugate, mistakes } from './conjugate.js';
 import { createPlacement, apply } from './placement.js';
 import { measure } from './audio.js';
 import { unknownShare } from './ai.js';
@@ -234,7 +236,25 @@ export async function run() {
     equal(dayKey(d.getTime()), '2030-05-07');
   });
 
+  test('verb and adjective forms follow the rules and their exceptions', () => {
+    const cases = [
+      ['{食|た}べる', 'v1', 'masu', '食べます'], ['{食|た}べる', 'v1', 'te', '食べて'], ['のむ', 'v5', 'mashita', 'のみました'], ['のむ', 'v5', 'te', 'のんで'],
+      ['{書|か}く', 'v5', 'te', '書いて'], ['{泳|およ}ぐ', 'v5', 'ta', '泳いだ'], ['{話|はな}す', 'v5', 'teiru', '話しています'], ['{待|ま}つ', 'v5', 'tekudasai', '待ってください'],
+      ['{会|あ}う', 'v5', 'nai', '会わない'], ['{遊|あそ}ぶ', 'v5', 'tai', '遊びたいです'], ['{帰|かえ}る', 'v5', 'masen', '帰りません'], ['{行|い}く', 'iku', 'te', '行って'],
+      ['する', 'suru', 'masu', 'します'], ['{勉強|べんきょう}する', 'suru', 'potential', '勉強できます'], ['ある', 'v5', 'nai', 'ない'], ['{読|よ}む', 'v5', 'passive', '読まれます'],
+      ['おいしい', 'i', 'pastneg', 'おいしくなかったです'], ['いい', 'ii', 'neg', 'よくないです'], ['{静|しず}か', 'na', 'past', '静かでした'],
+    ];
+    for (const [word, cls, form, want] of cases) equal(kana.plain(conjugate(word, cls, form)), want, `${word} ${form}:`);
+    equal(kana.reading(conjugate('{来|く}る', 'kuru', 'masu')), 'きます');
+    equal(kana.reading(conjugate('{来|く}る', 'kuru', 'nai')), 'こない');
+    ok(mistakes('{帰|かえ}る', 'v5', 'masu').length >= 2 && !mistakes('{帰|かえ}る', 'v5', 'masu').includes(conjugate('{帰|かえ}る', 'v5', 'masu')), 'wrong forms differ from the right one');
+    ok(content.course.byType.word.filter(w => maker.classOf(w)).length > 1500, 'word types');
+  });
+
   // These write to the in-memory state, so they come last.
+  test('nothing is composed before there is anything to compose it from', () => {
+    equal([maker.ready(), maker.compose(5), maker.drills(5), maker.day()], [false, [], [], null]);
+  });
   test('answers schedule cards and unlock the next skill', () => {
     const it = content.item('w:あい');
     srs.record(it.id, 'mean', 3, 'choose', Date.now() - 10 * DAY);
@@ -253,6 +273,59 @@ export async function run() {
 
   await state.wipe();
   await sentences.load(6, './content/');
+
+  // A learner who has met everything in the hand-written stages.
+  const early = content.course.units.filter(u => u.stage <= 2);
+  for (const unit of early) for (const it of unit.items) srs.record(it.id, srs.skillsOf(it)[0], 3, 'choose', Date.now() - 2 * DAY);
+  const made = maker.compose(400, { random: rng(5) });
+
+  test('every sentence pattern composes something', () => {
+    const silent = Object.keys(maker.FRAMES).filter(id => !maker.compose(1, { frames: [id], random: rng(3) }).length);
+    equal(silent, []);
+    const missing = early.flatMap(u => u.items).filter(i => i.type === 'grammar' && maker.covers(i.id) && !maker.compose(1, { grammar: i.id, random: rng(2) }).length);
+    equal(missing.map(i => i.id), []);
+  });
+
+  test('composed sentences do not run out, and use only what was met', () => {
+    ok(made.length >= 390, 'made ' + made.length);
+    equal(new Set(made.map(s => s.jp)).size, made.length, 'different sentences:');
+    const known = new Set(early.flatMap(u => u.items).map(i => i.id));
+    for (const s of made) {
+      ok(s.words.every(w => known.has('w:' + w)), 'unmet word in ' + s.jp);
+      ok(!/undefined|null|\{my\}|NaN|\s\s/.test(s.en + s.jp), 'broken text: ' + s.jp + ' / ' + s.en);
+      ok(s.wrong.length >= 2 && !s.wrong.includes(s.en) && new Set(s.wrong).size === s.wrong.length, 'wrong answers for ' + s.en);
+    }
+  });
+
+  test('a composed sentence can be built from its tiles or typed', () => {
+    for (const s of made.slice(0, 120)) {
+      const built = q.build({ f: 'build', gen: s, seed: 1, spare: 2 });
+      const right = s.clauses.flatMap(maker.chunksOf);
+      ok(q.checkOrder(built, right), 'order of ' + s.jp);
+      ok(right.every(chunk => built.tiles.some(t => t.t === chunk)), 'tiles of ' + s.jp);
+      const typed = q.build({ f: 'make', gen: s, seed: 1 });
+      ok(q.checkTyped(typed, kana.reading(s.jp).replace(/[。、]/g, '')), 'typing ' + s.jp);
+      if (s.spare.length) ok(!q.checkOrder(built, [...right.slice(0, -1), s.spare[0]]), 'a spare tile is accepted in ' + s.jp);
+    }
+  });
+
+  test('verb drills have one right answer, and a made-up day has answerable questions', () => {
+    const drills = maker.drills(200, { random: rng(9) });
+    ok(drills.length > 150, 'drills ' + drills.length);
+    for (const d of drills) {
+      const built = q.build({ f: 'form', ...d, typed: false, seed: 4 });
+      ok(built.options.length >= 3 && built.options.filter(o => o.correct).length === 1, 'options for ' + d.item + ' ' + d.form);
+      ok(new Set(built.options.map(o => kana.plain(o.label))).size === built.options.length, 'options look alike for ' + d.item + ' ' + d.form);
+      ok(q.checkTyped(q.build({ f: 'form', ...d, typed: true, seed: 4 }), kana.reading(built.options.find(o => o.correct).label)), 'typed ' + d.item);
+    }
+    const random = rng(11);
+    const days = Array.from({ length: 40 }, () => maker.day(random)).filter(Boolean);
+    ok(days.length > 35, 'days ' + days.length);
+    ok(new Set(days.map(d => d.lines.map(l => l[0]).join(''))).size > 30, 'days differ');
+    for (const d of days) ok(d.questions.length === 3 && d.questions.every(x => x.answer >= 0 && x.options.length >= 3 && new Set(x.options).size === x.options.length), 'questions');
+  });
+
+  await state.wipe();
   const log = simulate(120, prefs);
   console.log('simulation', JSON.stringify(log.summary));
 
@@ -407,10 +480,14 @@ function simulate(days, prefs) {
       const check = { right: 0, total: 0 };
       for (const step of steps) {
         const right = random() < 0.85;
-        if (['choose', 'type', 'build', 'make', 'cloze', 'read'].includes(step.f)) {
+        if (step.f === 'form') model.noteAnswer('form:' + step.form, right);
+        if (step.gen) model.noteSeen(kana.plain(step.gen.jp));
+        if (step.gen && (step.f === 'build' || step.f === 'make')) session.composed(right, step.gen, step.f, !!step.item, now);
+        if (['choose', 'type', 'build', 'make', 'cloze', 'read', 'form'].includes(step.f)) {
           const built = q.build(step);
-          if (!built || (built.options && built.options.filter(o => o.correct).length !== 1)) out.broken.push(`${offer.type} ${step.f} ${step.item}`);
+          if (!built || (built.options && built.options.filter(o => o.correct).length !== 1)) out.broken.push(`${offer.type} ${step.f} ${step.item ?? step.gen?.jp}`);
         }
+        if (step.f === 'day' && !step.questions.every(x => x.answer >= 0 && new Set(x.options).size === x.options.length)) out.broken.push(`${offer.type} day`);
         if (step.f === 'quiz' && !(new Set(step.options).size === 4 && step.answer >= 0 && step.answer < 4)) out.broken.push(`${offer.type} quiz ${step.ask} ${step.options}`);
         if (step.f === 'number' && !(step.answer > 0)) out.broken.push(`${offer.type} number ${step.answer}`);
         if (step.item && step.skill && !step.trace) {
@@ -420,7 +497,7 @@ function simulate(days, prefs) {
         if (step.f === 'read') session.understood(right, step.row, step.listen, now);
         if (step.f === 'intro') state.addActivity({ learned: 1 }, now);
         if (step.f === 'story') state.see('story:' + step.unit, now);
-        if (step.f === 'read') model.noteSeen(step.row[0]);
+        if (step.f === 'read') model.noteSeen(kana.plain(step.row[0]));
         if (step.f === 'done') state.markLesson(step.lesson);
         if (step.check) { check.total++; if (right) check.right++; }
         if (step.f === 'verdict' && check.right / check.total >= 0.8) { state.markCheckpoint(step.unit, 85); out.summary.unitsPassed++; }

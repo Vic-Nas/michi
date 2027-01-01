@@ -255,13 +255,13 @@ const renderers = {
     const check = button('Check', () => {
       if (answered || !chosen.length) return;
       answered = true;
-      const correct = q.checkOrder(data, chosen.map(c => plain(c.t)).map((t, i) => chosen[i].t));
+      const correct = q.checkOrder(data, chosen.map(c => c.t));
       const ms = ctx.elapsed();
       autoSpeak(plain(data.model));
       feedback(after, {
         correct, model: data.model, say: data.model,
         onContinue: () => {
-          ctx.grade(data.item.id, 'build', rate(correct, ms), 'build');
+          tally(ctx, step, data, 'build', correct, rate(correct, ms));
           ctx.done({ correct, counted: true });
         },
       });
@@ -273,6 +273,7 @@ const renderers = {
       data.tiles.filter(t => !chosen.includes(t)).forEach(t => bank.append(h('button', { type: 'button', class: 'tile', onclick: () => { if (!answered) { chosen.push(t); paint(); } } }, jp(t.t))));
     };
     paint();
+    if (step.gen) model.noteSeen(plain(data.model));
     host.append(h('div', { class: 'prompt' }, h('div', { class: 'ask' }, 'Build the sentence'), h('div', { class: 'big-en' }, data.prompt)), line, bank, check, after);
   },
 
@@ -296,13 +297,119 @@ const renderers = {
         extra: correct ? null : aiWritingButton(data.prompt, given),
         onContinue: overridden => {
           const ok = correct || overridden;
-          ctx.grade(data.item.id, 'make', overridden ? 2 : ok ? 3 : 1, 'make');
+          tally(ctx, step, data, 'make', ok, overridden ? 2 : ok ? 3 : 1);
           ctx.done({ correct: ok, counted: true });
         },
       });
     });
+    if (step.gen) model.noteSeen(plain(data.model));
     host.append(h('div', { class: 'prompt' }, h('div', { class: 'ask' }, 'Write it in Japanese'), h('div', { class: 'big-en' }, data.prompt)), form, after);
     box.focus();
+  },
+
+  form(host, step, ctx) {
+    const data = q.build(step);
+    if (!data) return ctx.done({ counted: false });
+    const after = h('div');
+    let answered = false;
+    const settle = (correct, more = {}) => {
+      autoSpeak(data.say);
+      feedback(after, {
+        correct, model: data.model, say: data.say, ...more,
+        onContinue: overridden => {
+          const ok = correct || overridden === true;
+          model.noteAnswer('form:' + step.form, ok);
+          ctx.done({ correct: ok, counted: true });
+        },
+      });
+    };
+    let answer;
+    if (data.options) {
+      answer = h('div', { class: 'options two' });
+      for (const opt of data.options) {
+        const btn = h('button', { type: 'button', class: 'option' }, jp(opt.label));
+        btn.addEventListener('click', () => {
+          if (answered) return;
+          answered = true;
+          btn.classList.add(opt.correct ? 'right' : 'wrong');
+          [...answer.children].forEach((c, i) => { c.disabled = true; if (data.options[i].correct) c.classList.add('right'); });
+          settle(opt.correct);
+        });
+        answer.append(btn);
+      }
+    } else {
+      const box = input({ placeholder: 'kana or romaji', 'aria-label': data.ask });
+      answer = h('form', { class: 'typing' }, box, h('button', { class: 'btn primary', type: 'submit' }, 'Check'));
+      answer.addEventListener('submit', e => {
+        e.preventDefault();
+        const given = box.value.trim();
+        if (answered || !given) return;
+        answered = true;
+        box.disabled = true;
+        const correct = matchesJapanese(given, data.accept);
+        settle(correct, { override: true, note: correct ? null : `You typed: ${given}` });
+      });
+    }
+    host.append(
+      h('div', { class: 'prompt' }, h('div', { class: 'ask' }, 'Change the verb'), h('div', { class: 'big' }, jp(data.item.jp, { ruby: 'always' })), h('div', { class: 'en' }, data.item.en)),
+      h('p', { class: 'ask center' }, '→ ', h('strong', null, data.ask)),
+      answer, after,
+    );
+    if (!data.options) answer.querySelector('input').focus();
+  },
+
+  day(host, step, ctx) {
+    const listen = step.listen && canSpeak() && !quiet();
+    const whole = step.lines.map(([text]) => plain(text)).join('');
+    step.lines.forEach(([text]) => model.noteSeen(plain(text)));
+    let revealed = !listen;
+    const list = h('ol', { class: 'story' });
+    const paint = () => clear(list).append(...step.lines.map(([text, en]) => {
+      const translation = h('div', { class: 'en', hidden: true }, en);
+      return h('li', null,
+        revealed ? h('button', { type: 'button', class: 'storyline', onclick: () => { translation.hidden = !translation.hidden; } }, jp(text))
+          : h('p', { class: 'note' }, 'Listen.'),
+        sayButton(text) ?? '', translation);
+    }));
+    paint();
+    const show = listen ? button('Show the text', () => { revealed = true; paint(); show.remove(); }, 'ghost') : '';
+    const questions = h('div');
+    const random = rng(step.seed ?? 7);
+    let right = 0;
+    let answered = 0;
+    step.questions.forEach(({ ask, options, answer }) => {
+      const grid = h('div', { class: 'options two' });
+      let locked = false;
+      shuffle(options.map((label, i) => ({ label, correct: i === answer })), random).forEach(opt => {
+        const b = h('button', { type: 'button', class: 'option' }, opt.label);
+        b.addEventListener('click', () => {
+          if (locked) return;
+          locked = true;
+          answered++;
+          if (opt.correct) right++;
+          chime(opt.correct ? 'right' : 'wrong');
+          b.classList.add(opt.correct ? 'right' : 'wrong');
+          [...grid.children].forEach(c => { c.disabled = true; if (c.textContent === options[answer]) c.classList.add('right'); });
+          if (answered < step.questions.length) return;
+          revealed = true;
+          paint();
+          if (show) show.remove();
+          const total = answered;
+          ctx.understood(right === total, [null, null, step.words], listen);
+          questions.append(
+            h('p', null, `${right} of ${total} right. Tap a line above for its meaning.`),
+            button('Continue', () => ctx.done({ correct: right === total, counted: true, n: total, ok: right })));
+        });
+        grid.append(b);
+      });
+      questions.append(h('p', { class: 'q' }, ask), grid);
+    });
+    host.append(
+      h('h2', null, 'Someone’s day'),
+      canSpeak() && !quiet() ? button(listen ? '🔊 Play' : '🔊 Read it to me', () => speak(whole), 'ghost') : '',
+      show, list, listen ? skipRow(ctx, "Can't listen now", 'listen') : '', questions, reportLink('day:' + whole),
+    );
+    if (listen) autoSpeak(whole);
   },
 
   draw(host, step, ctx) {
@@ -381,10 +488,11 @@ const renderers = {
   },
 
   dictate(host, step, ctx) {
-    const line = unitById(step.unit)?.story?.lines[step.n];
+    const line = step.gen ? [null, step.gen.jp, step.gen.en] : unitById(step.unit)?.story?.lines[step.n];
     const it = step.item ? itemById(step.item) : null;
     const target = line ? line[1] : it?.jp;
     if (!target || !canSpeak() || quiet()) return ctx.done({ counted: false });
+    if (step.gen) model.noteSeen(plain(target));
     const after = h('div');
     const box = input({ placeholder: 'what you heard', 'aria-label': 'What you heard' });
     const form = h('form', { class: 'typing' }, box, h('button', { class: 'btn primary', type: 'submit' }, 'Check'));
@@ -400,6 +508,7 @@ const renderers = {
         correct, model: target, say: target, override: true, note: line ? line[2] : it?.en,
         onContinue: overridden => {
           if (it) ctx.grade(it.id, step.skill ?? 'hear', correct || overridden ? (overridden ? 2 : 3) : 1, 'dictate');
+          if (step.gen) ctx.composed(correct || overridden === true, step.gen, 'hear');
           ctx.done({ correct: correct || overridden, counted: true });
         },
       });
@@ -520,11 +629,12 @@ const renderers = {
   },
 
   shadow(host, step, ctx) {
-    const line = step.unit ? unitById(step.unit)?.story?.lines[step.n] : null;
+    const line = step.gen ? [null, step.gen.jp, step.gen.en] : step.unit ? unitById(step.unit)?.story?.lines[step.n] : null;
     const it = step.item ? itemById(step.item) : null;
     const target = line ? line[1] : it?.jp;
     if (!target) return ctx.done({ counted: false });
     const text = plain(target);
+    if (step.gen) model.noteSeen(text);
     return speakingScreen(host, ctx, {
       ask: 'Listen, then say it the same way',
       shown: h('div', null, h('div', { class: text.length > 10 ? 'big long' : 'big' }, jp(target, { ruby: 'always' })), h('div', { class: 'en' }, line ? line[2] : it.en)),
@@ -536,8 +646,8 @@ const renderers = {
   },
 
   talk(host, step, ctx) {
-    const unit = unitById(step.unit);
-    const [en, accept] = unit.talk[step.n];
+    const [en, accept] = step.gen ? [step.gen.en, [step.gen.jp]] : unitById(step.unit).talk[step.n];
+    if (step.gen) model.noteSeen(plain(step.gen.jp));
     return speakingScreen(host, ctx, {
       ask: 'Say this in Japanese, out loud',
       shown: h('div', { class: 'big-en' }, en),
@@ -713,6 +823,12 @@ const renderers = {
 };
 
 const heardOrRead = step => (step.say && (quiet() || !canSpeak()) ? { ...step, say: null, big: step.say } : step);
+
+/** Count a sentence against its grammar card when it has one, and credit what else it used. */
+function tally(ctx, step, data, skill, correct, grade) {
+  if (data.item) ctx.grade(data.item.id, skill, grade, skill);
+  if (step.gen) ctx.composed(correct, step.gen, skill, !!data.item);
+}
 
 /** What a real-life task shows: something to hear, a line, a sign or a board. */
 function prompt(step) {

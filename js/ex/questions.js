@@ -5,6 +5,8 @@ import { plain, reading, isKanji, toRomaji, matchesJapanese, romajiToKana, sound
 import * as srs from '../srs.js';
 import * as sentences from '../sentences.js';
 import { rng, shuffle, uniqueBy } from '../util.js';
+import { conjugate, mistakes } from '../conjugate.js';
+import { FORMS, classOf, acceptedFor, answersOf, chunksOf } from '../maker.js';
 
 // Characters that learners mix up. They make better wrong answers than random ones.
 const CONFUSABLE = ['あお', 'いり', 'こに', 'さきち', 'ぬめねれわ', 'はほまよ', 'るろ', 'うらつ',
@@ -55,11 +57,19 @@ export function wordWith(it) {
 
 const drill = (it, kind, n) => it[kind][(n ?? 0) % it[kind].length];
 
+/** Bank sentences that show the pattern too, so a point is not only ever its few examples. */
+function fromBank(it) {
+  const cores = it.pattern.split(/[\/／・]/).map(p => plain(p).replace(/[〜～（）()\s…]/g, '')).filter(c => c.length >= 3 && !/[a-zA-Z]/.test(c));
+  if (!cores.length) return [];
+  return sentences.rows().filter(r => cores.some(c => plain(r[0]).includes(c))).slice(0, 12).map(r => [r[0], r[1]]);
+}
+
 /** For points without hand-made gap fills: read an example and say what it means. */
 function meaningOfExample(it, base, step, random) {
-  const [sentence, en] = drill(it, 'examples', step.n ?? Math.floor(random() * it.examples.length));
+  const examples = uniqueBy([...it.examples, ...fromBank(it)], e => e[1]);
+  const [sentence, en] = examples[(step.n ?? Math.floor(random() * examples.length)) % examples.length];
   // Two translations from the same point, so the pattern alone does not give the answer away.
-  const same = shuffle(it.examples.map(e => e[1]).filter(x => x !== en), random).slice(0, 2);
+  const same = shuffle(examples.map(e => e[1]).filter(x => x !== en), random).slice(0, 2);
   const others = pickSome(course.byType.grammar, 6, random, g => g.id !== it.id && g.examples?.length)
     .map(g => g.examples[0][1]);
   const wrong = uniqueBy([...same, ...others], x => x).filter(x => x !== en).slice(0, 3);
@@ -72,21 +82,50 @@ function meaningOfExample(it, base, step, random) {
 /** A bank sentence to understand, against translations of other sentences about as long. */
 function sentenceQuestion(step, random) {
   const [jp, en] = step.row;
-  const all = sentences.rows();
-  const similar = pickSome(all, 12, random, r => r[1] !== en && Math.abs(r[1].length - en.length) < 14);
-  const wrong = uniqueBy(similar.length >= 3 ? similar : pickSome(all, 6, random, r => r[1] !== en), r => r[1]).slice(0, 3);
+  // A composed sentence brings near-identical wrong answers of its own.
+  let wrong = step.wrong;
+  if (!wrong) {
+    const all = sentences.rows();
+    const similar = pickSome(all, 12, random, r => r[1] !== en && Math.abs(r[1].length - en.length) < 14);
+    wrong = uniqueBy(similar.length >= 3 ? similar : pickSome(all, 6, random, r => r[1] !== en), r => r[1]).map(r => r[1]);
+  }
   return {
     format: 'read', sentence: jp, model: en,
     words: sentences.wordsIn(step.row),
-    options: shuffle([{ label: en, correct: true }, ...wrong.map(r => ({ label: r[1], correct: false }))], random),
+    options: shuffle([{ label: en, correct: true }, ...wrong.slice(0, 3).map(label => ({ label, correct: false }))], random),
   };
+}
+
+/** A composed sentence to put together from tiles, or to write. */
+function composedQuestion(step, random) {
+  const s = step.gen;
+  const base = { item: step.item ? itemById(step.item) : null, skill: step.f, format: step.f, prompt: s.en, model: s.jp };
+  if (step.f === 'make') return { ...base, accept: acceptedFor(s) };
+  const tiles = [...s.clauses.flatMap(chunksOf), ...s.spare.slice(0, step.spare ?? 1)];
+  return { ...base, tiles: shuffle(tiles.map((t, i) => ({ t, i })), random), answers: answersOf(s.clauses) };
+}
+
+/** Change a verb's ending. */
+function formQuestion(it, step, random) {
+  const cls = classOf(it);
+  const answer = cls && conjugate(it.jp, cls, step.form);
+  if (!answer) return null;
+  // 来る changes its reading, which furigana hidden above the kanji would not show.
+  const show = x => (cls === 'kuru' ? reading(x) : x);
+  const q = { item: it, format: 'form', ask: FORMS[step.form][1], model: show(answer), say: reading(answer) };
+  if (step.typed) return { ...q, accept: [answer] };
+  const wrong = shuffle(mistakes(it.jp, cls, step.form), random).slice(0, 3);
+  const labels = uniqueBy([answer, ...wrong], x => plain(show(x)));
+  return { ...q, options: shuffle(labels.map(x => ({ label: show(x), correct: x === answer })), random) };
 }
 
 export function build(step) {
   const random = rng(step.seed ?? 1);
   if (step.f === 'read') return sentenceQuestion(step, random);
+  if (step.gen && (step.f === 'build' || step.f === 'make')) return composedQuestion(step, random);
   const it = itemById(step.item);
   if (!it) return null;
+  if (step.f === 'form') return formQuestion(it, step, random);
   const skill = step.skill;
   const base = { item: it, skill, format: step.f };
   if (step.f === 'cloze') {

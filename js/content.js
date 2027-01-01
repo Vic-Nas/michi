@@ -3,7 +3,8 @@
 
 import { plain, reading, toRomaji, isKanji } from './kana.js';
 
-export const course = { stages: [], units: [], items: new Map(), lessons: new Map(), byType: {} };
+// classes: how each verb and adjective changes its ending (tools/word_classes.py).
+export const course = { stages: [], units: [], items: new Map(), lessons: new Map(), byType: {}, classes: {} };
 
 const json = async url => {
   const res = await fetch(url);
@@ -17,6 +18,7 @@ export async function load(base = './content/') {
   const stages = await Promise.all(index.stages.map(async s => (s.file
     ? (await json(base + s.file)).units
     : Promise.all(s.units.map(id => json(`${base}units/${id}.json`))))));
+  course.classes = await json(base + 'classes.json').catch(() => ({}));
   build(index, stages);
   return course;
 }

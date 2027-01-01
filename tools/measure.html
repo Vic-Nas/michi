@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Michi: how soon does it repeat?</title>
+</head>
+<body>
+  <h1 id="summary">Running…</h1>
+  <pre id="out"></pre>
+  <script type="module">
+    // Months of daily practice by a pretend learner who is right 85% of the time, counting how
+    // often the Japanese shown is new. Run from a local server: tools/measure.html?days=180&minutes=30
+    indexedDB.open = () => { throw new Error('storage off while measuring'); };
+    const [content, state, srs, director, planner, sentences, session, model, q, kana, util] = await Promise.all(
+      ['content', 'state', 'srs', 'director', 'planner', 'sentences', 'session', 'model', 'ex/questions', 'kana', 'util'].map(m => import(`../js/${m}.js`)));
+
+    const params = new URLSearchParams(location.search);
+    const DAYS = Number(params.get('days')) || 180;
+    const minutes = Number(params.get('minutes')) || 30;
+    const prefs = { ...state.prefs(), goals: ['anime', 'writing'], pace: 'brisk', minutes: Array(7).fill(minutes) };
+
+    await content.load('../content/');
+    await sentences.load(6, '../content/');
+
+    const random = util.rng(99);
+    const seen = new Map(); // Japanese -> last day it was shown
+    const months = [];
+    let finished = 0;
+    let now = Date.now() + util.DAY;
+    Date.now = () => now; // so that "last seen" follows the pretend calendar
+
+    /** The Japanese a step puts in front of the learner, as [kind, text] pairs. */
+    function shown(step) {
+      if (step.f === 'story') return content.unitById(step.unit).story.lines.map(l => ['story', kana.plain(l[1])]);
+      if (step.f === 'shadow' && step.unit) return [['story', kana.plain(content.unitById(step.unit).story.lines[step.n][1])]];
+      if (step.row) return [['sentence', kana.plain(step.row[0])]];
+      if (step.f === 'day') return step.lines.map(l => ['sentence', kana.plain(l[0])]);
+      const it = step.item && content.item(step.item);
+      if (step.gen) return [[it?.type === 'grammar' ? 'grammar' : 'sentence', kana.plain(step.gen.jp)]];
+      if (it?.type === 'grammar' && ['choose', 'build', 'make'].includes(step.f)) {
+        const data = q.build(step);
+        return data ? [['grammar', kana.plain(data.model ?? data.sentence)]] : [];
+      }
+      return [];
+    }
+
+    for (let day = 0; day < DAYS; day++, now += util.DAY) {
+      const month = months[Math.floor(day / 30)] ??= {};
+      const history = [];
+      let spent = 0;
+      while (spent < minutes && history.length < 16) {
+        const offers = director.suggest({ left: minutes - spent, spent, history, prefs, now, seed: day * 100 + history.length });
+        if (!offers.length) break;
+        const offer = offers[0];
+        history.push(offer.type);
+        state.see('act:' + offer.type, now);
+        const steps = offer.build();
+        const check = { right: 0, total: 0 };
+        for (const step of steps) {
+          const right = random() < 0.85;
+          const texts = shown(step);
+          for (const [kind, text] of texts) {
+            const m = month[kind] ??= { n: 0, fresh: 0, recent: 0 };
+            const last = seen.get(text);
+            m.n++;
+            if (last === undefined) m.fresh++;
+            else if (day - last < 14) m.recent++;
+            seen.set(text, day);
+          }
+          if (step.item && step.skill && !step.trace) {
+            srs.record(step.item, step.skill, right ? 3 : 1, step.f, now);
+            model.noteAnswer(step.skill, right);
+          }
+          if (step.f === 'read') session.understood(right, step.row, step.listen, now);
+          if (step.row || step.gen || step.f === 'day') texts.forEach(([, text]) => model.noteSeen(text));
+          if (step.f === 'form') model.noteAnswer('form:' + step.form, right);
+          if (step.gen && (step.f === 'build' || step.f === 'make')) session.composed(right, step.gen, step.f, !!step.item, now);
+          if (step.f === 'intro') state.addActivity({ learned: 1 }, now);
+          if (step.f === 'story') state.see('story:' + step.unit, now);
+          if (step.f === 'done') state.markLesson(step.lesson);
+          if (step.check) { check.total++; if (right) check.right++; }
+          if (step.f === 'verdict' && check.right / check.total >= 0.8) state.markCheckpoint(step.unit, 85);
+          state.addActivity({ ms: (planner.SECONDS[step.f] ?? 15) * 1000, n: 1, ok: right ? 1 : 0 }, now);
+        }
+        spent += Math.max(1, planner.seconds(steps) / 60);
+      }
+      if (!finished && content.course.units.every(u => state.checkpoint(u.id))) finished = day + 1;
+      if (day % 10 === 9) {
+        document.getElementById('summary').textContent = `Day ${day + 1} of ${DAYS}`;
+        await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
+      }
+    }
+
+    const share = (m, key) => (m?.n ? Math.round(100 * m[key] / m.n) : 0);
+    const lines = ['month | kind: shown, % never seen before, % seen in the last two weeks'];
+    months.forEach((month, i) => lines.push(`${i + 1} | ` + ['sentence', 'grammar', 'story']
+      .map(k => `${k}: ${month[k]?.n ?? 0}, ${share(month[k], 'fresh')}% new, ${share(month[k], 'recent')}% recent`).join(' | ')));
+    lines.push(finished ? `Course finished on day ${finished}` : `Units passed after ${DAYS} days: ${content.course.units.filter(u => state.checkpoint(u.id)).length} of ${content.course.units.length}`);
+    window.result = lines.join('\n');
+    document.getElementById('out').textContent = window.result;
+    document.getElementById('summary').textContent = 'Done';
+  </script>
+</body>
+</html>

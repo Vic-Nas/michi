@@ -1,14 +1,14 @@
 // Offline support. Online, the network always wins, so updates arrive at once; the copy kept
 // here is used when the network is missing or slow.
 
-const CACHE = 'michi-v8';
+const CACHE = 'michi-v9';
 const FOREVER = /cdn\.jsdelivr\.net\/gh\/KanjiVG|www\.gstatic\.com\/firebasejs\/|\/data\/strokes\//;
 
 const SHELL = [
-  './', './index.html', './css/app.css', './admin.html', './css/admin.css', './manifest.webmanifest', './icons/icon.svg', './content/course.json',
+  './', './index.html', './css/app.css', './admin.html', './css/admin.css', './manifest.webmanifest', './icons/icon.svg', './content/course.json', './content/classes.json',
   ...['main', 'util', 'kana', 'fsrs', 'db', 'state', 'content', 'srs', 'planner', 'session', 'placement', 'audio',
     'strokes', 'ui', 'report', 'model', 'sentences', 'director', 'config', 'cloud', 'ai', 'admin', 'grading/handwriting', 'ex/render', 'ex/questions', 'ex/pad',
-    'art', 'sfx', 'stamps', 'ears', 'life', 'text', 'views/library', 'views/text', 'views/today', 'views/sitting', 'views/course', 'views/progress', 'views/onboarding', 'views/settings',
+    'art', 'sfx', 'stamps', 'ears', 'life', 'text', 'conjugate', 'lexicon', 'maker', 'views/library', 'views/text', 'views/today', 'views/sitting', 'views/course', 'views/progress', 'views/onboarding', 'views/settings',
   ].map(name => `./js/${name}.js`),
 ];
 

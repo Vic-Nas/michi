@@ -8,13 +8,14 @@ import * as state from './state.js';
 import * as srs from './srs.js';
 import * as model from './model.js';
 import * as sentences from './sentences.js';
+import * as maker from './maker.js';
 import { shuffle, rng, hash, DAY } from './util.js';
 import { canSpeak } from './audio.js';
 
 const mute = prefs => prefs.silent || !canSpeak();
 
 export const SECONDS = {
-  ears: 8, quiz: 20, number: 18,
+  ears: 8, quiz: 20, number: 18, form: 10, day: 100,
   note: 30, intro: 18, choose: 8, type: 14, draw: 25, match: 30, build: 22, make: 35, cloze: 12,
   read: 22, dictate: 22, story: 180, shadow: 35, talk: 45, speed: 75, freewrite: 150, done: 0, verdict: 0,
 };
@@ -47,6 +48,11 @@ export const seconds = steps => steps.reduce((sum, s) => sum + (SECONDS[s.f] ?? 
 /** A sentence question made from a bank row. */
 export const readStep = (row, listen, random) => ({ f: 'read', row, listen, seed: Math.floor(random() * 1e9) });
 
+/** A composed sentence to read or hear, against sentences that differ from it in one thing. */
+export const composedRead = (gen, listen, random) => ({ ...readStep([gen.jp, gen.en, gen.words], listen, random), wrong: gen.wrong });
+
+const seedFrom = random => Math.floor(random() * 1e9);
+
 export function cardSteps(cards, prefs, random) {
   return cards.map(c => {
     const it = itemById(c.item);
@@ -59,6 +65,11 @@ export function cardSteps(cards, prefs, random) {
     const step = { f: formatFor(it, c.skill, prefs, random), item: c.item, skill: c.skill, seed };
     // Move on to another example each time a sentence skill comes back.
     if (c.skill === 'build' || c.skill === 'make') step.n = srs.cardOf(it, c.skill)?.n ?? 0;
+    // Where a sentence can be composed for the point, it is a new one every time.
+    if (it.type === 'grammar' && (step.f === 'build' || step.f === 'make') && maker.covers(it.id)) {
+      const [gen] = maker.compose(1, { grammar: it.id, random });
+      if (gen) step.gen = gen;
+    }
     return step;
   });
 }
@@ -87,6 +98,12 @@ export function lessonSteps(lesson, prefs = state.prefs()) {
     for (let n = 0; n < srs.pickCount(it); n++) steps.push({ f: 'choose', item: it.id, skill: 'pick', n, seed: hash(it.id + n) });
     (it.build ?? []).slice(0, 2).forEach((_, n) => steps.push({ f: 'build', item: it.id, skill: 'build', n, seed: hash(it.id + 'b' + n) }));
     if (it.make?.length) steps.push({ f: 'make', item: it.id, skill: 'make', n: 0, seed: hash(it.id + 'm') });
+    // Then the same pattern with other words, in sentences not seen in the explanation.
+    if (maker.covers(it.id)) {
+      const [first, second] = maker.compose(2, { grammar: it.id, random, assume: true });
+      if (first) steps.push(composedRead(first, false, random));
+      if (second) steps.push({ f: 'build', ...(it.build?.length ? { item: it.id } : {}), skill: 'build', gen: second, seed: hash(it.id + 'g') });
+    }
   }
   // A second, mixed pass, with a different way of asking.
   const words = plainItems.filter(i => i.type === 'word');
@@ -156,8 +173,10 @@ function writingSteps(budget, prefs, random) {
   const units = unitsTouched();
   const grammar = [...course.items.values()].filter(i => i.type === 'grammar' && srs.introduced(i) && i.make?.length);
   const characters = [...course.items.values()].filter(i => (i.type === 'kana' || i.type === 'kanji') && i.jp.length === 1 && srs.introduced(i));
-  for (const it of shuffle(grammar, random).slice(0, 3)) {
-    steps.push({ f: 'make', item: it.id, skill: 'make', n: Math.floor(random() * it.make.length), seed: Math.floor(random() * 1e9) });
+  const composed = maker.compose(3, { random });
+  composed.forEach(gen => steps.push({ f: 'make', skill: 'make', gen, seed: seedFrom(random) }));
+  for (const it of shuffle(grammar, random).slice(0, 3 - composed.length)) {
+    steps.push({ f: 'make', item: it.id, skill: 'make', n: Math.floor(random() * it.make.length), seed: seedFrom(random) });
   }
   if (!prefs.noDraw) {
     // Weakest characters first.
@@ -184,7 +203,8 @@ function speakingSteps(budget, prefs, random) {
     .filter(t => state.lessonDone(course.units.find(u => u.id === t.unit).lessonIds.at(-1)));
   const words = [...course.items.values()].filter(i => i.type === 'word' && srs.introduced(i))
     .map(i => ({ f: 'shadow', item: i.id }));
-  const pool = [...shuffle(talks, random).slice(0, 4), ...shuffle(lines, random).slice(0, 6)];
+  const composed = maker.compose(4, { random }).map((gen, i) => ({ f: i % 2 ? 'shadow' : 'talk', gen }));
+  const pool = [...composed, ...shuffle(talks, random).slice(0, 3), ...shuffle(lines, random).slice(0, 4)];
   if (pool.length < 4) pool.push(...shuffle(words, random).slice(0, 5));
   const steps = [];
   for (const s of shuffle(pool, random)) {
@@ -193,6 +213,30 @@ function speakingSteps(budget, prefs, random) {
   }
   return steps;
 }
+
+/** Sentences to read or listen to: half composed on the spot, half from the bank. */
+export function readingSteps(count, { listen = false, bank = [], want = [], random = Math.random } = {}) {
+  const composed = maker.compose(bank.length >= 4 ? Math.ceil(count / 2) : count, { random });
+  const rows = bank.length >= 4 ? sentences.choose(count - composed.length, { from: bank, want, random }) : [];
+  // Once the ear is coping, one of them is written down.
+  const dictated = listen && composed.length > 1 && model.level('hear') > 0 ? composed.pop() : null;
+  const steps = shuffle([...composed.map(g => composedRead(g, listen, random)), ...rows.map(row => readStep(row, listen, random))], random);
+  if (dictated) steps.push({ f: 'dictate', gen: dictated, seed: seedFrom(random) });
+  return steps;
+}
+
+/** Sentences to produce: from tiles while that is shaky, typed more and more as it holds. */
+export function composeSteps(count, random) {
+  const level = model.level('build');
+  return maker.compose(count, { random }).map((gen, i) => {
+    const typed = level === 2 ? i % 2 === 1 : level === 1 && i % 3 === 2;
+    const f = typed ? 'make' : 'build';
+    return { f, skill: f, gen, spare: level, seed: seedFrom(random) };
+  });
+}
+
+/** Questions on verb endings. */
+export const formSteps = (count, random) => maker.drills(count, { random }).map(d => ({ f: 'form', ...d, seed: seedFrom(random) }));
 
 /** Days since the last day with study before today, or 0 for a new learner. */
 export function gapDays(now = Date.now()) {

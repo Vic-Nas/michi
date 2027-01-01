@@ -100,10 +100,11 @@ alternatives. You can always take something else.
 
 JLPT levels are unofficial estimates.
 
-- About 13,000 real example sentences, each tagged with the words it needs, so the app can pick
+- About 7,900 real example sentences, each tagged with the words it needs, so the app can pick
   ones you have not seen that fit what you know.
-- At the start, when few real sentences fit, sentences are generated from checked patterns and
-  the words you know.
+- Sentences are also composed from checked patterns and the words you know, mixed with the real
+  ones, so they do not run out. Wrong answers differ from the right one in a single thing
+  (tense, person, place), so a sentence has to be read and not guessed.
 - Numbers, times, prices, menus and timetables are generated.
 - Conjugation practice is generated from the verbs and adjectives you know.
 - Your own texts: paste lines from a show, a song or a message.

@@ -12,7 +12,8 @@ from other people and keeps its own licence.
 
 ## Open data in the course
 
-`content/stage3.json` to `content/stage6.json`, `content/sentences/` are adapted from open data and are available under
+`content/stage3.json` to `content/stage6.json`, `content/sentences/` and
+`content/classes.json` are adapted from open data and are available under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as that data requires:
 
 - [OpenJLPT](https://github.com/evanclan/OpenJLPT) (CC BY-SA 4.0), which uses

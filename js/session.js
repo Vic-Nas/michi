@@ -10,7 +10,7 @@ import { item as itemById } from './content.js';
 import { dayKey, hash, rng, DAY } from './util.js';
 
 // Longest time one step can add to study time, so an abandoned screen counts for little.
-const CAP_MS = { story: 420000, freewrite: 420000, speed: 90000, note: 180000, talk: 120000, shadow: 120000 };
+const CAP_MS = { story: 420000, day: 420000, freewrite: 420000, speed: 90000, note: 180000, talk: 120000, shadow: 120000 };
 const DEFAULT_CAP = 60000;
 
 const DROPS = {
@@ -21,7 +21,7 @@ const DROPS = {
 
 /** The same step read instead of heard, where that still makes sense. */
 function withoutSound(step) {
-  if (step.f === 'story' || step.f === 'read') return { ...step, listen: false };
+  if (step.f === 'story' || step.f === 'read' || step.f === 'day') return { ...step, listen: false };
   if (step.say && (step.f === 'quiz' || step.f === 'number')) return { ...step, say: null, big: step.say };
   return step;
 }
@@ -136,6 +136,8 @@ export function grade(itemId, skill, value, format) {
     const random = rng(hash(itemId + s.si));
     const again = { f: formatFor(it, skill, state.prefs(), random), item: itemId, skill, retry: true, seed: hash(itemId + 'again' + s.si) };
     if (it.type === 'grammar') again.n = step.n;
+    // The same composed sentence once more, when it is asked the same kind of way.
+    if (step.gen && (again.f === 'build' || again.f === 'make')) again.gen = step.gen;
     const at = Math.min(block.steps.length, s.si + 5);
     // Lesson and verdict steps close a block and must stay last.
     const last = block.steps.at(-1);
@@ -152,6 +154,22 @@ export function understood(correct, row, heard, now = Date.now()) {
     const card = it && srs.cardOf(it, 'mean');
     if (card && card.due <= now) srs.record(it.id, 'mean', 3, 'read', now);
   }
+}
+
+/**
+ * A composed sentence produced or taken down. What was due among its words and grammar counts as
+ * recalled. graded: the answer has already been counted against one card.
+ */
+export function composed(correct, sentence, skill, graded = false, now = Date.now()) {
+  if (!graded) model.noteAnswer(skill, correct);
+  if (!correct) return;
+  const recall = (id, as) => {
+    const it = itemById(id);
+    const card = it && srs.cardOf(it, as);
+    if (card && card.due <= now) srs.record(id, as, 3, skill === 'hear' ? 'dictate' : skill, now);
+  };
+  if (skill !== 'hear') sentence.grammar.forEach(g => recall('g:' + g, skill));
+  sentence.words.forEach(w => recall('w:' + w, skill === 'hear' ? 'hear' : 'say'));
 }
 
 export const confused = (a, b) => model.noteConfusion(a, b);

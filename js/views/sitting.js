@@ -38,6 +38,7 @@ export function show(root, { go }) {
   const ctx = {
     grade: session.grade,
     understood: session.understood,
+    composed: session.composed,
     confused: session.confused,
     elapsed: session.elapsed,
     checkScore: session.checkScore,

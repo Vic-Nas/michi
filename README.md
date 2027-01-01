@@ -9,6 +9,9 @@ speaking and writing. Open the link, choose how much time you have, and start.
 - Chooses what comes next every few minutes, from what is fading, how things are going and what
   you want Japanese for: new words, sentences to read or hear, stories, grammar practice,
   writing, speaking, checkpoints. You can always pick something else.
+- Composes new sentences from the words and grammar you have met, to read, hear, build, type or
+  say, plus verb ending drills and short accounts of somebody's day. No AI is involved: the
+  patterns are written by hand, so it works offline and costs nothing.
 - Brings things back just before you would forget them (FSRS scheduling). Mastery is your
   chance of recalling something today, so it falls without practice and is never "finished".
 - Fits the time you have. Set minutes for each weekday, stop at any point and resume later.
@@ -26,7 +29,8 @@ speaking and writing. Open the link, choose how much time you have, and start.
 Content runs from kana to about the top JLPT level: roughly 7,900 words, 2,400 kanji and 500
 grammar points, with about 7,900 tagged example sentences. Stages 0 to 2 are written for
 Michi. Stages 3 to 6 are built from open data, so they are less polished and have no stories
-yet. The reasoning behind the design is in [docs/DESIGN.md](docs/DESIGN.md).
+yet. Composed sentences practise the grammar of stages 0 to 2; verb drills cover every verb
+and the later verb endings. The reasoning behind the design is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Run it locally
 
@@ -37,7 +41,8 @@ python3 -m http.server 8765
 ```
 
 Then open <http://localhost:8765/>. The logic tests are at <http://localhost:8765/tests.html>
-and the content check is `python3 tools/validate_content.py`.
+and the content check is `python3 tools/validate_content.py`. `tools/measure.html` shows how often
+months of practice repeat themselves.
 
 ## Put it online
 

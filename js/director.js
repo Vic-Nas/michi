@@ -8,6 +8,7 @@ import * as srs from './srs.js';
 import * as model from './model.js';
 import * as sentences from './sentences.js';
 import * as steps from './planner.js';
+import * as maker from './maker.js';
 import { shuffle, rng, clamp, DAY, dayKey } from './util.js';
 import { plain } from './kana.js';
 import { canSpeak } from './audio.js';
@@ -16,19 +17,19 @@ import * as life from './life.js';
 
 const STRAND = {
   welcome: 'study', review: 'study', lesson: 'study', check: 'study', contrast: 'study',
-  read: 'input', listen: 'input', story: 'input', ears: 'input', life: 'input',
-  pattern: 'output', brush: 'output', talk: 'output', sprint: 'fluency',
+  read: 'input', listen: 'input', story: 'input', day: 'input', ears: 'input', life: 'input',
+  pattern: 'output', compose: 'output', forms: 'output', brush: 'output', talk: 'output', sprint: 'fluency',
 };
 // Share of activities each strand should get over a sitting.
 const TARGET = { study: 0.45, input: 0.3, output: 0.2, fluency: 0.05 };
-const HEAVY = new Set(['lesson', 'pattern', 'talk', 'check']);
+const HEAVY = new Set(['lesson', 'pattern', 'compose', 'talk', 'check']);
 
 export const GOALS = {
-  anime: ['Shows and anime', { listen: 1.5, story: 1.4, read: 1.1, talk: 1.1, ears: 1.3 }],
-  reading: ['Reading', { read: 1.6, story: 1.3, brush: 1.2 }],
-  travel: ['Travel', { talk: 1.5, listen: 1.4, life: 2 }],
-  talking: ['Talking with people', { talk: 1.8, listen: 1.3, ears: 1.3 }],
-  writing: ['Writing by hand', { brush: 1.9, pattern: 1.3 }],
+  anime: ['Shows and anime', { listen: 1.5, story: 1.4, day: 1.2, read: 1.1, talk: 1.1, ears: 1.3 }],
+  reading: ['Reading', { read: 1.6, story: 1.3, day: 1.4, brush: 1.2 }],
+  travel: ['Travel', { talk: 1.5, listen: 1.4, compose: 1.2, life: 2 }],
+  talking: ['Talking with people', { talk: 1.8, compose: 1.5, forms: 1.2, listen: 1.3, ears: 1.3 }],
+  writing: ['Writing by hand', { brush: 1.9, pattern: 1.3, compose: 1.2 }],
 };
 
 export const PACES = { gentle: ['Gentle', 0.35], steady: ['Steady', 0.6], brisk: ['Brisk', 1] };
@@ -132,21 +133,45 @@ const OFFERS = {
     };
   },
 
-  read({ bank, chunk, random, weak }) {
-    if (bank.length < 4) return null;
+  read({ bank, chunk, random, weak, composer }) {
+    if (bank.length < 4 && !composer) return null;
     return {
       title: 'Read', why: 'Sentences made of words you know', score: 0.9,
-      build: () => sentences.choose(Math.round(chunk * 1.6), { from: bank, want: weak, random })
-        .map(row => steps.readStep(row, false, random)),
+      build: () => steps.readingSteps(Math.round(chunk * 1.6), { bank, want: weak, random }),
     };
   },
 
-  listen({ bank, chunk, random, weak, prefs }) {
-    if (bank.length < 4 || prefs.silent || !canSpeak()) return null;
+  listen({ bank, chunk, random, weak, prefs, composer }) {
+    if ((bank.length < 4 && !composer) || prefs.silent || !canSpeak()) return null;
     return {
       title: 'Listen', why: 'Train your ear on sentences within reach', score: 0.85,
-      build: () => sentences.choose(Math.round(chunk * 1.5), { from: bank, want: weak, random })
-        .map(row => steps.readStep(row, true, random)),
+      build: () => steps.readingSteps(Math.round(chunk * 1.5), { listen: true, bank, want: weak, random }),
+    };
+  },
+
+  compose({ chunk, random, composer }) {
+    if (!composer) return null;
+    return {
+      title: 'Make sentences', why: 'Say something new with what you know', score: 0.75,
+      build: () => steps.composeSteps(Math.round(chunk * 1.5), random),
+    };
+  },
+
+  forms({ chunk, random }) {
+    if (maker.knownVerbs().length < 4 || !maker.openForms().length) return null;
+    return {
+      title: 'Verb forms', why: 'Change the ending without stopping to think', score: 0.7,
+      build: () => steps.formSteps(Math.round(chunk * 3), random),
+    };
+  },
+
+  day({ prefs, random }) {
+    const made = maker.day(random);
+    if (!made) return null;
+    const listen = !prefs.silent && canSpeak() && random() < 0.5;
+    return {
+      title: 'Someone’s day', why: listen ? 'Follow a few sentences by ear' : 'A few sentences that hang together', score: 0.8,
+      build: () => [{ f: 'day', ...made, listen, seed: Math.floor(random() * 1e9) }],
     };
   },
 
@@ -167,14 +192,23 @@ const OFFERS = {
     if (!known.length) return null;
     const point = known.map(g => [srs.mastery(g) + random() * 0.15, g]).sort((a, b) => a[0] - b[0])[0][1];
     return {
-      title: `Pattern: ${plain(point.pattern)}`, why: point.title, score: 0.7,
+      title: `Pattern: ${plain(point.pattern)}`, why: point.title, score: 0.75,
       build: () => {
         const list = [{ f: 'intro', item: point.id }];
         const add = (f, skill, all, count) => shuffle([...Array(all).keys()], random).slice(0, count)
           .forEach(n => list.push({ f, item: point.id, skill, n, seed: Math.floor(random() * 1e9) }));
         add('choose', 'pick', srs.pickCount(point), 2);
-        add('build', 'build', point.build?.length ?? 0, 2);
-        if (!prefs.quiet) add('make', 'make', point.make?.length ?? 0, 1);
+        const made = maker.covers(point.id) ? maker.compose(4, { grammar: point.id, random }) : [];
+        if (made.length < 4) {
+          add('build', 'build', point.build?.length ?? 0, 2);
+          add('make', 'make', point.make?.length ?? 0, 1);
+          return list;
+        }
+        list.push(steps.composedRead(made[0], false, random));
+        made.slice(1).forEach((gen, i) => {
+          const f = i === 2 && point.make?.length ? 'make' : 'build';
+          list.push({ f, ...(point[f]?.length ? { item: point.id } : {}), skill: f, gen, seed: Math.floor(random() * 1e9) });
+        });
         return list;
       },
     };
@@ -220,7 +254,8 @@ function weigh(offer, type, { history, prefs, spent, left, now }) {
   score *= Math.max(1, ...(prefs.goals ?? []).map(g => GOALS[g]?.[1][type] ?? 1));
   // What has not been done for days comes round again.
   const last = state.lastSeen('act:' + type);
-  score *= last ? 1 + clamp((now - last) / DAY, 0, 5) * 0.3 : 1.5;
+  // Never tried counts as long ago, or a weaker kind could be passed over for ever.
+  score *= last ? 1 + clamp((now - last) / DAY, 0, 5) * 0.3 : 2.2;
   if (history.length) {
     // A strand that has had less than its share so far gets a strong push.
     const share = history.filter(t => STRAND[t] === STRAND[type]).length / history.length;
@@ -252,7 +287,7 @@ export function suggest({ left = 20, spent = 0, history = [], dropped = [], pref
   const due = srs.due(now, effective);
   const bank = sentences.readable(1);
   const weak = due.old.slice(0, 30).filter(c => c.item.startsWith('w:')).map(c => c.item.slice(2));
-  const context = { left, spent, history, prefs: effective, now, random, due, bank, weak, chunk: clamp(left, 3, 6) };
+  const context = { left, spent, history, prefs: effective, now, random, due, bank, weak, composer: maker.ready(), chunk: clamp(left, 3, 6) };
   return Object.entries(OFFERS)
     .flatMap(([type, make]) => {
       const offer = make(context);
