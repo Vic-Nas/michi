@@ -36,6 +36,8 @@ body {
   line-height: 1.5;
 }
 [lang="ja"] { font-family: "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", Meiryo, sans-serif; }
+/* Break lines between phrases where the browser knows how, not inside words. */
+[lang="ja"] { word-break: auto-phrase; line-break: strict; }
 [hidden] { display: none !important; }
 
 #app {
@@ -255,3 +257,35 @@ audio { width: 100%; margin-top: 0.8rem; }
   * { animation-duration: 0.01ms !important; transition: none !important; }
   svg.model path.draw { stroke-dashoffset: 0; }
 }
+
+/* Choosing what comes next. */
+.card.next h2 { margin: 0.25rem 0; }
+.or { text-align: center; color: var(--soft); margin: 0.75rem 0 0.25rem; }
+.choices { display: grid; gap: 0.5rem; }
+.choice {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+.choice small { color: var(--soft); }
+.skip { white-space: nowrap; }
+
+/* A sentence to understand, with help on tap. */
+.sentence { font-size: 1.45rem; line-height: 2.1; margin: 0.5rem 0; text-wrap: balance; }
+.gloss { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin: 0.25rem 0 0.75rem; }
+.word {
+  display: inline-grid;
+  padding: 0.25rem 0.6rem;
+  border: 1px dashed var(--line);
+  border-radius: 0.6rem;
+  background: transparent;
+}
+.word .en { font-size: 0.75rem; color: var(--soft); }
+.options.long { grid-template-columns: 1fr; }
+.options.long .option { font-size: 1rem; text-align: left; }
+.reach strong { font-size: 1.6rem; color: var(--accent); }

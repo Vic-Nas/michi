@@ -3,6 +3,8 @@
 import { h, clear, toast } from './util.js';
 import * as state from './state.js';
 import * as content from './content.js';
+import * as sentences from './sentences.js';
+import * as srs from './srs.js';
 import * as cloud from './cloud.js';
 import * as ai from './ai.js';
 import * as db from './db.js';
@@ -83,6 +85,7 @@ async function boot() {
   applyTheme();
   try {
     await content.load();
+    await sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
   } catch (err) {
     console.error(err);
     clear(root).append(h('p', null, 'The course could not be loaded. Check your connection and reload.'));

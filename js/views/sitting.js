@@ -2,6 +2,8 @@ import { h, clear, fmtMinutes } from '../util.js';
 import * as session from '../session.js';
 import * as state from '../state.js';
 import * as cloud from '../cloud.js';
+import * as sentences from '../sentences.js';
+import * as srs from '../srs.js';
 import { render } from '../ex/render.js';
 import { stopSpeaking } from '../audio.js';
 import { button } from '../ui.js';
@@ -11,48 +13,51 @@ const DROP_NAMES = { listen: 'listening', draw: 'drawing', speak: 'speaking' };
 
 export function show(root, { go }) {
   let cleanup = null;
-  let nextBreak = 0;
-  if (!session.current()) { go('today'); return null; }
-  nextBreak = session.pending().activeMs + BREAK_EVERY_MS;
+  if (!session.pending()) { go('today'); return null; }
+  let nextBreak = session.pending().activeMs + BREAK_EVERY_MS;
+  // How much can be read now, to show what the sitting added.
+  const readableBefore = sentences.readable(0).length;
 
   const title = h('div', { class: 'blocktitle' });
-  const bar = h('progress', { max: 1, value: 0, 'aria-label': 'Progress through this sitting' });
+  const bar = h('progress', { max: 1, value: 0, 'aria-label': 'Time used of this sitting' });
   const host = h('div', { class: 'step' });
   clear(root).append(h('div', { class: 'sitting' },
     h('header', null,
       h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Pause', onclick: () => go('today') }, '⏸'),
-      h('div', { class: 'grow' }, title, bar)),
+      h('div', { class: 'grow' }, title, bar),
+      h('button', { type: 'button', class: 'link small skip', onclick: () => { if (session.current()) after(session.skipBlock()); } }, 'Change')),
     host));
 
   const stop = () => { cleanup?.(); cleanup = null; stopSpeaking(); };
 
   const ctx = {
     grade: session.grade,
+    understood: session.understood,
+    confused: session.confused,
     elapsed: session.elapsed,
     checkScore: session.checkScore,
     done: result => after(session.done(result)),
-    drop: reason => {
-      const r = session.drop(reason);
-      after(r, `No more ${DROP_NAMES[reason]} this sitting. It stays due for later.`);
-    },
+    drop: reason => after(session.drop(reason), `No more ${DROP_NAMES[reason]} this sitting. It stays due for later.`),
   };
 
   function after(r, notice) {
     stop();
     if (r.over) return summary(r.session);
-    if (r.blockEnded) return interstitial(notice);
+    if (r.needsChoice) return choose(notice);
     step(notice);
   }
 
-  function header(s, block) {
-    title.textContent = `${block.title} · about ${session.minutesLeft(s)} min left`;
+  function header(s, label) {
+    const left = session.minutesLeft(s);
+    title.textContent = `${label} · ${left ? `${left} min left` : 'goal reached'}`;
     bar.value = session.progress(s);
   }
 
   function step(notice) {
     const now = session.current();
-    if (!now) return summary(state.session());
-    header(now.session, now.block);
+    if (!now) return choose(notice);
+    header(now.session, now.block.title);
+    root.querySelector('.skip').hidden = false;
     const box = h('div');
     clear(host).append(notice ? h('p', { class: 'banner' }, notice) : '', box);
     session.shown();
@@ -60,43 +65,76 @@ export function show(root, { go }) {
     cleanup = render(box, now.step, ctx);
   }
 
-  function interstitial(notice) {
-    const now = session.current();
-    if (!now) return summary(state.session());
-    header(now.session, now.block);
-    const tired = now.session.activeMs >= nextBreak;
-    if (tired) nextBreak = now.session.activeMs + BREAK_EVERY_MS;
+  const take = option => {
+    if (session.choose(option)) step();
+    else choose();
+  };
+
+  function choose(notice) {
+    const s = session.pending();
+    if (!s) return go('today');
+    const options = session.options();
+    // The first activity starts at once: one tap from the home screen to learning.
+    if (!s.history.length && options.length) return take(options[0]);
+    header(s, 'What next?');
+    root.querySelector('.skip').hidden = true;
     cloud.saveNow();
-    clear(host).append(h('div', { class: 'card center' },
-      notice ? h('p', null, notice) : '',
-      h('div', { class: 'tag' }, 'Next'),
-      h('h2', null, now.block.title),
-      tired ? h('p', null, 'You have been at it for a while. A few minutes away will help it settle.') : '',
-      button('Continue', () => step()),
-      button('Skip this part', () => after(session.skipBlock()), 'ghost'),
-      button('Stop here for now', () => go('today'), 'ghost'),
-    ));
+    if (!options.length) return summary(session.finish());
+    const [best, ...rest] = options;
+    const reached = session.minutesLeft(s) === 0;
+    const tired = s.activeMs >= nextBreak;
+    if (tired) nextBreak = s.activeMs + BREAK_EVERY_MS;
+
+    const row = o => h('button', { type: 'button', class: 'choice', onclick: () => take(o) },
+      h('strong', null, o.title), h('small', null, o.why));
+    const more = h('div', { class: 'choices' }, rest.slice(0, 2).map(row));
+    const showAll = h('button', {
+      type: 'button', class: 'link', onclick: () => { more.append(...rest.slice(2).map(row)); showAll.remove(); },
+    }, 'Something else');
+
+    clear(host).append(
+      notice ? h('p', { class: 'banner' }, notice) : '',
+      reached ? h('div', { class: 'card center' }, h('h2', null, 'You reached your time'), h('p', null, 'Anything more is a bonus.'),
+        button('Finish here', () => summary(session.finish()))) : '',
+      tired && !reached ? h('p', { class: 'banner' }, 'You have been at it a while. A short pause helps it settle.') : '',
+      h('div', { class: 'card next' },
+        h('div', { class: 'tag' }, reached ? 'If you like' : 'Next'),
+        h('h2', null, best.title), h('p', null, best.why),
+        button('Go', () => { if (reached) session.extend(best.minutes); take(best); }, reached ? 'ghost' : 'primary')),
+      rest.length ? h('p', { class: 'or' }, 'or') : '',
+      more,
+      rest.length > 2 ? showAll : '',
+      reached ? '' : button('Stop for now', () => summary(session.finish()), 'ghost'),
+    );
     scrollTo(0, 0);
   }
 
   function summary(s) {
     stop();
     cloud.saveNow();
+    root.querySelector('.skip').hidden = true;
     title.textContent = 'Done';
     bar.value = 1;
     const accuracy = s.answered ? Math.round(100 * s.right / s.answered) : null;
+    const readable = sentences.readable(0).length;
+    const gained = readable - readableBefore;
     clear(host).append(h('div', { class: 'card center' },
-      h('h2', null, 'Sitting complete'),
+      h('h2', null, 'Well done'),
       h('p', null, `${fmtMinutes(s.activeMs)} of practice, ${s.answered} answers${accuracy === null ? '' : `, ${accuracy}% right`}.`),
-      s.learned ? h('p', null, `${s.learned} new things met. They will come back for review.`) : '',
+      s.learned ? h('p', null, `${s.learned} new things met.`) : '',
+      readable ? h('p', { class: 'reach' }, h('strong', null, String(readable)),
+        ` sentences are now within your reach${gained > 0 ? `, ${gained} more than when you started` : ''}.`) : '',
       button('Back to today', () => go('today')),
       button('Ten more minutes', () => {
-        if (session.start(10, { extra: true })) { nextBreak = BREAK_EVERY_MS; step(); } else go('today');
+        session.start(10);
+        nextBreak = BREAK_EVERY_MS;
+        choose();
       }, 'ghost'),
     ));
     scrollTo(0, 0);
   }
 
-  step();
+  if (session.current()) step();
+  else choose();
   return stop;
 }

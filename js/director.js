@@ -1,0 +1,249 @@
+// Decides what to do next. Every few minutes it weighs what is possible right now: what is about
+// to be forgotten, what has been done so far, how it has been going, what the learner wants
+// Japanese for and what they tend to skip. It returns a ranked list, never a fixed programme.
+
+import { course, item } from './content.js';
+import * as state from './state.js';
+import * as srs from './srs.js';
+import * as model from './model.js';
+import * as sentences from './sentences.js';
+import * as steps from './planner.js';
+import { shuffle, rng, clamp, DAY, dayKey } from './util.js';
+import { plain } from './kana.js';
+import { canSpeak } from './audio.js';
+
+const STRAND = {
+  welcome: 'study', review: 'study', lesson: 'study', check: 'study', contrast: 'study',
+  read: 'input', listen: 'input', story: 'input',
+  pattern: 'output', brush: 'output', talk: 'output', sprint: 'fluency',
+};
+// Share of activities each strand should get over a sitting.
+const TARGET = { study: 0.45, input: 0.3, output: 0.2, fluency: 0.05 };
+const HEAVY = new Set(['lesson', 'pattern', 'talk', 'check']);
+
+export const GOALS = {
+  anime: ['Shows and anime', { listen: 1.5, story: 1.4, read: 1.1, talk: 1.1 }],
+  reading: ['Reading', { read: 1.6, story: 1.3, brush: 1.2 }],
+  travel: ['Travel', { talk: 1.5, listen: 1.4 }],
+  talking: ['Talking with people', { talk: 1.8, listen: 1.3 }],
+  writing: ['Writing by hand', { brush: 1.9, pattern: 1.3 }],
+};
+
+export const PACES = { gentle: ['Gentle', 0.35], steady: ['Steady', 0.6], brisk: ['Brisk', 1] };
+
+export const goalMinutes = (prefs, now = Date.now()) => prefs.minutes[new Date(now).getDay()] || 20;
+
+/** New things worth meeting in one day at the learner's pace. */
+export const dailyNew = (prefs, now = Date.now()) =>
+  Math.max(8, Math.round(goalMinutes(prefs, now) * (PACES[prefs.pace] ?? PACES.steady)[1]));
+
+const items = types => types.flatMap(t => course.byType[t]);
+const newTitle = lesson => `New: ${lesson.title}`;
+
+/** Cards for what was met most recently, newest first. */
+function justMet(prefs) {
+  return items(['kana', 'word', 'kanji'])
+    .filter(srs.introduced)
+    .map(it => [srs.cardOf(it, srs.skillsOf(it)[0]).t, it])
+    .sort((a, b) => b[0] - a[0])
+    .map(([, it]) => {
+      const open = srs.skillsOf(it).filter(s => srs.possible(s, prefs));
+      return { item: it.id, skill: open[Math.floor(Math.random() * Math.min(2, open.length))] };
+    })
+    .filter(c => c.skill);
+}
+
+// Each offer returns null when it cannot be done now, or what it would be.
+const OFFERS = {
+  welcome({ due, history, prefs, random, now }) {
+    if (history.length || steps.gapDays(now) < 7 || due.old.length <= 15) return null;
+    return {
+      title: 'Welcome back: what stuck?', why: 'A short check before anything new', score: 20,
+      build: () => steps.cardSteps(shuffle(due.old, random).slice(0, 15), prefs, random),
+    };
+  },
+
+  review({ due, chunk, prefs, random }) {
+    const pool = [...due.old, ...due.fresh.slice(0, 8)];
+    if (pool.length < 3) {
+      // Nothing is fading yet, but what was just met can still be practised another way.
+      const recent = justMet(prefs).slice(0, 12);
+      if (recent.length < 3) return null;
+      return {
+        title: 'Practise what you just met', why: 'Once more, another way, while it is fresh', score: 0.8,
+        build: () => steps.cardSteps(shuffle(recent, random), prefs, random),
+      };
+    }
+    return {
+      title: 'Bring back', why: due.old.length ? 'Some things are about to fade' : 'Lock in what you just met',
+      score: 0.5 + Math.min(1.6, due.old.length / 20) + (due.fresh.length ? 0.2 : 0),
+      build: () => steps.cardSteps(shuffle(pool.slice(0, Math.round(chunk * 5)), random), prefs, random),
+    };
+  },
+
+  lesson({ due, prefs, random, now }) {
+    const lesson = srs.nextLesson();
+    if (!lesson) return null;
+    const enough = state.day(dayKey(now)).learned >= dailyNew(prefs, now);
+    const backlog = due.old.length * 11 > goalMinutes(prefs, now) * 60 * 0.8;
+    return {
+      title: newTitle(lesson),
+      why: enough ? 'You have met plenty of new things today' : backlog ? 'Bringing back older things first would help' : 'Ready for something new',
+      score: enough ? 0.15 : backlog ? 0.4 : 1.6,
+      build: () => {
+        const list = steps.lessonSteps(lesson, prefs);
+        // Meet the new words inside sentences straight away.
+        const keys = lesson.items.filter(i => i.type === 'word').map(i => i.id.slice(2));
+        const rows = sentences.using(keys, 3, random);
+        list.splice(list.length - 1, 0, ...rows.map(row => steps.readStep(row, false, random)));
+        return list;
+      },
+    };
+  },
+
+  check({ prefs, now }) {
+    const unit = srs.currentUnit();
+    if (!unit || state.checkpoint(unit.id) || !unit.lessonIds.every(id => state.lessonDone(id))) return null;
+    const triedToday = dayKey(state.lastSeen('check:' + unit.id)) === dayKey(now);
+    return {
+      title: `Checkpoint: ${unit.title}`, why: triedToday ? 'Try again when it has settled' : 'Show what you learnt and open the next unit',
+      score: triedToday ? 0.3 : 2.2,
+      build: () => {
+        state.see('check:' + unit.id);
+        return steps.checkpointSteps(unit, prefs);
+      },
+    };
+  },
+
+  contrast({ random }) {
+    const pairs = model.confusions().map(p => p.map(item)).filter(p => p.every(i => i && srs.introduced(i))).slice(0, 3);
+    if (!pairs.length) return null;
+    return {
+      title: 'Tell them apart', why: `You have mixed up ${pairs.map(p => p.map(i => plain(i.jp)).join(' and ')).join(', ')}`,
+      score: 1.3,
+      build: () => {
+        pairs.forEach(([a, b]) => model.resolveConfusion(a.id, b.id));
+        return shuffle(pairs.flatMap(([a, b]) => [[a, b], [b, a], [a, b], [b, a]]), random).map(([it, other]) => ({
+          f: 'choose', item: it.id, skill: srs.SKILLS[it.type][0], rivals: [other.id], seed: Math.floor(random() * 1e9),
+        }));
+      },
+    };
+  },
+
+  read({ bank, chunk, random, weak }) {
+    if (bank.length < 4) return null;
+    return {
+      title: 'Read', why: 'Sentences made of words you know', score: 0.9,
+      build: () => sentences.choose(Math.round(chunk * 1.6), { from: bank, want: weak, random })
+        .map(row => steps.readStep(row, false, random)),
+    };
+  },
+
+  listen({ bank, chunk, random, weak, prefs }) {
+    if (bank.length < 4 || prefs.silent || !canSpeak()) return null;
+    return {
+      title: 'Listen', why: 'Train your ear on sentences within reach', score: 0.85,
+      build: () => sentences.choose(Math.round(chunk * 1.5), { from: bank, want: weak, random })
+        .map(row => steps.readStep(row, true, random)),
+    };
+  },
+
+  story({ prefs, random, now }) {
+    const unit = steps.pickStory();
+    if (!unit) return null;
+    const last = state.lastSeen('story:' + unit.id);
+    const listen = !prefs.silent && canSpeak() && random() < 0.6;
+    return {
+      title: `Story: ${unit.story.title}`, why: last ? 'Hear it again with less effort' : 'A new scene is ready',
+      score: !last ? 1.7 : now - last > 4 * DAY ? 0.6 : 0.15,
+      build: () => [{ f: 'story', unit: unit.id, listen }],
+    };
+  },
+
+  pattern({ prefs, random }) {
+    const known = course.byType.grammar.filter(g => srs.introduced(g) && (g.build?.length || g.examples?.length));
+    if (!known.length) return null;
+    const point = known.map(g => [srs.mastery(g) + random() * 0.15, g]).sort((a, b) => a[0] - b[0])[0][1];
+    return {
+      title: `Pattern: ${plain(point.pattern)}`, why: point.title, score: 0.7,
+      build: () => {
+        const list = [{ f: 'intro', item: point.id }];
+        const add = (f, skill, all, count) => shuffle([...Array(all).keys()], random).slice(0, count)
+          .forEach(n => list.push({ f, item: point.id, skill, n, seed: Math.floor(random() * 1e9) }));
+        add('choose', 'pick', srs.pickCount(point), 2);
+        add('build', 'build', point.build?.length ?? 0, 2);
+        if (!prefs.quiet) add('make', 'make', point.make?.length ?? 0, 1);
+        return list;
+      },
+    };
+  },
+
+  brush({ chunk, prefs, random }) {
+    if (prefs.noDraw || items(['kana', 'kanji']).filter(i => i.jp.length === 1 && srs.introduced(i)).length < 4) return null;
+    return {
+      title: 'Write', why: 'Your hand remembers what your eyes only recognise', score: 0.55,
+      build: () => steps.writingSteps(chunk * 60, prefs, random),
+    };
+  },
+
+  talk({ chunk, prefs, random }) {
+    const list = steps.speakingSteps(chunk * 60, prefs, random);
+    if (list.length < 3) return null;
+    return { title: 'Say it out loud', why: 'Make your mouth used to it', score: 0.55, build: () => list };
+  },
+
+  sprint({ random }) {
+    const known = items(['word', 'kana', 'kanji']).filter(i => srs.introduced(i) && srs.mastery(i) > 0.5);
+    if (known.length < 20) return null;
+    return {
+      title: 'Speed round', why: 'Quick and easy, for fluency', score: 0.3,
+      build: () => [{ f: 'speed', seed: Math.floor(random() * 1e9) }],
+    };
+  },
+};
+
+function weigh(offer, type, { history, prefs, spent, left, now }) {
+  let score = offer.score;
+  score *= Math.max(1, ...(prefs.goals ?? []).map(g => GOALS[g]?.[1][type] ?? 1));
+  // What has not been done for days comes round again.
+  const last = state.lastSeen('act:' + type);
+  score *= last ? 1 + clamp((now - last) / DAY, 0, 5) * 0.3 : 1.5;
+  if (history.length) {
+    // A strand that has had less than its share so far gets a strong push.
+    const share = history.filter(t => STRAND[t] === STRAND[type]).length / history.length;
+    score *= Math.exp(3 * (TARGET[STRAND[type]] - share));
+    // Never the same kind twice running, and rarely every other time.
+    if (history.at(-1) === type) score *= 0.05;
+    else if (history.at(-2) === type) score *= 0.6;
+    score /= 1 + 0.25 * history.filter(t => t === type).length;
+  }
+  score *= model.liking(type);
+  if (model.struggling()) score *= HEAVY.has(type) ? 0.5 : STRAND[type] === 'input' ? 1.25 : 1;
+  if (spent > 22 && HEAVY.has(type)) score *= 0.6;
+  if (left < 3 && HEAVY.has(type)) score *= 0.4;
+  return score;
+}
+
+/**
+ * What could be done now, best first. left and spent are minutes of this sitting; history lists
+ * the kinds already done in it.
+ */
+export function suggest({ left = 20, spent = 0, history = [], dropped = [], prefs = state.prefs(), now = Date.now(), seed = now } = {}) {
+  const effective = {
+    ...prefs,
+    silent: prefs.silent || dropped.includes('listen'),
+    noDraw: prefs.noDraw || dropped.includes('draw'),
+    quiet: prefs.quiet || dropped.includes('speak'),
+  };
+  const random = rng(seed);
+  const due = srs.due(now, effective);
+  const bank = sentences.readable(1);
+  const weak = due.old.slice(0, 30).filter(c => c.item.startsWith('w:')).map(c => c.item.slice(2));
+  const context = { left, spent, history, prefs: effective, now, random, due, bank, weak, chunk: clamp(left, 3, 6) };
+  return Object.entries(OFFERS)
+    .flatMap(([type, make]) => {
+      const offer = make(context);
+      return offer ? [{ ...offer, type, minutes: Math.round(context.chunk), score: weigh(offer, type, context) }] : [];
+    })
+    .sort((a, b) => b.score - a.score);
+}

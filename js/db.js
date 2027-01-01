@@ -31,8 +31,8 @@ async function guard(fn, fallback) {
   try {
     return await fn();
   } catch (err) {
+    if (persistent) console.warn('Storage unavailable, keeping data in memory', err);
     persistent = false;
-    console.warn('Storage unavailable, keeping data in memory', err);
     return fallback();
   }
 }

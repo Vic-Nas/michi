@@ -8,11 +8,15 @@ import * as state from './state.js';
 import * as content from './content.js';
 import * as srs from './srs.js';
 import * as planner from './planner.js';
+import * as director from './director.js';
+import * as model from './model.js';
+import * as sentences from './sentences.js';
+import * as session from './session.js';
 import * as q from './ex/questions.js';
 import { createPlacement, apply } from './placement.js';
 import { measure } from './audio.js';
 import { unknownShare } from './ai.js';
-import { DAY, dayKey } from './util.js';
+import { DAY, dayKey, rng } from './util.js';
 
 const results = [];
 function test(name, fn) {
@@ -162,25 +166,14 @@ export async function run() {
     }
   });
 
-  test('a new learner is planned lessons that fit the time', () => {
-    for (const minutes of [5, 15, 30, 60]) {
-      const blocks = planner.plan({ minutes, seed: 1, prefs: state.DEFAULT_PREFS });
-      ok(blocks.length >= 1, 'something to do');
-      ok(blocks.some(b => b.kind === 'lesson'), 'starts with a lesson');
-      const seconds = planner.planSeconds(blocks);
-      ok(seconds <= minutes * 60 + 300, `${minutes} min planned ${seconds} s`);
-      if (minutes <= 30) ok(seconds >= minutes * 60 * 0.6, `${minutes} min only planned ${seconds} s`);
-      for (const step of blocks.flatMap(b => b.steps)) {
-        if (['choose', 'type', 'build'].includes(step.f)) ok(q.build(step), 'can ask ' + step.item);
-      }
-    }
-  });
+  const prefs = { ...state.DEFAULT_PREFS, minutes: Array(7).fill(20) };
 
-  test('switched off activities are not planned', () => {
-    const prefs = { ...state.DEFAULT_PREFS, noDraw: true, quiet: true, silent: true };
-    const steps = planner.plan({ minutes: 60, seed: 2, prefs }).flatMap(b => b.steps);
-    ok(!steps.some(s => ['draw', 'shadow', 'talk', 'dictate'].includes(s.f)), 'no drawing, talking or listening');
-    ok(!steps.some(s => s.f === 'choose' && s.skill === 'hear'), 'no listening questions');
+  test('a new learner is offered a first lesson', () => {
+    const [first] = director.suggest({ left: 20, prefs, seed: 1 });
+    equal(first.type, 'lesson');
+    const steps = first.build();
+    ok(steps.length > 5 && steps.at(-1).f === 'done', 'a whole lesson');
+    ok(planner.seconds(steps) < 8 * 60, 'short enough to finish: ' + planner.seconds(steps));
   });
 
   test('placement stops where answers stop being right, and skipped units come back for review', () => {
@@ -255,5 +248,91 @@ export async function run() {
     ok(old.length > 20, 'reviews come due later');
   });
 
+  await state.wipe();
+  await sentences.load(6, './content/');
+  const log = simulate(120, prefs);
+  console.log('simulation', JSON.stringify(log.summary));
+
+  test('four months of a simulated learner: never out of things to do', () => {
+    ok(log.empty === 0, 'sittings with nothing to offer: ' + log.empty);
+    ok(log.summary.activities > 500, 'activities: ' + log.summary.activities);
+    ok(log.summary.lessonsLastMonth > 20, 'still learning new things: ' + log.summary.lessonsLastMonth);
+    ok(log.summary.unitsPassed > 15, 'units passed: ' + log.summary.unitsPassed);
+  });
+
+  test('sittings stay varied', () => {
+    equal(log.repeats, 0, 'the same kind twice running');
+    const counts = Object.values(log.summary.byType);
+    ok(counts.length >= 9, 'kinds used: ' + Object.keys(log.summary.byType));
+    ok(Math.max(...counts) / log.summary.activities < 0.4, JSON.stringify(log.summary.byType));
+  });
+
+  test('every step the director builds can be shown', () => {
+    equal(log.broken.slice(0, 5), []);
+  });
+
+  test('what the learner wants changes what comes up', () => {
+    const talk = goals => director.suggest({ left: 15, history: ['review', 'lesson'], prefs: { ...prefs, goals }, now: log.now, seed: 3 })
+      .find(o => o.type === 'talk');
+    ok(talk(['talking']).score > talk([]).score * 1.5, 'talking matters more to someone who wants to talk');
+  });
+
+  test('switched off activities are not offered', () => {
+    const quiet = { ...prefs, noDraw: true, quiet: true, silent: true };
+    for (let seed = 0; seed < 10; seed++) {
+      for (const offer of director.suggest({ left: 20, prefs: quiet, now: log.now, seed, history: ['review'] })) {
+        const steps = offer.build();
+        ok(!steps.some(x => ['draw', 'shadow', 'talk', 'dictate'].includes(x.f)), offer.type + ' drawing, talking or listening');
+        ok(!steps.some(x => (x.f === 'choose' && x.skill === 'hear') || (x.f === 'read' && x.listen) || (x.f === 'story' && x.listen)), offer.type + ' needs sound');
+      }
+    }
+  });
+
   return results;
+}
+
+/** Someone who practises twenty minutes a day and is right about 85% of the time. */
+function simulate(days, prefs) {
+  const random = rng(99);
+  const out = { empty: 0, repeats: 0, broken: [], now: 0, summary: { activities: 0, lessonsLastMonth: 0, unitsPassed: 0, byType: {} } };
+  let now = Date.now() + DAY;
+  for (let day = 0; day < days; day++, now += DAY) {
+    const history = [];
+    let spent = 0;
+    while (spent < 20 && history.length < 12) {
+      const offers = director.suggest({ left: 20 - spent, spent, history, prefs, now, seed: day * 100 + history.length });
+      if (!offers.length) { out.empty++; break; }
+      const offer = offers[0];
+      if (history.at(-1) === offer.type && offers.length > 1) out.repeats++;
+      history.push(offer.type);
+      state.see('act:' + offer.type, now);
+      const steps = offer.build();
+      out.summary.activities++;
+      out.summary.byType[offer.type] = (out.summary.byType[offer.type] ?? 0) + 1;
+      if (offer.type === 'lesson' && day >= days - 30) out.summary.lessonsLastMonth++;
+      const check = { right: 0, total: 0 };
+      for (const step of steps) {
+        const right = random() < 0.85;
+        if (['choose', 'type', 'build', 'make', 'cloze', 'read'].includes(step.f)) {
+          const built = q.build(step);
+          if (!built || (built.options && built.options.filter(o => o.correct).length !== 1)) out.broken.push(`${offer.type} ${step.f} ${step.item}`);
+        }
+        if (step.item && step.skill && !step.trace) {
+          srs.record(step.item, step.skill, right ? 3 : 1, step.f, now);
+          model.noteAnswer(step.skill, right);
+        }
+        if (step.f === 'read') session.understood(right, step.row, step.listen, now);
+        if (step.f === 'intro') state.addActivity({ learned: 1 }, now);
+        if (step.f === 'story') state.see('story:' + step.unit, now);
+        if (step.f === 'read') model.noteSeen(step.row[0]);
+        if (step.f === 'done') state.markLesson(step.lesson);
+        if (step.check) { check.total++; if (right) check.right++; }
+        if (step.f === 'verdict' && check.right / check.total >= 0.8) { state.markCheckpoint(step.unit, 85); out.summary.unitsPassed++; }
+        state.addActivity({ ms: (planner.SECONDS[step.f] ?? 15) * 1000, n: 1, ok: right ? 1 : 0 }, now);
+      }
+      spent += Math.max(1, planner.seconds(steps) / 60);
+    }
+    out.now = now;
+  }
+  return out;
 }

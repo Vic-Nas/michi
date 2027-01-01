@@ -3,7 +3,8 @@ import * as state from '../state.js';
 import * as cloud from '../cloud.js';
 import * as q from '../ex/questions.js';
 import { createPlacement, apply } from '../placement.js';
-import { jp, button, autoplay } from '../ui.js';
+import { jp, button, autoplay, goalChips } from '../ui.js';
+import { PACES } from '../director.js';
 import { speak } from '../audio.js';
 import { course } from '../content.js';
 
@@ -19,10 +20,19 @@ export function show(root, { go, param }) {
       h('div', { class: 'logo', lang: 'ja' }, '道'),
       h('h1', null, 'Michi'),
       h('p', null, 'Japanese from the very first sound to reading, listening, speaking and writing, in sittings as short or long as you like.'),
-      button('Start', time),
+      button('Start', why),
       cloud.configured() ? button('I already have an account', () => cloud.signIn()
-        .then(() => (state.profile()?.onboarded ? go('today') : time()))
+        .then(() => (state.profile()?.onboarded ? go('today') : why()))
         .catch(() => toast('Sign-in did not work')), 'ghost') : null,
+    );
+  }
+
+  function why() {
+    page(
+      h('h2', null, 'What is Japanese for, to you?'),
+      h('p', null, 'Pick any that fit. It shapes what you are offered, and you can change it later.'),
+      goalChips(() => state.prefs().goals, goals => { state.setPrefs({ goals }); why(); }),
+      button('Next', time),
     );
   }
 
@@ -30,6 +40,8 @@ export function show(root, { go, param }) {
     const prefs = state.prefs();
     let minutes = prefs.minutes.find(m => m > 0) ?? 30;
     const days = prefs.minutes.map(m => m > 0);
+    let pace = prefs.pace;
+    const paces = h('div', { class: 'chips' });
     const chips = h('div', { class: 'chips' });
     const week = h('div', { class: 'chips days' });
     const paint = () => {
@@ -37,6 +49,10 @@ export function show(root, { go, param }) {
         type: 'button', class: 'chip' + (m === minutes ? ' on' : ''), 'aria-pressed': String(m === minutes),
         onclick: () => { minutes = m; paint(); },
       }, `${m} min`)));
+      clear(paces).append(...Object.entries(PACES).map(([key, [label]]) => h('button', {
+        type: 'button', class: 'chip' + (key === pace ? ' on' : ''), 'aria-pressed': String(key === pace),
+        onclick: () => { pace = key; paint(); },
+      }, label)));
       clear(week).append(...['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d, i) => h('button', {
         type: 'button', class: 'chip' + (days[i] ? ' on' : ''), 'aria-pressed': String(days[i]),
         onclick: () => { days[i] = !days[i]; paint(); },
@@ -46,8 +62,8 @@ export function show(root, { go, param }) {
     page(
       h('h2', null, 'How much time, and when?'),
       h('p', null, 'A goal, not a contract. You can stop any time and pick up at the same question.'),
-      chips, h('p', null, 'On these days:'), week,
-      button('Next', () => { state.setPrefs({ minutes: days.map(on => (on ? minutes : 0)) }); level(); }),
+      chips, h('p', null, 'On these days:'), week, h('p', null, 'New things arrive at a pace that is:'), paces,
+      button('Next', () => { state.setPrefs({ minutes: days.map(on => (on ? minutes : 0)), pace }); level(); }),
     );
   }
 

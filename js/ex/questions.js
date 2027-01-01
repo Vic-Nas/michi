@@ -3,6 +3,7 @@
 import { course, item as itemById, unitById } from '../content.js';
 import { plain, reading, isKanji, toRomaji, matchesJapanese, romajiToKana, soundOf } from '../kana.js';
 import * as srs from '../srs.js';
+import * as sentences from '../sentences.js';
 import { rng, shuffle, uniqueBy } from '../util.js';
 
 // Characters that learners mix up. They make better wrong answers than random ones.
@@ -40,9 +41,9 @@ export function distractors(it, label, count, random) {
   return uniqueBy(ranked, shown).filter(x => x.id !== it.id && shown(x) !== answer).slice(0, count);
 }
 
-function options(it, label, random) {
-  const wrong = distractors(it, label, 3, random);
-  return shuffle([{ label: label(it), correct: true }, ...wrong.map(w => ({ label: label(w), correct: false }))], random);
+function options(it, label, random, rivals) {
+  const wrong = rivals ?? distractors(it, label, 3, random);
+  return shuffle([{ label: label(it), correct: true, id: it.id }, ...wrong.map(w => ({ label: label(w), correct: false, id: w.id }))], random);
 }
 
 /** A taught word that contains the kanji, for asking its reading in context. */
@@ -68,12 +69,32 @@ function meaningOfExample(it, base, step, random) {
   };
 }
 
+/** A bank sentence to understand, against translations of other sentences about as long. */
+function sentenceQuestion(step, random) {
+  const [jp, en] = step.row;
+  const all = sentences.rows();
+  const similar = pickSome(all, 12, random, r => r[1] !== en && Math.abs(r[1].length - en.length) < 14);
+  const wrong = uniqueBy(similar.length >= 3 ? similar : pickSome(all, 6, random, r => r[1] !== en), r => r[1]).slice(0, 3);
+  return {
+    format: 'read', sentence: jp, model: en,
+    words: sentences.wordsIn(step.row),
+    options: shuffle([{ label: en, correct: true }, ...wrong.map(r => ({ label: r[1], correct: false }))], random),
+  };
+}
+
 export function build(step) {
+  const random = rng(step.seed ?? 1);
+  if (step.f === 'read') return sentenceQuestion(step, random);
   const it = itemById(step.item);
   if (!it) return null;
-  const random = rng(step.seed ?? 1);
   const skill = step.skill;
   const base = { item: it, skill, format: step.f };
+  if (step.f === 'cloze') {
+    const [jp, en] = step.row;
+    return { ...base, ask: 'Which word is missing?', sentence: jp.replace(it.jp, '＿＿'), sub: en, say: jp, model: jp, options: options(it, x => x.jp, random) };
+  }
+  // A contrast drill offers exactly the things that get mixed up.
+  const rivals = step.rivals?.map(itemById).filter(Boolean);
 
   if (it.type === 'grammar') {
     if (step.f === 'build') {
@@ -107,7 +128,7 @@ export function build(step) {
     const q = { ...base, say: it.kana ?? null };
     if (it.type === 'kana') {
       if (skill === 'hear') return { ...q, ask: 'Which did you hear?', audio: it.jp, options: options(it, x => x.jp, random).filter(o => o.correct || soundOf(o.label) !== soundOf(it.jp)), model: it.jp };
-      return { ...q, ask: 'How does this sound?', big: it.jp, options: options(it, x => x.romaji, random), model: it.romaji };
+      return { ...q, ask: 'How does this sound?', big: it.jp, options: options(it, x => x.romaji, random, rivals), model: it.romaji };
     }
     if (it.type === 'word') {
       if (skill === 'hear') {
@@ -117,7 +138,7 @@ export function build(step) {
         return { ...q, ask: 'What does this mean?', audio: it.kana, options: options(it, x => x.en, random).filter(o => o.correct || !alikeSound.has(o.label)), model: `${plain(it.jp)}: ${it.en}` };
       }
       if (skill === 'say') return { ...q, ask: 'Which is it in Japanese?', big: it.en, options: options(it, x => x.jp, random), model: it.jp };
-      return { ...q, ask: 'What does this mean?', big: it.jp, options: options(it, x => x.en, random), model: it.en, hideReading: false };
+      return { ...q, ask: 'What does this mean?', big: it.jp, options: options(it, x => x.en, random, rivals), model: it.en, hideReading: false };
     }
     // Kanji.
     const w = wordWith(it);
@@ -129,7 +150,7 @@ export function build(step) {
         options: shuffle([{ label: reading(w.jp), correct: true }, ...wrong.map(x => ({ label: x.kana, correct: false }))], random),
       };
     }
-    return { ...q, ask: 'What does this character mean?', big: it.jp, options: options(it, x => x.en, random), model: it.en };
+    return { ...q, ask: 'What does this character mean?', big: it.jp, options: options(it, x => x.en, random, rivals), model: it.en };
   }
   return null;
 }

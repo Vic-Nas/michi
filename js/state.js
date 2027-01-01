@@ -15,7 +15,8 @@ import { dayKey } from './util.js';
 
 export const DEFAULT_PREFS = {
   minutes: [30, 30, 30, 30, 30, 30, 30], // Sunday first
-  focus: 'balanced',
+  goals: [],
+  pace: 'steady',
   quiet: false,
   silent: false,
   noDraw: false,
@@ -48,6 +49,7 @@ export async function load() {
 export const onChange = fn => { listeners.add(fn); return () => listeners.delete(fn); };
 export const docIds = () => [...docs.keys()];
 export const getDoc = id => docs.get(id);
+export const putDoc = (id, value) => save(id, value);
 
 function save(id, value, { quiet = false } = {}) {
   docs.set(id, value);
@@ -93,8 +95,8 @@ const marks = () => docs.get('marks') ?? { hooks: {}, seen: {} };
 export const hook = item => marks().hooks[item] ?? '';
 export const setHook = (item, text) => save('marks', { ...marks(), hooks: { ...marks().hooks, [item]: text.slice(0, 200) }, u: Date.now() });
 export const lastSeen = key => marks().seen[key] ?? 0;
-export function see(key) {
-  save('marks', { ...marks(), seen: { ...marks().seen, [key]: Date.now() }, u: Date.now() });
+export function see(key, at = Date.now()) {
+  save('marks', { ...marks(), seen: { ...marks().seen, [key]: at }, u: Date.now() });
 }
 
 // Cards. The deck of each unit is one document.

@@ -13,6 +13,8 @@ import { strokes as loadStrokes } from '../strokes.js';
 import { grade as gradeStrokes, describe, samplePath } from '../grading/handwriting.js';
 import { createPad, model as strokeModel } from './pad.js';
 import * as q from './questions.js';
+import * as model from '../model.js';
+import * as sentences from '../sentences.js';
 import * as state from '../state.js';
 import * as srs from '../srs.js';
 import * as ai from '../ai.js';
@@ -107,6 +109,7 @@ const renderers = {
         if (answered) return;
         answered = true;
         const ms = ctx.elapsed();
+        if (!opt.correct && opt.id) ctx.confused(data.item.id, opt.id);
         btn.classList.add(opt.correct ? 'right' : 'wrong');
         [...grid.children].forEach((c, i) => { c.disabled = true; if (data.options[i].correct) c.classList.add('right'); });
         if (data.say) speak(data.say);
@@ -123,6 +126,79 @@ const renderers = {
       grid.append(btn);
     }
     host.append(prompt, grid, data.audio ? skipRow(ctx, "Can't listen now", 'listen') : '', after);
+  },
+
+  read(host, step, ctx) {
+    const data = q.build(step);
+    const after = h('div');
+    const listen = step.listen && canSpeak() && !state.prefs().silent;
+    const text = plain(data.sentence);
+    model.noteSeen(text);
+    const line = h('div', { class: 'sentence' }, jp(data.sentence), sayButton(data.sentence) ?? '');
+    const words = h('div', { class: 'gloss' });
+    const chip = (w, open) => {
+      const meaning = h('span', { class: 'en', hidden: !open }, w.en);
+      return h('button', { type: 'button', class: 'word', onclick: () => { meaning.hidden = !meaning.hidden; } }, jp(w.jp), meaning);
+    };
+    words.append(...data.words.map(w => chip(w, false)));
+    const prompt = h('div', { class: 'prompt' }, h('div', { class: 'ask' }, listen ? 'What did you hear?' : 'What does it mean?'));
+    if (listen) {
+      line.hidden = true;
+      words.hidden = true;
+      prompt.append(h('div', { class: 'row' },
+        button('🔊 Play', () => speak(text), 'ghost'),
+        button('🐢 Slower', () => speak(text, { rate: 0.6 }), 'ghost'),
+        button('Show text', () => { line.hidden = false; words.hidden = false; }, 'ghost')));
+      speak(text);
+    }
+    prompt.append(line, words);
+    const grid = h('div', { class: 'options long' });
+    let answered = false;
+    for (const opt of data.options) {
+      const btn = h('button', { type: 'button', class: 'option' }, opt.label);
+      btn.addEventListener('click', () => {
+        if (answered) return;
+        answered = true;
+        btn.classList.add(opt.correct ? 'right' : 'wrong');
+        [...grid.children].forEach((c, i) => { c.disabled = true; if (data.options[i].correct) c.classList.add('right'); });
+        line.hidden = false;
+        words.hidden = false;
+        clear(words).append(...data.words.map(w => chip(w, true)));
+        ctx.understood(opt.correct, step.row, listen);
+        feedback(after, { correct: opt.correct, onContinue: () => ctx.done({ correct: opt.correct, counted: true }) });
+      });
+      grid.append(btn);
+    }
+    host.append(prompt, grid, listen ? skipRow(ctx, "Can't listen now", 'listen') : '', after, reportLink('sentence:' + text));
+  },
+
+  cloze(host, step, ctx) {
+    const data = q.build(step);
+    if (!data) return ctx.done({ counted: false });
+    const after = h('div');
+    const grid = h('div', { class: 'options two' });
+    let answered = false;
+    for (const opt of data.options) {
+      const btn = h('button', { type: 'button', class: 'option' }, jp(opt.label));
+      btn.addEventListener('click', () => {
+        if (answered) return;
+        answered = true;
+        const ms = ctx.elapsed();
+        if (!opt.correct && opt.id) ctx.confused(data.item.id, opt.id);
+        btn.classList.add(opt.correct ? 'right' : 'wrong');
+        [...grid.children].forEach((c, i) => { c.disabled = true; if (data.options[i].correct) c.classList.add('right'); });
+        speak(plain(data.model));
+        feedback(after, {
+          correct: opt.correct, model: data.model, say: data.model,
+          onContinue: () => {
+            ctx.grade(data.item.id, data.skill, rate(opt.correct, ms), 'cloze');
+            ctx.done({ correct: opt.correct, counted: true });
+          },
+        });
+      });
+      grid.append(btn);
+    }
+    host.append(h('div', { class: 'prompt' }, h('div', { class: 'ask' }, data.ask), h('div', { class: 'sentence' }, jp(data.sentence)), h('div', { class: 'en' }, data.sub)), grid, after);
   },
 
   type(host, step, ctx) {
@@ -497,7 +573,10 @@ const renderers = {
     const score = total ? right / total : 0;
     const passed = total > 0 && score >= 0.8;
     const unit = unitById(step.unit);
-    if (passed) state.markCheckpoint(step.unit, Math.round(score * 100));
+    if (passed) {
+      state.markCheckpoint(step.unit, Math.round(score * 100));
+      sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
+    }
     host.append(h('div', { class: 'card' },
       h('h2', null, passed ? 'Unit passed' : 'Not yet'),
       h('p', null, `${right} of ${total} right (${Math.round(score * 100)}%). Passing takes 80%.`),

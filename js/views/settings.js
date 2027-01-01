@@ -4,7 +4,8 @@ import * as cloud from '../cloud.js';
 import * as ai from '../ai.js';
 import * as db from '../db.js';
 import { voices, speak } from '../audio.js';
-import { button } from '../ui.js';
+import { button, goalChips } from '../ui.js';
+import { PACES } from '../director.js';
 import { VERSION } from '../config.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -45,7 +46,9 @@ export function show(root, ctx) {
   );
 
   section('How you learn',
-    select('Give more weight to', prefs.focus, [['balanced', 'A balance of everything'], ['input', 'Reading and listening'], ['speaking', 'Speaking'], ['writing', 'Writing']], v => set({ focus: v })),
+    h('p', { class: 'note' }, 'What you want Japanese for. It decides what comes up more often.'),
+    goalChips(() => state.prefs().goals, goals => { set({ goals }); again(); }),
+    select('Pace of new things', prefs.pace, Object.entries(PACES).map(([k, [label]]) => [k, label]), v => set({ pace: v })),
     toggle('I can’t speak aloud', prefs.quiet, v => set({ quiet: v }), 'Leaves out speaking.'),
     toggle('I can’t play sound', prefs.silent, v => set({ silent: v }), 'Leaves out listening.'),
     toggle('No handwriting', prefs.noDraw, v => set({ noDraw: v }), 'Leaves out drawing characters.'),

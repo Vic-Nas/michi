@@ -1,9 +1,11 @@
-// Runs a planned sitting, one step at a time, saving after every answer so that it can be left
-// and resumed at the same question. No DOM here.
+// Runs a sitting, one step at a time, saving after every answer so that it can be left and resumed
+// at the same question. The director offers the next activity whenever one ends. No DOM here.
 
 import * as state from './state.js';
 import * as srs from './srs.js';
-import { plan, planSeconds, formatFor } from './planner.js';
+import { formatFor, seconds } from './planner.js';
+import { suggest } from './director.js';
+import * as model from './model.js';
 import { item as itemById } from './content.js';
 import { dayKey, hash, rng, DAY } from './util.js';
 
@@ -30,13 +32,14 @@ export function pending(now = Date.now()) {
   return s;
 }
 
-export function start(minutes, { extra = false, now = Date.now() } = {}) {
-  const blocks = plan({ minutes, now, seed: now });
-  if (!blocks.length) return null;
-  const s = {
-    startedAt: now, day: dayKey(now), minutes, extra, blocks, bi: 0, si: 0,
-    activeMs: 0, answered: 0, right: 0, learned: 0, check: { right: 0, total: 0 }, dropped: [],
-  };
+const fresh = (minutes, now, more) => ({
+  startedAt: now, day: dayKey(now), minutes, blocks: [], bi: 0, si: 0, history: [],
+  activeMs: 0, answered: 0, right: 0, learned: 0, check: { right: 0, total: 0 }, dropped: [], ...more,
+});
+
+/** Begin a sitting of about this long. What to do is chosen as it goes. */
+export function start(minutes, { now = Date.now() } = {}) {
+  const s = fresh(minutes, now);
   state.setSession(s);
   return s;
 }
@@ -45,10 +48,52 @@ export function start(minutes, { extra = false, now = Date.now() } = {}) {
 export function startWith(blocks, now = Date.now()) {
   const usable = blocks.filter(b => b.steps.length);
   if (!usable.length) return null;
-  const s = {
-    startedAt: now, day: dayKey(now), minutes: Math.ceil(planSeconds(usable) / 60), extra: true, blocks: usable, bi: 0, si: 0,
-    activeMs: 0, answered: 0, right: 0, learned: 0, check: { right: 0, total: 0 }, dropped: [],
-  };
+  const length = usable.reduce((sum, b) => sum + seconds(b.steps), 0);
+  const s = fresh(Math.ceil(length / 60), now, { blocks: usable, fixed: true });
+  state.setSession(s);
+  return s;
+}
+
+/** Activities that could come next, best first. */
+export function options(now = Date.now()) {
+  const s = pending(now);
+  if (!s) return [];
+  return suggest({
+    left: s.minutes - s.activeMs / 60000, spent: s.activeMs / 60000,
+    history: s.history, dropped: s.dropped, now, seed: s.startedAt + s.history.length * 7919,
+  });
+}
+
+/** Take one of the offered activities. Returns false when it turned out to be empty. */
+export function choose(option) {
+  const s = pending();
+  if (!s) return false;
+  const steps = option.build();
+  s.history = [...s.history, option.type];
+  if (!steps.length) {
+    state.setSession(s);
+    return false;
+  }
+  s.blocks = [...s.blocks, { kind: option.type, title: option.title, steps }];
+  s.bi = s.blocks.length - 1;
+  s.si = 0;
+  model.noteTaste(option.type, false);
+  state.see('act:' + option.type);
+  state.setSession(s);
+  return true;
+}
+
+export function extend(minutes) {
+  const s = pending();
+  if (!s) return;
+  s.minutes = Math.ceil(Math.max(s.minutes, s.activeMs / 60000) + minutes);
+  state.setSession(s);
+}
+
+export function finish() {
+  const s = pending();
+  if (!s) return null;
+  s.over = true;
   state.setSession(s);
   return s;
 }
@@ -73,6 +118,7 @@ export const elapsed = () => (interrupted ? 0 : Date.now() - shownAt);
 export function grade(itemId, skill, value, format) {
   const s = pending();
   srs.record(itemId, skill, value, format);
+  model.noteAnswer(skill, value > 1);
   if (!s) return;
   // A forgotten card comes back a few questions later, once.
   const block = s.blocks[s.bi];
@@ -89,6 +135,26 @@ export function grade(itemId, skill, value, format) {
   }
 }
 
+/** A sentence understood or not. Words in it that were due count as recalled. */
+export function understood(correct, row, heard, now = Date.now()) {
+  model.noteAnswer(heard ? 'hear' : 'mean', correct);
+  if (!correct) return;
+  for (const key of row[2]) {
+    const it = itemById('w:' + key);
+    const card = it && srs.cardOf(it, 'mean');
+    if (card && card.due <= now) srs.record(it.id, 'mean', 3, 'read', now);
+  }
+}
+
+export const confused = (a, b) => model.noteConfusion(a, b);
+
+/** A block finished: go on to a choice, or end a fixed sitting. */
+function settle(s) {
+  const ended = s.bi >= s.blocks.length;
+  if (ended && s.fixed) s.over = true;
+  return { over: !!s.over, needsChoice: ended && !s.over };
+}
+
 function advance(s) {
   s.si++;
   while (s.bi < s.blocks.length && s.si >= s.blocks[s.bi].steps.length) {
@@ -99,7 +165,7 @@ function advance(s) {
 
 /**
  * Finish the current step. result: { counted, correct, n, ok, learned }.
- * Returns { blockEnded, over }.
+ * Returns { needsChoice, blockEnded, over, session }.
  */
 export function done(result = {}, now = Date.now()) {
   const s = pending();
@@ -120,10 +186,9 @@ export function done(result = {}, now = Date.now()) {
   state.addActivity({ ms, n, ok, learned: result.learned ? 1 : 0 }, now);
   const block = s.bi;
   advance(s);
-  const over = s.bi >= s.blocks.length;
-  if (over) s.over = true;
+  const next = settle(s);
   state.setSession(s);
-  return { blockEnded: !over && s.bi !== block, over, session: s };
+  return { ...next, blockEnded: s.bi !== block, session: s };
 }
 
 /** "Can't listen / draw / talk now": remove those steps for the rest of this sitting. */
@@ -135,7 +200,8 @@ export function drop(reason) {
   const block = s.blocks[s.bi];
   const blockIndex = s.bi;
   const before = block.steps.slice(0, s.si);
-  const strip = steps => steps.filter(x => !match(x)).map(x => (reason === 'listen' && x.f === 'story' ? { ...x, listen: false } : x));
+  const strip = steps => steps.filter(x => !match(x))
+    .map(x => (reason === 'listen' && (x.f === 'story' || x.f === 'read') ? { ...x, listen: false } : x));
   block.steps = [...before, ...strip(block.steps.slice(s.si))];
   for (let i = s.bi + 1; i < s.blocks.length; i++) s.blocks[i].steps = strip(s.blocks[i].steps);
   // Keep the position valid when the block ran out.
@@ -143,34 +209,30 @@ export function drop(reason) {
     s.bi++;
     s.si = 0;
   }
-  s.blocks = s.blocks.filter((b, i) => i <= s.bi || b.steps.length);
-  const over = s.bi >= s.blocks.length;
-  if (over) s.over = true;
+  const next = settle(s);
   state.setSession(s);
-  return { over, blockEnded: !over && s.bi !== blockIndex, session: s };
+  return { ...next, blockEnded: s.bi !== blockIndex, session: s };
 }
 
+/** Leave this activity. It is offered less often for a while. */
 export function skipBlock() {
   const s = pending();
   if (!s) return { over: true };
+  const block = s.blocks[s.bi];
+  if (block) model.noteTaste(block.kind, true);
   s.bi++;
   s.si = 0;
-  const over = s.bi >= s.blocks.length;
-  if (over) s.over = true;
+  const next = settle(s);
   state.setSession(s);
-  return { over, session: s };
+  return { ...next, session: s };
 }
 
 export function abandon() {
   state.setSession(null);
 }
 
-export const progress = s => {
-  const total = s.blocks.reduce((n, b) => n + b.steps.length, 0);
-  const done = s.blocks.slice(0, s.bi).reduce((n, b) => n + b.steps.length, 0) + s.si;
-  return total ? done / total : 1;
-};
+export const progress = s => (s.minutes ? Math.min(1, s.activeMs / (s.minutes * 60000)) : 1);
 
-export const minutesLeft = s => Math.max(1, Math.ceil(planSeconds(s.blocks.slice(s.bi).map((b, i) => (i ? b : { steps: b.steps.slice(s.si) }))) / 60));
+export const minutesLeft = s => Math.max(0, Math.ceil(s.minutes - s.activeMs / 60000));
 
 export const checkScore = () => pending()?.check ?? { right: 0, total: 0 };

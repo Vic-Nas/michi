@@ -1,13 +1,13 @@
 // Offline support. Online, the network always wins, so updates arrive at once; the copy kept
 // here is used when the network is missing or slow.
 
-const CACHE = 'michi-v2';
+const CACHE = 'michi-v3';
 const FOREVER = /cdn\.jsdelivr\.net\/gh\/KanjiVG|www\.gstatic\.com\/firebasejs\/|\/data\/strokes\//;
 
 const SHELL = [
   './', './index.html', './css/app.css', './admin.html', './css/admin.css', './manifest.webmanifest', './icons/icon.svg', './content/course.json',
   ...['main', 'util', 'kana', 'fsrs', 'db', 'state', 'content', 'srs', 'planner', 'session', 'placement', 'audio',
-    'strokes', 'ui', 'report', 'config', 'cloud', 'ai', 'admin', 'grading/handwriting', 'ex/render', 'ex/questions', 'ex/pad',
+    'strokes', 'ui', 'report', 'model', 'sentences', 'director', 'config', 'cloud', 'ai', 'admin', 'grading/handwriting', 'ex/render', 'ex/questions', 'ex/pad',
     'views/today', 'views/sitting', 'views/course', 'views/progress', 'views/onboarding', 'views/settings',
   ].map(name => `./js/${name}.js`),
 ];
@@ -20,6 +20,7 @@ self.addEventListener('install', event => {
     await cache.addAll([
       ...course.stages.flatMap(s => s.units).map(id => `./content/units/${id}.json`),
       ...course.stages.filter(s => s.file).map(s => `./content/${s.file}`),
+      './content/sentences/2.json', './content/sentences/3.json',
     ]);
     await self.skipWaiting();
   })());

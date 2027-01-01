@@ -4,6 +4,7 @@ import * as srs from '../srs.js';
 import * as session from '../session.js';
 import * as cloud from '../cloud.js';
 import * as db from '../db.js';
+import * as sentences from '../sentences.js';
 import { gapDays } from '../planner.js';
 import { button } from '../ui.js';
 import { canSpeak } from '../audio.js';
@@ -17,14 +18,14 @@ const weekDays = () => {
 export function show(root, { go, app }) {
   const begin = minutes => {
     session.abandon();
-    if (!session.start(minutes)) return toast('Nothing to do right now');
+    session.start(minutes);
     go('sitting');
   };
   const prefs = state.prefs();
   const goal = prefs.minutes[new Date().getDay()];
   const today = state.day();
   const pending = session.pending();
-  const due = srs.due().old.length;
+  const readable = sentences.readable(0).length;
   const unit = srs.currentUnit();
 
   const main = h('div', { class: 'today' });
@@ -36,7 +37,7 @@ export function show(root, { go, app }) {
   const hero = h('div', { class: 'card hero' });
   if (pending) {
     hero.append(
-      h('p', null, `You stopped part way. About ${session.minutesLeft(pending)} minutes are left.`),
+      h('p', null, session.minutesLeft(pending) ? `You stopped part way, with about ${session.minutesLeft(pending)} minutes left.` : 'Your last sitting is still open.'),
       button('Resume', () => go('sitting')),
       button('Start a new sitting instead', () => begin(goal || 15), 'ghost'),
     );
@@ -56,7 +57,7 @@ export function show(root, { go, app }) {
 
   main.append(h('div', { class: 'stats' },
     stat(fmtMinutes(today.ms), 'today'),
-    stat(String(due), due === 1 ? 'review waiting' : 'reviews waiting'),
+    stat(String(readable), readable === 1 ? 'sentence you can read' : 'sentences you can read'),
     stat(`${weekDays()} / 7`, 'days this week'),
   ));
 

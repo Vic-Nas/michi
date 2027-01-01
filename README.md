@@ -5,11 +5,14 @@ speaking and writing. Open the link, choose how much time you have, and start.
 
 ## What it does
 
-- Teaches kana, then words, grammar and kanji in a fixed order, with a story that continues
-  from unit to unit.
+- Teaches kana, then words, grammar and kanji up to an advanced level.
+- Chooses what comes next every few minutes, from what is fading, how things are going and what
+  you want Japanese for: new words, sentences to read or hear, stories, grammar practice,
+  writing, speaking, checkpoints. You can always pick something else.
 - Brings things back just before you would forget them (FSRS scheduling). Mastery is your
   chance of recalling something today, so it falls without practice and is never "finished".
 - Fits the time you have. Set minutes for each weekday, stop at any point and resume later.
+- Shows progress as understanding: how many real sentences are now within your reach.
 - Checks handwriting on the phone: number of strokes, order, direction and shape.
 - Records your voice so you can compare it with a model, and measures pace and pauses.
 - Has a level check for people who already know some Japanese.

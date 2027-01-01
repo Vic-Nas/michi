@@ -6,6 +6,7 @@ import { speak, canSpeak } from './audio.js';
 import { item as itemById } from './content.js';
 import * as state from './state.js';
 import * as srs from './srs.js';
+import { GOALS } from './director.js';
 
 /** Is a kanji known well enough that its reading can be hidden? */
 function knows(ch) {
@@ -45,6 +46,15 @@ export function sayButton(marked, label = 'Play') {
 
 export function button(label, onclick, cls = 'primary') {
   return h('button', { type: 'button', class: 'btn ' + cls, onclick }, label);
+}
+
+/** Pick any number of reasons for learning Japanese. */
+export function goalChips(get, set) {
+  const chosen = get();
+  return h('div', { class: 'chips' }, Object.entries(GOALS).map(([key, [label]]) => h('button', {
+    type: 'button', class: 'chip' + (chosen.includes(key) ? ' on' : ''), 'aria-pressed': String(chosen.includes(key)),
+    onclick: () => set(chosen.includes(key) ? get().filter(g => g !== key) : [...get(), key]),
+  }, label)));
 }
 
 export function autoplay(marked) {
