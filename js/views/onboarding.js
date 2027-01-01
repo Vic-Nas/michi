@@ -21,7 +21,14 @@ export function show(root, { go, param }) {
     go('today');
   };
 
+  // Someone already signed in is not asked to sign in again, even when that is learnt a moment
+  // after the front page is drawn.
+  let front = false;
+  const arrive = () => (state.profile()?.onboarded ? go('today') : why());
+
   function welcome() {
+    if (cloud.currentUser()) return arrive();
+    front = true;
     page(
       h('div', { class: 'logo', lang: 'ja' }, '道'),
       h('h1', null, 'Michi'),
@@ -32,6 +39,7 @@ export function show(root, { go, param }) {
   }
 
   function why() {
+    front = false;
     page(
       h('h2', null, 'What is Japanese for, to you?'),
       h('p', null, 'Pick any that fit. It shapes what you are offered, and you can change it later.'),
@@ -113,4 +121,5 @@ export function show(root, { go, param }) {
 
   if (param === 'why') why();
   else welcome();
+  return cloud.onUser(user => { if (user && front) arrive(); });
 }
