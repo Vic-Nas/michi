@@ -1,164 +1,176 @@
-# Michi: course and product design
+# Michi: design, version 2
 
-Michi (道, "road") takes someone from no Japanese at all to advanced reading, listening,
-speaking and writing, on a phone, in sittings of any length. This document says what is
-taught, in what order, how it is practised, and why. Code and content follow it.
+Michi (道, "road") takes someone from no Japanese to understanding real Japanese and using it,
+on a phone, in sittings of any length. Each sitting should feel like a small step into a
+language you can increasingly follow, not like working through a deck.
 
-## 1. What the app promises
+## 1. What was wrong with version 1
 
-| Promise | How it is kept |
+An independent review ran the planner for a simulated year. The findings that shape this
+version:
+
+| Problem | Evidence |
 |---|---|
-| Starts from zero | Stage 0 begins with the sounds of Japanese, before any character |
-| Reaches mastery | Seven stages up to C1, then an open-ended stage with no last lesson |
-| Never "finished" | Mastery is a measured probability of recall, which falls with time |
-| No lesson is missed | Every item belongs to a unit, and units open only after the one before is passed |
-| Adapts to the learner | Scheduling per item and per skill, extra help on repeatedly failed items |
-| Not repetitive | Many exercise formats, rotated; several activity types per sitting; a running story |
-| Works without AI | AI only adds comments and extra texts. It never grades progress |
+| It ends, then loops | All 31 units passed on day 88 at 30 minutes a day, then the same stories forever |
+| A fixed playlist, not a tutor | The whole sitting was decided before it started, and barely reacted to the learner |
+| Flashcards in disguise | 52% of steps were multiple choice |
+| Far too little to read and hear | About 200 story lines in total |
+| Thin preferences | Minutes, days and a few switches. No goals, interests or first language |
+| Reviews repeated one sentence | Build and translate drills always reused the first example |
+| Looked like a form | Text on white cards, no scenes, no characters, no sense of place |
 
-## 2. Research behind the choices
+## 2. Principles
 
-Each row is a finding, and what the app does about it.
+Evidence: **A** several studies or a meta-analysis, **B** limited studies, **C** design
+judgement, to be checked against real usage.
 
-| Finding | Source | In Michi |
+| Principle | What the app does | |
 |---|---|---|
-| A balanced course spends similar time on meaning-focused input, meaning-focused output, deliberate study and fluency | Nation, "The four strands", 2007 | The daily planner budgets the four strands |
-| Recalling something strengthens memory more than rereading it | Roediger and Karpicke, 2006 | Every review asks for an answer. There is no "just look" review |
-| Reviews spread over time beat massed practice | Cepeda et al., 2006; Kim and Webb, 2022 (second languages) | FSRS scheduling, per item and per skill |
-| Mixing grammar points produces more mistakes during practice and better results a week later, most for weaker learners | Nakata and Suzuki, 2019 | A new point is first practised alone, then mixed with older ones |
-| Difficulty that the learner can overcome helps retention | Bjork, 1994 | Skills unlock in order: recognise, then recall, then produce |
-| Producing an answer or a hint yourself is remembered better than reading one | Slamecka and Graf, 1978 | Repeatedly failed items ask the learner to write their own memory hook |
-| Handwriting helps learn character shapes and their link to meaning. Typing helps the link to sound | Guan et al., 2011; Lyu et al., 2021 (Chinese) | Characters are drawn and typed. Neither replaces the other |
-| Comfortable reading needs about 98% of the words to be known | Hu and Nation, 2000 | Stories and listening use taught words. A new word is glossed |
-| Speaking and writing push learners to notice what they cannot yet say | Swain, 1985 | Output blocks every day, not only after "enough" input |
-| Motivation lasts longer with choice, visible competence and no coercion | Ryan and Deci, 2000 | Preferences, "you can now" lists, no punishing streaks |
+| Understanding is the reward | Progress is shown as things you can now understand, starting with real sentences | C |
+| Lots of input at your level | Sentences and stories where you know all but one thing | B |
+| Recall beats rereading, spaced out | Every item is asked again shortly before it fades | A |
+| Never a review pile | Due items are woven into new sentences and activities, with no debt counter | C |
+| Produce every day | Type, build, say or write, not only choose | A (grammar) |
+| Train the ear early | "Which did you hear?" with instant feedback, aimed at your first language's weak spots | A |
+| Neither too easy nor too hard | Difficulty is steered toward about 85% success | C |
+| Choice and variety | A suggested next step plus alternatives, never the same kind twice running | B |
+| Story over points | A continuing illustrated story and a road you travel. No hearts, no punishing streaks | A (story) |
+| Forgiving goals | A weekly goal with slack. A missed day costs nothing | B |
+| No end | Generated practice, a large sentence bank and your own texts | C |
 
-What is **not** settled by research, and is a design judgement here: block lengths of three to
-eight minutes, the exact format rotation, and the story thread. They are there against boredom
-and should be checked against real usage data (the owner page records it).
+## 3. The learner model
 
-## 3. Course map
+- **Memory** for each item and each way of knowing it (read, hear, produce, write), scheduled
+  with FSRS.
+- **Ability** for each of those ways, estimated from every answer, used to pick how hard the
+  next question should be.
+- **Confusions**: what you picked when you were wrong. Repeated pairs (シ and ツ, に and で,
+  おばさん and おばあさん) get their own contrast drill.
+- **Pace** of new material, from recent success and how much is waiting.
+- **Taste**: what you skip, and what you ask for more of.
 
-**Status:** stages 0 to 2 are written (188 kana entries, 560 words, 104 kanji, 39 grammar points,
-fewer words than the target in the table). Stages 3 to 7 are designed here and not yet written.
+## 4. The director
 
-Level labels follow the CEFR scale that Japan's "Reference Framework for Japanese Language
-Education" (日本語教育の参照枠, Agency for Cultural Affairs, 2021) also uses. JLPT labels are
-approximate and unofficial, since no official word or kanji list exists.
+The app does not build a sitting in advance. After each activity of two to five minutes it
+chooses the next one from what is possible now, weighing time left, what is about to be
+forgotten, the balance between taking in, producing, studying and speed, what you did last, how
+you are doing right now, your goals and your taste. It offers the choice with its reason, and
+alternatives. You can always take something else.
 
-| Stage | Name | About | You can, at the end | Characters | Words (cumulative) |
+| Activity | What you do | Load |
+|---|---|---|
+| Story | An illustrated, voiced scene. Tap any word | medium |
+| New words | Meet a handful inside sentences and use them at once | medium |
+| Mix | Fading items inside fresh sentences: fill, build, type, hear | medium |
+| Read | Fresh sentences at your level, one at a time, tap for help | light |
+| Listen | Hear first, then show what you understood | light |
+| Ear gym | Tell apart sounds that are hard for you | light |
+| Talk | A situation to get through, saying or building your lines | heavy |
+| Brush | Write characters and words from memory | medium |
+| Pattern lab | Work out a grammar pattern from examples, then use it | heavy |
+| Real life | Menus, station boards, prices, times, messages | medium |
+| Sprint | A short race on what you already know | light |
+| Your text | Paste Japanese you care about and learn from it | any |
+
+## 5. Adapting
+
+| Signal | Response |
+|---|---|
+| Success falling below 70% | Easier ways of asking, no new items, reteach |
+| Success above 92% | Harder ways of asking, new items sooner |
+| Same item missed twice in a sitting | Shown again from another angle |
+| Same confusion repeatedly | A contrast drill is queued |
+| An activity skipped repeatedly | Offered less often, never forced |
+| Slower answers and more errors | A lighter activity, or a good place to stop |
+| A week or more away | A short check first, and the backlog spread out |
+| "I know this" | A quick proof, then it is skipped |
+
+## 6. Content, and why it does not run out
+
+| Stage | Name | Words | Kanji | Grammar | Source |
 |---|---|---|---|---|---|
-| 0 | Sounds and hiragana | pre-A1 | hear Japanese syllables, read and write all hiragana | 46 kana and their variants | ~80 |
-| 1 | Katakana and first sentences | pre-A1 | read signs and menus, introduce yourself | 46 katakana and variants | ~200 |
-| 2 | Daily basics | A1, ~N5 | talk about time, places, routines, likes | ~100 kanji | ~800 |
-| 3 | Getting around | A2, ~N4 | handle errands, describe past and plans | ~300 kanji | ~1,500 |
-| 4 | Independent | B1, ~N3 | follow everyday conversation and simple native material | ~650 kanji | ~3,700 |
-| 5 | Upper intermediate | B2, ~N2 | read news, watch shows with support, argue a view | ~1,000 kanji | ~6,000 |
-| 6 | Advanced | C1, ~N1 | read most things, understand unscripted speech | 2,136 jōyō kanji | ~10,000 |
-| 7 | Beyond | C2 | native material, formal and literary styles, long writing | any | open |
+| 0 | Sounds and hiragana | | | | written for Michi |
+| 1 | Katakana and first sentences | | | | written for Michi |
+| 2 | First conversations | 560 in all | 104 | 39 | written for Michi |
+| 3 | Everyday life (about N5 and N4) | about 800 more | about 150 | about 140 | OpenJLPT |
+| 4 | Independent (about N3) | about 1,600 | about 390 | about 100 | OpenJLPT |
+| 5 | Upper intermediate (about N2) | about 1,800 | about 400 | about 120 | OpenJLPT |
+| 6 | Advanced (about N1) | about 3,000 | about 1,300 | about 120 | OpenJLPT |
+| 7 | Beyond | open | open | open | your texts, AI |
 
-Stage 7 has no final unit. It combines native material the learner chooses (including shows
-they already know), review of what was met there, and writing and speaking tasks.
+JLPT levels are unofficial estimates.
 
-### Honest pacing
+- About 13,000 real example sentences, each tagged with the words it needs, so the app can pick
+  ones you have not seen that fit what you know.
+- At the start, when few real sentences fit, sentences are generated from checked patterns and
+  the words you know.
+- Numbers, times, prices, menus and timetables are generated.
+- Conjugation practice is generated from the verbs and adjectives you know.
+- Your own texts: paste lines from a show, a song or a message.
 
-Published self-reported figures for learners who did not already know Chinese characters put
-N3 at roughly a thousand to seventeen hundred hours and N1 at several thousand. At an hour a
-day that means years. The app shows pace from the learner's own data and never promises a date.
+Open data contains mistakes and some sentences unfit for a learning app. Sensitive ones are
+filtered out when the content is built, and every sentence has a report button.
 
-## 4. How a sitting works
+## 7. Preferences
 
-1. The learner sets minutes per weekday. Any number works, including none.
-2. The planner fills the time with blocks of three to eight minutes: warm-up review, new
-   lesson, practice of the new items, reading or listening, writing, speaking, speed round.
-3. Blocks the learner cannot do now are left out (no audio, no microphone, no drawing). Their
-   items stay due and are never marked failed.
-4. Every answer is saved at once. Leaving and returning resumes at the same question.
-5. Only active time counts. A timed answer that was interrupted is thrown away.
-6. Too many due reviews? New material slows down until the pile is manageable.
-7. After a week or more away, a short check runs first and the backlog is spread out.
+Asked in a short setup, changeable any time, and partly learned from use:
 
-## 5. Items, skills and mastery
+- **Why Japanese:** shows and anime, reading, travel, talking, writing. Steers activities.
+- **Time:** minutes per weekday, and when you usually study.
+- **Experience:** new, or a placement check.
+- **First language:** French gets its own ear training and pronunciation notes.
+- **Pace:** gentle, steady, brisk.
+- **Right now:** no sound, no speaking, no handwriting, one tap from the home screen.
+- **Comfort:** readings above kanji, roman letters, text size, theme, sound effects, vibration.
 
-Items are kana, words, kanji, and grammar points. Each has separate skills, each with its own
-memory schedule:
+## 8. Sounds for French speakers
 
-| Item | Skills, in the order they unlock |
-|---|---|
-| Kana | read it, recognise it by ear, write it |
-| Word | meaning, by ear, say or type it from meaning |
-| Kanji | meaning, reading inside a word, write it |
-| Grammar | choose it, build a sentence with it, produce it |
+Vowel length (おばさん / おばあさん) and doubled consonants (きて / きって) carry meaning in
+Japanese, and French has neither contrast, so they are drilled first and checked against your
+results. Pitch is shown as a line above words once pitch data is added. Notes compare う, the
+tapped r and ん with their nearest French sounds.
 
-A skill unlocks when the previous one has held for a couple of days. Scheduling uses FSRS
-(version 5 formulas) with a target recall of 90%. **Mastery** shown to the learner is the
-average probability of recalling each learned skill today. It drops when not reviewed and can
-never reach a permanent 100%.
+## 9. Interface
 
-A unit is passed with a checkpoint: at least 80% right across reading, listening and recall.
-Only exactly checkable answers count. AI opinions never pass or fail anyone.
+- A paper and ink identity, vermilion and indigo, drawn icons, original illustrations.
+- Stories play like a short animation: a scene, characters with faces, one voiced line at a
+  time.
+- Feedback the way Japanese teachers mark: a circle or a cross, and a flower circle (花丸) for a
+  flawless run. Optional sounds and vibration.
+- The road: a map of places you walk through, with a stamp book for milestones.
+- Four tabs: Today, Road, Library, Me.
 
-## 6. Against boredom and overload
+## 10. Grading without AI
 
-- A sitting changes activity every few minutes.
-- The same item is not asked the same way twice in a row.
-- Example sentences rotate.
-- A story with the same characters runs through the units and reuses what was learned.
-- Items failed four times get a different treatment: look at the parts, write your own hook.
-- No lost streaks, no hearts, no guilt messages. A holiday switch pauses reminders.
-- Progress is shown as things the learner can now do, not only points.
+Choices, ordering and typing are exact, with accepted variants. Handwriting is compared with
+KanjiVG reference strokes: number, order, direction and shape. Speaking is self-compared with a
+model, helped by timing and, where the phone offers it, speech recognition as a hint. AI never
+passes or fails anyone.
 
-## 7. Grading without AI
+## 11. AI, accounts and owner
 
-- **Choice, ordering, typing:** exact, with accepted variants (kana or romaji, common spellings).
-- **Handwriting:** stroke count, order, direction and shape, compared with KanjiVG reference
-  strokes. It does not judge calligraphy. "I was right" overrides it.
-- **Listening:** exact answers to what was spoken by the phone's Japanese voice.
-- **Fluency:** answers per minute, time to first sound, pauses and speaking time, measured on
-  the phone.
-- **Pronunciation:** the learner hears the model and their own recording. Where the phone
-  offers speech recognition, it shows what it heard, as a hint only.
+AI is optional and capped, used only for comments, explanations, extra reading and conversation,
+always with a path that does not need it: off until the learner turns it on, model names and
+limits held in server settings, a timeout and shape check on every reply, and switched off for
+an hour after repeated failures. Google sign-in syncs progress, reminder emails come from Apps
+Script, and the owner page shows learners, errors, reports, limits and which activities people
+skip. Recordings are not stored.
 
-## 8. AI: where it is allowed, and its limits
+## 12. Build order
 
-AI is used for four things: comments on free writing, comments on a recorded answer, an
-explanation of a wrong answer, and extra reading texts at the learner's level.
+Each part ends in a working app.
 
-| Rule | Reason |
-|---|---|
-| Never decides progress, unlocking or scheduling | Wrong or unavailable AI must not damage anyone's course |
-| Off until the learner turns it on, with a notice | Free-tier data may be used and read by Google; 18+ only; not for the EEA, Switzerland or the UK |
-| Daily cap per learner, set by the owner | The free quota is shared by everyone and changes without warning |
-| Model names and caps live in server settings | Models are retired; no code change should be needed |
-| Timeout, shape check on every reply, shown as plain text | A bad reply must not break a screen |
-| After repeated failures it switches itself off for an hour | No hammering a broken service |
-| Generated texts using too many unknown characters are discarded | Keeps input at the learner's level |
-| Every AI task has a non-AI path (model answer and self-check) | The course stays complete |
+1. Fix the errors the review found.
+2. Content for every level, with the sentence bank.
+3. The learner model, the director and the activities.
+4. The new interface, illustrated stories and the road.
+5. Ear gym, real life, pattern lab, your own text.
+6. Google sign-in, sync, reminders, AI conversation.
 
-## 9. Architecture
+## 13. Limits to be open about
 
-- A static web app (no build step) on GitHub Pages, installable, and usable offline.
-- Progress is saved on the phone at once. With Google sign-in it also syncs to Firestore, and
-  moves with the learner to any phone.
-- Without sign-in, or if Google is down, everything except sync and AI still works.
-- Reminders: a Google Apps Script emails learners who asked for it and have not practised.
-- Stroke data: KanjiVG. Planned source of vocabulary and kanji data for the higher stages:
-  OpenJLPT.
-
-## 10. Owner page and privacy
-
-The owner page shows sign-ups, active learners, minutes studied, where learners are in the
-course, reported content mistakes, app errors and AI use, and edits the AI settings.
-
-Stored per learner: name, email, preferences, progress, study time, error reports and content
-reports. **Not stored:** recordings, or free writing sent to AI. Learners can download or
-delete their data. The privacy page in the app says the same in plain words.
-
-## 11. Limits to be open about
-
-- Pronunciation and free-speech grading are approximate. A teacher or native speaker is still
-  better, and the app should say so.
-- Level labels are estimates, not exam guarantees.
-- The higher stages will be built from open data and will be less hand-crafted than the first
-  ones.
-- Free Google limits can change. The course itself does not depend on them.
+- Reaching the top level takes thousands of hours. The app shows pace and never promises a date.
+- The phone cannot truly grade pronunciation. A person still does it better.
+- Voices are the phone's own, and their quality varies.
+- Later stages come from open data and are less polished than the first three.
+- Anime itself cannot be shipped. Your own text is the bridge to it.
