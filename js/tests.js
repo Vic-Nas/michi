@@ -1,0 +1,231 @@
+// Logic tests, run by opening tests.html. They use their own in-memory data and never touch
+// the learner's progress.
+
+import * as kana from './kana.js';
+import * as fsrs from './fsrs.js';
+import * as hw from './grading/handwriting.js';
+import * as state from './state.js';
+import * as content from './content.js';
+import * as srs from './srs.js';
+import * as planner from './planner.js';
+import * as q from './ex/questions.js';
+import { createPlacement, apply } from './placement.js';
+import { measure } from './audio.js';
+import { unknownShare } from './ai.js';
+import { DAY, dayKey } from './util.js';
+
+const results = [];
+function test(name, fn) {
+  try {
+    fn();
+    results.push({ name, ok: true });
+  } catch (err) {
+    results.push({ name, ok: false, error: String(err?.stack ?? err) });
+  }
+}
+function equal(got, want, label = '') {
+  const a = JSON.stringify(got), b = JSON.stringify(want);
+  if (a !== b) throw new Error(`${label} expected ${b}, got ${a}`);
+}
+function ok(value, label = 'assertion') {
+  if (!value) throw new Error(label + ' failed');
+}
+
+export async function run() {
+  await content.load('./content/');
+
+  test('furigana markup splits into writing and reading', () => {
+    equal(kana.plain('{私|わたし}は{学生|がくせい}です'), '私は学生です');
+    equal(kana.reading('{私|わたし}は{学生|がくせい}です'), 'わたしはがくせいです');
+  });
+
+  test('romaji and kana convert both ways', () => {
+    equal(kana.toRomaji('きょうはがっこうへ'), 'kyouhagakkouhe');
+    equal(kana.romajiToKana('konnichiwa'), 'こんにちわ');
+    equal(kana.romajiToKana('gakkou'), 'がっこう');
+    equal(kana.romajiToKana('shinbun'), 'しんぶん');
+    equal(kana.romajiToKana('kippu'), 'きっぷ');
+    equal(kana.romajiToKana('ryokou'), 'りょこう');
+    equal(kana.toRomaji('コーヒー'), 'koohii');
+  });
+
+  test('typed answers accept kana, kanji and romaji, and reject wrong ones', () => {
+    const forms = ['{私|わたし}は{学生|がくせい}です'];
+    ok(kana.matchesJapanese('わたしはがくせいです', forms), 'kana');
+    ok(kana.matchesJapanese('私は学生です。', forms), 'kanji');
+    ok(kana.matchesJapanese('watashi wa gakusei desu', forms), 'romaji with wa');
+    ok(kana.matchesJapanese('koohii', ['コーヒー']), 'long vowels');
+    ok(kana.matchesJapanese('ohayou', ['おはよう']), 'ou');
+    ok(!kana.matchesJapanese('わたしはせんせいです', forms), 'wrong word');
+    ok(!kana.matchesJapanese('わたしわがくせいです', forms), 'kana は is not わ');
+    ok(!kana.matchesJapanese('', forms), 'empty');
+  });
+
+  test('memory model: good answers space out, forgetting pulls in', () => {
+    const t0 = Date.UTC(2030, 0, 1);
+    let c = fsrs.review(null, 3, t0);
+    equal(Math.round((c.due - t0) / DAY), 3, 'first interval');
+    const first = c.s;
+    c = fsrs.review(c, 3, c.due);
+    ok(c.s > first * 2, 'stability grows');
+    const grown = c.s;
+    const lapsed = fsrs.review(c, 1, c.due);
+    ok(lapsed.s < grown, 'stability drops');
+    ok(lapsed.due - c.due < DAY, 'forgotten comes back the same day');
+    equal(lapsed.l, 1, 'lapse counted');
+    ok(Math.abs(fsrs.recallAfter(c.s, c.s) - 0.9) < 1e-9, '90% at one stability');
+  });
+
+  test('handwriting: right strokes pass, wrong order, direction and count are named', () => {
+    const ref = [hw.samplePath('M20,30c20,0,40,0,70,0'), hw.samplePath('M55,10c0,30,0,60,0,90')];
+    const line = (x1, y1, x2, y2) => Array.from({ length: 12 }, (_, i) => ({ x: x1 + (x2 - x1) * i / 11, y: y1 + (y2 - y1) * i / 11 }));
+    const across = line(40, 60, 180, 62), down = line(110, 20, 112, 200);
+    ok(hw.grade([across, down], ref, { box: 218 }).pass, 'correct drawing');
+    equal(hw.grade([down, across], ref, { box: 218 }).issues[0].type, 'order');
+    equal(hw.grade([[...across].reverse(), down], ref, { box: 218 }).issues[0].type, 'direction');
+    equal(hw.grade([across], ref, { box: 218 }).issues[0].type, 'count');
+    ok(!hw.grade([], ref).pass, 'nothing drawn');
+    ok(hw.grade([down, across], ref, { box: 218, strict: 'lenient' }).pass, 'gentle ignores order');
+    ok(!hw.grade([line(20, 20, 200, 200), line(200, 20, 20, 200)], ref, { box: 218 }).pass, 'different shape');
+  });
+
+  test('SVG paths with relative curves end where they should', () => {
+    const points = hw.samplePath('M10,10c5,0,10,5,10,10s5,10,10,10');
+    const last = points.at(-1);
+    equal([Math.round(last.x), Math.round(last.y)], [30, 30]);
+  });
+
+  test('merge keeps the newer card and the larger day counts, from both devices', () => {
+    const merged = state.merge('deck.h1', { cards: { a: { u: 1, s: 1 }, b: { u: 5, s: 2 } } }, { cards: { a: { u: 3, s: 9 }, c: { u: 1, s: 3 } } });
+    equal(Object.keys(merged.cards).sort(), ['a', 'b', 'c']);
+    equal(merged.cards.a.s, 9);
+    const days = state.merge('days.2030-01', { d: { '2030-01-01': { x: { ms: 5, n: 1 } } } }, { d: { '2030-01-01': { x: { ms: 3, n: 2 }, y: { ms: 7, n: 1 } } } });
+    equal(days.d['2030-01-01'].x, { ms: 5, n: 2 });
+    equal(days.d['2030-01-01'].y, { ms: 7, n: 1 });
+    const lessons = state.merge('lessons', { done: { 'h1.1': 5 }, checks: {}, u: 1 }, { done: { 'h1.2': 6 }, checks: { h1: { score: 90 } }, u: 2 });
+    equal(Object.keys(lessons.done).sort(), ['h1.1', 'h1.2']);
+    ok(lessons.checks.h1, 'checkpoint kept');
+  });
+
+  test('every lesson builds, and every step in it can be asked', () => {
+    let asked = 0;
+    for (const lesson of content.course.lessons.values()) {
+      const steps = planner.lessonSteps(lesson, state.DEFAULT_PREFS);
+      ok(steps.at(-1).f === 'done', lesson.id + ' ends with done');
+      for (const step of steps) {
+        if (!['choose', 'build', 'make', 'type'].includes(step.f)) continue;
+        const built = q.build(step);
+        ok(built, `${lesson.id} ${step.item}`);
+        if (built.options) {
+          equal(built.options.filter(o => o.correct).length, 1, `one right answer for ${step.item} ${step.skill}`);
+          ok(built.options.length >= 2, `choices for ${step.item}`);
+          equal(new Set(built.options.map(o => o.label)).size, built.options.length, `distinct choices for ${step.item}`);
+        }
+        asked++;
+      }
+    }
+    ok(asked > 1000, 'questions: ' + asked);
+  });
+
+  test('every unit has a checkpoint of checkable questions', () => {
+    for (const unit of content.course.units) {
+      const steps = planner.checkpointSteps(unit, state.DEFAULT_PREFS);
+      ok(steps.at(-1).f === 'verdict' && steps.length > 5, unit.id);
+      for (const step of steps.slice(0, -1)) ok(q.build(step), `${unit.id} ${step.item}`);
+    }
+  });
+
+  test('a new learner is planned lessons that fit the time', () => {
+    for (const minutes of [5, 15, 30, 60]) {
+      const blocks = planner.plan({ minutes, seed: 1, prefs: state.DEFAULT_PREFS });
+      ok(blocks.length >= 1, 'something to do');
+      ok(blocks.some(b => b.kind === 'lesson'), 'starts with a lesson');
+      const seconds = planner.planSeconds(blocks);
+      ok(seconds <= minutes * 60 + 300, `${minutes} min planned ${seconds} s`);
+      if (minutes <= 30) ok(seconds >= minutes * 60 * 0.6, `${minutes} min only planned ${seconds} s`);
+      for (const step of blocks.flatMap(b => b.steps)) {
+        if (['choose', 'type', 'build'].includes(step.f)) ok(q.build(step), 'can ask ' + step.item);
+      }
+    }
+  });
+
+  test('switched off activities are not planned', () => {
+    const prefs = { ...state.DEFAULT_PREFS, noDraw: true, quiet: true, silent: true };
+    const steps = planner.plan({ minutes: 60, seed: 2, prefs }).flatMap(b => b.steps);
+    ok(!steps.some(s => ['draw', 'shadow', 'talk', 'dictate'].includes(s.f)), 'no drawing, talking or listening');
+    ok(!steps.some(s => s.f === 'choose' && s.skill === 'hear'), 'no listening questions');
+  });
+
+  test('placement stops where answers stop being right, and skipped units come back for review', () => {
+    const none = createPlacement(3);
+    let guard = 0;
+    while (none.next() && guard++ < 200) none.answer(false);
+    equal(none.result(), 0);
+    const all = createPlacement(4);
+    guard = 0;
+    while (all.next() && guard++ < 500) all.answer(true);
+    equal(all.result(), content.course.units.length);
+    const some = createPlacement(5);
+    const target = new Set(content.course.units.slice(0, 12).map(u => u.id));
+    guard = 0;
+    while (some.next() && guard++ < 500) some.answer(target.has(content.item(some.next().item).unit));
+    equal(some.result(), 12, 'knows the first twelve units');
+  });
+
+  test('timing measures from sound levels', () => {
+    const levels = [...Array(10).fill(0.001), ...Array(20).fill(0.2), ...Array(12).fill(0.001), ...Array(10).fill(0.2), ...Array(5).fill(0.001)];
+    const m = measure(levels);
+    equal([m.latencyMs, m.pauses, m.speakingMs, m.totalMs], [500, 1, 1500, 2100]);
+    ok(!measure(Array(20).fill(0.001)).heard, 'silence');
+  });
+
+  test('generated text with unknown characters is spotted', () => {
+    const known = new Set('わたしはねこです');
+    equal(unknownShare(['わたしはねこです。'], known), 0);
+    ok(unknownShare(['犬は走ります'], known) > 0.5, 'unknown');
+  });
+
+  const script = await (await fetch('./apps-script/reminders.gs', { cache: 'no-store' })).text();
+  test('reminder emails go only to those who are due', () => {
+    const { due, decode } = new Function(script + '\nreturn { due, decode };')();
+    const learner = { reminder: { on: true, hour: 19, days: [5] }, lastStudyDay: '2026-12-31' };
+    const local = { hour: 19, day: 5, date: '2027-01-01' };
+    ok(due(learner, local), 'due');
+    ok(!due(learner, { ...local, hour: 18 }), 'wrong hour');
+    ok(!due(learner, { ...local, day: 6 }), 'wrong day');
+    ok(!due({ ...learner, lastStudyDay: local.date }, local), 'already practised');
+    ok(!due({ ...learner, holiday: true }, local), 'on holiday');
+    ok(!due({ ...learner, lastStudyDay: '2026-10-01' }, local), 'long gone');
+    const value = { mapValue: { fields: { a: { integerValue: '3' }, b: { arrayValue: { values: [{ booleanValue: true }] } } } } };
+    equal(decode(value), { a: 3, b: [true] });
+  });
+
+  test('the sign-up date survives a merge from a newer phone', () => {
+    const merged = state.merge('profile', { createdAt: 5, u: 1 }, { createdAt: 9, u: 2 });
+    equal([merged.createdAt, merged.u], [5, 2]);
+  });
+
+  test('day keys follow the local calendar', () => {
+    const d = new Date(2030, 4, 7, 23, 30);
+    equal(dayKey(d.getTime()), '2030-05-07');
+  });
+
+  // These write to the in-memory state, so they come last.
+  test('answers schedule cards and unlock the next skill', () => {
+    const it = content.item('w:あい');
+    srs.record(it.id, 'mean', 3, 'choose', Date.now() - 10 * DAY);
+    equal(srs.openSkills(it), ['mean']);
+    srs.record(it.id, 'mean', 3, 'choose', Date.now() - 5 * DAY);
+    equal(srs.openSkills(it), ['mean', 'hear']);
+    ok(srs.mastery(it) > 0 && srs.mastery(it) < 1, 'mastery between');
+  });
+
+  test('applying placement marks units passed with reviews spread out', () => {
+    apply(2);
+    ok(srs.currentUnit().id === content.course.units[2].id, 'third unit is current');
+    const { old } = srs.due(Date.now() + 40 * DAY);
+    ok(old.length > 20, 'reviews come due later');
+  });
+
+  return results;
+}

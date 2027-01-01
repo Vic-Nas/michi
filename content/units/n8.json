@@ -1,0 +1,88 @@
+{
+ "id": "n8",
+ "title": "Wanting to, and inviting",
+ "cando": ["Say what you want to do", "Invite someone and accept or decline politely", "Make a plan together"],
+ "lessons": [
+  {"t": "Kanji: friends and outdoors", "kanji": [
+   ["友", "friend", ["ユウ"], ["とも"], "Two hands reaching to help each other.", ["{友|とも}だち", "friend"]],
+   ["会", "meet", ["カイ"], ["あ"], "People gathering under one roof.", ["{会|あ}う", "to meet"]],
+   ["休", "rest", ["キュウ"], ["やす"], "A person 亻 leaning against a tree 木.", ["{休|やす}み", "rest, holiday"]],
+   ["山", "mountain", ["サン"], ["やま"], "Three peaks.", ["{山|やま}", "mountain"]],
+   ["川", "river", ["セン"], ["かわ"], "Three lines of flowing water.", ["{川|かわ}", "river"]]
+  ]},
+  {"t": "Doing things together", "words": [
+   ["{会|あ}う", "to meet"], ["{遊|あそ}ぶ", "to play, hang out"], ["{休|やす}む", "to rest, take a day off"], ["{泳|およ}ぐ", "to swim"], ["{登|のぼ}る", "to climb"], ["{待|ま}つ", "to wait"]
+  ]},
+  {"t": "Where to", "words": [
+   ["{喫茶店|きっさてん}", "coffee shop"], ["{映画館|えいがかん}", "cinema"], ["コンサート", "concert"], ["ピクニック", "picnic"], ["{撮|と}る", "to take (a photo)"], ["ひく", "to play (a stringed instrument or piano)"]
+  ]},
+  {"t": "Answering an invitation", "words": [
+   ["{一緒|いっしょ}に", "together (kanji)"], ["ぜひ", "by all means"], ["いいですね", "that sounds good"], ["{残念|ざんねん}ですが", "I am sorry, but"], ["{今度|こんど}", "next time"], ["{都合|つごう}が{悪|わる}い", "it is not a good time"]
+  ]},
+  {"t": "たい, ませんか, ましょう", "grammar": [
+   {
+    "id": "tai", "title": "…たいです: want to", "pattern": "…たいです",
+    "explain": [
+     "Replace ます with たい: {行|い}きます becomes {行|い}きたい, want to go.",
+     "It bends like an い-adjective: {行|い}きたくない, {行|い}きたかった."
+    ],
+    "examples": [["{山|やま}に　{登|のぼ}りたいです。", "I want to climb a mountain."], ["{今日|きょう}は　{出|で}かけたくないです。", "I do not want to go out today."], ["{何|なに}を　{食|た}べたいですか。", "What do you want to eat?"]],
+    "pick": [
+     ["はるさんに　{会|あ}い__です。", "たい", ["ほしい", "ます", "ない"], "I want to meet Haru."],
+     ["{今日|きょう}は　{働|はたら}き__ないです。", "たく", ["たい", "て", "た"], "I do not want to work today."],
+     ["にほんへ　{行|い}き__です。", "たい", ["{欲|ほ}しい", "ます", "ましょう"], "I want to go to Japan."]
+    ],
+    "build": [
+     [["{川|かわ}で", "{泳|およ}ぎ", "たい", "です"], "I want to swim in the river."],
+     [["コンサート", "へ", "{行|い}きたかった", "です"], "I wanted to go to the concert."]
+    ],
+    "make": [
+     ["I want to go to Japan.", ["にほんへ{行|い}きたいです", "にほんに{行|い}きたいです", "{日本|にほん}へ{行|い}きたいです"]],
+     ["What do you want to do?", ["{何|なに}をしたいですか"]],
+     ["I do not want to get up.", ["{起|お}きたくないです"]]
+    ]
+   },
+   {
+    "id": "masenka", "title": "ませんか and ましょう: shall we", "pattern": "…ませんか／ましょう",
+    "explain": [
+     "…ませんか asks would you like to, politely leaving the choice to the other person.",
+     "…ましょう means let's. …ましょうか offers or suggests: shall I, shall we."
+    ],
+    "examples": [["{一緒|いっしょ}に　{映画|えいが}を　{見|み}ませんか。", "Would you like to watch a film together?"], ["ええ、{見|み}ましょう。", "Yes, let's."], ["{何時|なんじ}に　{会|あ}いましょうか。", "What time shall we meet?"]],
+    "pick": [
+     ["{一緒|いっしょ}に　おちゃを　のみ__。", "ませんか", ["ですか", "たいですか", "でした"], "Would you like to have tea with me?"],
+     ["ええ、いいですね。{行|い}き__。", "ましょう", ["ません", "ませんでした", "たくない"], "Yes, great. Let's go."],
+     ["すみません、{土曜日|どようび}は　ちょっと……。また__。", "{今度|こんど}", ["{昨日|きのう}", "ぜひ", "さっき"], "Sorry, Saturday is a bit... Another time."]
+    ],
+    "build": [
+     [["{一緒|いっしょ}に", "{山|やま}に", "{登|のぼ}り", "ませんか"], "Would you like to climb the mountain with me?"],
+     [["{駅|えき}で", "{待|ま}ち", "ましょう"], "Let's wait at the station."]
+    ],
+    "make": [
+     ["Would you like to go together?", ["{一緒|いっしょ}に{行|い}きませんか"]],
+     ["Let's meet tomorrow.", ["あした{会|あ}いましょう"]],
+     ["Shall we rest?", ["{休|やす}みましょうか"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "Play again?", "lines": [
+  ["Hana", "みどりさん、また　ピアノを　ひきたくないですか。", "Midori, don't you want to play the piano again?"],
+  ["Midori", "ひきたいです。でも、{一人|ひとり}では……。", "I do. But not on my own..."],
+  ["Ken", "じゃ、みんなで　コンサートを　しませんか。てらで。", "Then shall we all put on a concert? At the temple."],
+  ["Midori", "いいですね。でも、はるも　いっしょが　いいです。", "Lovely. But I want Haru there too."],
+  ["Hana", "はるさんを　さがしましょう。", "Let's look for Haru."],
+  ["Midori", "{夏|なつ}の　まつりの　{日|ひ}に　しましょうか。", "Shall we make it the day of the summer festival?"],
+  ["Ken", "ええ、ぜひ！", "Yes, definitely!"]
+ ], "questions": [
+  ["What does Ken suggest?", "A concert at the temple", ["A picnic by the river", "A trip to Tokyo"]],
+  ["What does Midori want?", "Haru to be there", ["A new piano", "To stay at home"]],
+  ["When will it be?", "The day of the summer festival", ["Next Sunday", "New Year's Day"]]
+ ]},
+ "talk": [
+  ["Would you like to go to the cinema?", ["{映画館|えいがかん}へ{行|い}きませんか", "{映画館|えいがかん}に{行|い}きませんか"]],
+  ["That sounds good. Let's go.", ["いいですね。{行|い}きましょう"]],
+  ["I want to meet my friend.", ["{友|とも}だちに{会|あ}いたいです"]]
+ ],
+ "prompt": ["Invite a friend to do something at the weekend.", "{土曜日|どようび}に　{一緒|いっしょ}に　{映画|えいが}を　{見|み}ませんか。{駅|えき}で　{会|あ}いましょう。", ["I invited with ませんか", "I said when and where"]]
+}

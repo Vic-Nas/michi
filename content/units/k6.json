@@ -1,0 +1,68 @@
+{
+ "id": "k6",
+ "title": "Katakana combinations, counting and asking for things",
+ "cando": ["Read any word written in katakana", "Count to one hundred", "Ask for things and ask the price"],
+ "also": "ッ",
+ "lessons": [
+  {"t": "Combined katakana", "notes": ["As in hiragana, a small ャ, ュ or ョ joins the sound before it, and a small ッ doubles the next consonant."], "kana": [
+   ["キャ", "kya", "キ with a small ヤ."], ["シャ", "sha", "シ with a small ヤ."], ["シュ", "shu", "シ with a small ユ."], ["ショ", "sho", "シ with a small ヨ."], ["チャ", "cha", "チ with a small ヤ."], ["チョ", "cho", "チ with a small ヨ."], ["ジャ", "ja", "ジ with a small ヤ."], ["ジュ", "ju", "ジ with a small ユ."], ["ニュ", "nyu", "ニ with a small ユ."]
+  ]},
+  {"t": "New sounds for borrowed words", "notes": ["Small vowels make sounds that native Japanese words do not have."], "kana": [
+   ["ファ", "fa", "フ with a small ア."], ["フィ", "fi", "フ with a small イ."], ["フォ", "fo", "フ with a small オ."], ["ティ", "ti", "テ with a small イ."], ["ディ", "di", "デ with a small イ."], ["ウェ", "we", "ウ with a small エ."]
+  ]},
+  {"t": "Words with combinations", "words": [
+   ["シャツ", "shirt"], ["ジュース", "juice"], ["ニュース", "the news"], ["チョコレート", "chocolate"], ["ベッド", "bed"], ["サッカー", "football"]
+  ]},
+  {"t": "Words with new sounds", "words": [
+   ["パーティー", "party"], ["フィルム", "film (for a camera)"], ["ファン", "fan (of a team)"], ["フォーク", "fork"], ["コンピューター", "computer"], ["カフェ", "cafe"]
+  ]},
+  {"t": "One to five", "words": [
+   ["いち", "one"], ["に", "two"], ["さん", "three", "number"], ["よん", "four"], ["ご", "five"], ["ゼロ", "zero"]
+  ]},
+  {"t": "Six to ten", "words": [
+   ["ろく", "six"], ["しち", "seven (another reading)"], ["はち", "eight"], ["きゅう", "nine"], ["じゅう", "ten"], ["えん", "yen"]
+  ]},
+  {"t": "Please and how much", "words": [
+   ["ひとつ", "one (thing)"], ["ふたつ", "two (things)"], ["みっつ", "three (things)"], ["いくら", "how much"], ["ください", "please give me"], ["ぜんぶで", "altogether"]
+  ]},
+  {"t": "Asking for things", "grammar": [{
+   "id": "kudasai", "title": "…をください: please give me", "pattern": "…をください",
+   "explain": [
+    "Name the thing, add を, then ください. The number goes between them: コーヒーをふたつください, two coffees please.",
+    "To ask a price, say いくらですか."
+   ],
+   "examples": [["ジュースを　ください。", "Juice, please."], ["ケーキを　ふたつ　ください。", "Two cakes, please."], ["このシャツは　いくらですか。", "How much is this shirt?"]],
+   "pick": [
+    ["コーヒー__ください。", "を", ["は", "の", "も"], "Coffee, please."],
+    ["このシャツは　__ですか。", "いくら", ["どこ", "だれ", "なん"], "How much is this shirt?"],
+    ["ケーキを　__ください。", "ふたつ", ["ひとつ", "みっつ", "いくら"], "Two cakes, please."],
+    ["チョコレートは　にひゃく__です。", "えん", ["ひと", "つ", "じん"], "The chocolate is two hundred yen."]
+   ],
+   "build": [
+    [["ジュース", "を", "ふたつ", "ください"], "Two juices, please."],
+    [["この", "カメラ", "は", "いくら", "です", "か"], "How much is this camera?"]
+   ],
+   "make": [
+    ["Chocolate, please.", ["チョコレートをください", "チョコレートください", "チョコレートおねがいします", "チョコレートをおねがいします"]],
+    ["How much is this?", ["これはいくらですか", "いくらですか"]],
+    ["Three coffees, please.", ["コーヒーをみっつください", "コーヒーみっつください", "コーヒーをみっつおねがいします"]]
+   ]
+  }]}
+ ],
+ "story": {"title": "The party plan", "lines": [
+  ["Hana", "パーティーを　しましょう！", "Let's have a party!"],
+  ["Ken", "ジュースと　ケーキと　チョコレート！", "Juice, cake and chocolate!"],
+  ["Sato", "では、ふるい　バンドの　フィルムを　みましょう。", "Then let's watch an old film of the band."],
+  ["Hana", "え、これ……。もち？　しろい　ねこが　います！", "Wait, that is... Mochi? There is a white cat!"],
+  ["Sato", "そのねこの　なまえも、もちでしたよ。", "That cat was called Mochi too."]
+ ], "questions": [
+  ["What will they watch?", "A film of the band", ["The news", "A football match"]],
+  ["What surprises Hana?", "A white cat called Mochi", ["A guitar", "Her own grandmother"]]
+ ]},
+ "talk": [
+  ["Two juices, please.", ["ジュースをふたつください", "ジュースふたつください"]],
+  ["How much is it?", ["いくらですか"]],
+  ["It is three hundred yen.", ["さんびゃくえんです"]]
+ ],
+ "prompt": ["Order two things in a cafe and ask the price.", "コーヒーと　ケーキを　ください。いくらですか。", ["I put を before ください", "I asked with いくらですか"]]
+}

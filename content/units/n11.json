@@ -1,0 +1,87 @@
+{
+ "id": "n11",
+ "title": "What is happening now",
+ "cando": ["Say what someone is doing right now", "Say where you live and what you know", "Talk about the weather"],
+ "lessons": [
+  {"t": "Kanji: sky and school", "kanji": [
+   ["雨", "rain", ["ウ"], ["あめ"], "Drops falling from under a cloud.", ["{雨|あめ}", "rain"]],
+   ["天", "sky, heaven", ["テン"], ["あま"], "A line above a big 大 person.", ["{天気|てんき}", "weather"]],
+   ["気", "spirit, air", ["キ", "ケ"], [], "Steam curling upwards.", ["{元気|げんき}", "well, lively"]],
+   ["学", "study", ["ガク"], ["まな"], "A child 子 under a roof with sparks of ideas.", ["{大学|だいがく}", "university"]],
+   ["生", "life, birth", ["セイ", "ショウ"], ["い", "う", "なま"], "A plant pushing out of the ground.", ["{学生|がくせい}", "student"]],
+   ["校", "school", ["コウ"], [], "A tree 木 where paths cross 交.", ["{学校|がっこう}", "school"]]
+  ]},
+  {"t": "Weather", "words": [
+   ["{天気|てんき}", "weather"], ["{晴|は}れ", "clear sky"], ["{曇|くも}り", "cloudy"], ["{風|かぜ}", "wind (kanji)"], ["{降|ふ}る", "to fall (rain, snow)"], ["{暖|あたた}かい", "warm"]
+  ]},
+  {"t": "States", "words": [
+   ["{住|す}む", "to live (somewhere)"], ["{知|し}る", "to get to know"], ["{持|も}つ", "to hold, have"], ["{着|き}る", "to wear"], ["{勤|つと}める", "to work for"], ["{結婚|けっこん}する", "to marry"]
+  ]},
+  {"t": "People at school", "words": [
+   ["{学生|がくせい}", "student (kanji)"], ["{先生|せんせい}", "teacher (kanji)"], ["{学校|がっこう}", "school (kanji)"], ["{練習|れんしゅう}", "practice"], ["{歌手|かしゅ}", "singer"], ["まだ{誰|だれ}も", "still nobody"]
+  ]},
+  {"t": "ている", "grammar": [
+   {
+    "id": "teiru", "title": "…ています: is doing", "pattern": "…ています",
+    "explain": [
+     "The て form plus います describes an action going on now: {雨|あめ}が{降|ふ}っています, it is raining.",
+     "Ask with {何|なに}をしていますか, what are you doing?"
+    ],
+    "examples": [["いま　{何|なに}を　していますか。", "What are you doing now?"], ["{本|ほん}を　{読|よ}んでいます。", "I am reading a book."], ["{雨|あめ}が　{降|ふ}っています。", "It is raining."]],
+    "pick": [
+     ["いま　テレビを　{見|み}て__。", "います", ["あります", "です", "ください"], "I am watching television now."],
+     ["ねこが　いすの　{上|うえ}で　__います。", "ねて", ["ねるて", "ねって", "ねんで"], "The cat is sleeping on the chair."],
+     ["{雨|あめ}が　__います。", "{降|ふ}って", ["{降|ふ}りて", "{降|ふ}んで", "{降|ふ}て"], "It is raining."]
+    ],
+    "build": [
+     [["{今|いま}", "{練習|れんしゅう}", "して", "います"], "I am practising now."],
+     [["さとうさん", "は", "ギター", "を", "ひいて", "います"], "Mr Sato is playing the guitar."]
+    ],
+    "make": [
+     ["What are you doing?", ["{何|なに}をしていますか", "いま{何|なに}をしていますか"]],
+     ["I am studying Japanese.", ["{日本語|にほんご}を{勉強|べんきょう}しています"]],
+     ["I am waiting for a friend.", ["{友|とも}だちを{待|ま}っています"]]
+    ]
+   },
+   {
+    "id": "teirustate", "title": "…ています: a lasting state", "pattern": "{住|す}んでいます",
+    "explain": [
+     "With some verbs ています names a state that continues: {住|す}んでいます (live), {知|し}っています (know), {持|も}っています (have), {結婚|けっこん}しています (am married).",
+     "The negative of {知|し}っています is irregular: {知|し}りません."
+    ],
+    "examples": [["とうきょうに　{住|す}んでいます。", "I live in Tokyo."], ["その{人|ひと}を　{知|し}っていますか。", "Do you know that person?"], ["{車|くるま}を　{持|も}っていません。", "I do not have a car."]],
+    "pick": [
+     ["スイスに　{住|す}__います。", "んで", ["みて", "って", "いて"], "I live in Switzerland."],
+     ["はるさんを　{知|し}っていますか。いいえ、__。", "{知|し}りません", ["{知|し}っていません", "{知|し}らないです ね", "{知|し}りましたせん"], "Do you know Haru? No, I do not."],
+     ["かさを　{持|も}__いますか。", "って", ["ちて", "んで", "いて"], "Do you have an umbrella?"]
+    ],
+    "build": [
+     [["{海|うみ}の", "{近|ちか}く", "に", "{住|す}んで", "います"], "I live near the sea."],
+     [["その", "{歌|うた}", "を", "{知|し}って", "います"], "I know that song."]
+    ],
+    "make": [
+     ["Where do you live?", ["どこに{住|す}んでいますか"]],
+     ["I do not know.", ["{知|し}りません", "わかりません"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "Rain at the temple", "lines": [
+  ["Hana", "{雨|あめ}が　{降|ふ}っていますね。", "It's raining."],
+  ["Ken", "さとうさんは　どこですか。", "Where is Mr Sato?"],
+  ["Hana", "ほら、さくらの　{下|した}で　{待|ま}っています。かさを　{持|も}っていません。", "Look, waiting under the cherry tree, with no umbrella."],
+  ["Sato", "{五十年|ごじゅうねん}、この{木|き}を　{見|み}ていました。でも、{知|し}りませんでした。", "For fifty years I looked at this tree. But I did not know."],
+  ["Ken", "たなかさんも　{来|き}ています。{写真|しゃしん}を　{撮|と}っています。", "Tanaka is here too, taking photos."],
+  ["Tanaka", "みどりさんから　{聞|き}きました。{手伝|てつだ}いますよ。", "I heard from Midori. I'll help."]
+ ], "questions": [
+  ["What is the weather like?", "Rainy", ["Sunny", "Snowing"]],
+  ["Where is Sato waiting?", "Under the cherry tree", ["At the station", "Inside the shop"]],
+  ["What is Tanaka doing?", "Taking photographs", ["Playing the piano", "Making soup"]]
+ ]},
+ "talk": [
+  ["It is raining.", ["{雨|あめ}が{降|ふ}っています"]],
+  ["Where do you live?", ["どこに{住|す}んでいますか"]],
+  ["I am eating now.", ["いま{食|た}べています"]]
+ ],
+ "prompt": ["Describe what is happening around you right now.", "{雨|あめ}が　{降|ふ}っています。ねこは　ねています。わたしは　{勉強|べんきょう}しています。", ["Each action uses ています", "I made the て form correctly"]]
+}

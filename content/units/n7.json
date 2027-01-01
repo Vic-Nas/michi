@@ -1,0 +1,88 @@
+{
+ "id": "n7",
+ "title": "Likes and wishes",
+ "cando": ["Say what you like and dislike", "Say what you are good or bad at", "Say what you would like to have"],
+ "lessons": [
+  {"t": "Kanji: senses and arts", "kanji": [
+   ["好", "like", ["コウ"], ["す", "この"], "A woman 女 with her child 子: fondness.", ["{好|す}き", "liked"]],
+   ["見", "see", ["ケン"], ["み"], "An eye 目 walking on legs.", ["{見|み}る", "to see"]],
+   ["聞", "hear, ask", ["ブン"], ["き"], "An ear 耳 pressed to a gate 門.", ["{聞|き}く", "to listen"]],
+   ["読", "read", ["ドク"], ["よ"], "Words 言 read out to sell 売.", ["{読|よ}む", "to read"]],
+   ["書", "write", ["ショ"], ["か"], "A hand holding a brush over paper.", ["{書|か}く", "to write"]],
+   ["音", "sound", ["オン"], ["おと", "ね"], "Standing 立 over the sun 日: a sound rising.", ["{音楽|おんがく}", "music"]],
+   ["楽", "fun, music", ["ガク", "ラク"], ["たの"], "A drum with bells on a wooden stand.", ["{楽|たの}しい", "fun"]]
+  ]},
+  {"t": "Feelings about things", "words": [
+   ["{好|す}き", "liked, to like"], ["{大好|だいす}き", "loved"], ["{嫌|きら}い", "disliked"], ["{上手|じょうず}", "good at"], ["{下手|へた}", "bad at"], ["{欲|ほ}しい", "wanted"]
+  ]},
+  {"t": "Things to like", "words": [
+   ["{歌|うた}", "song (kanji)"], ["{絵|え}", "drawing, painting"], ["{写真|しゃしん}", "photo (kanji)"], ["{旅行|りょこう}", "travel (kanji)"], ["{料理|りょうり}", "cooking (kanji)"], ["{果物|くだもの}", "fruit"]
+  ]},
+  {"t": "Taste and why", "words": [
+   ["{紅茶|こうちゃ}", "black tea"], ["お{酒|さけ}", "alcohol, sake"], ["{甘|あま}い", "sweet"], ["{辛|から}い", "spicy"], ["どうして", "why"], ["{一番|いちばん}", "most of all"]
+  ]},
+  {"t": "好き, 欲しい", "grammar": [
+   {
+    "id": "gasuki", "title": "…が好きです: I like", "pattern": "…が{好|す}きです",
+    "explain": [
+     "好き is a な word, not a verb. The thing you like is marked with が, not を: ねこが{好|す}きです.",
+     "きらい, じょうず and へた work the same way. So do わかります and できます."
+    ],
+    "examples": [["わたしは　{音楽|おんがく}が　{好|す}きです。", "I like music."], ["はなさんは　{絵|え}が　{上手|じょうず}です。", "Hana is good at drawing."], ["からい　{料理|りょうり}は　あまり　{好|す}きじゃありません。", "I do not much like spicy food."]],
+    "pick": [
+     ["{旅行|りょこう}__{好|す}きです。", "が", ["を", "に", "で"], "I like travelling."],
+     ["わたしは　{歌|うた}が　__です。", "{下手|へた}", ["{下手|したて}", "{下|した}", "へ"], "I am bad at singing."],
+     ["{紅茶|こうちゃ}が　{好|す}き__{人|ひと}です。", "な", ["の", "い", "に"], "Someone who likes black tea."]
+    ],
+    "build": [
+     [["{甘|あま}いもの", "が", "{大好|だいす}き", "です"], "I love sweet things."],
+     [["わたし", "は", "{料理|りょうり}", "が", "{下手|へた}です"], "I am bad at cooking."]
+    ],
+    "make": [
+     ["I like cats.", ["ねこが{好|す}きです", "{猫|ねこ}が{好|す}きです"]],
+     ["Do you like music?", ["{音楽|おんがく}が{好|す}きですか"]],
+     ["I do not like alcohol.", ["お{酒|さけ}は{好|す}きじゃありません", "お{酒|さけ}が{好|す}きじゃありません", "お{酒|さけ}は{好|す}きじゃないです"]]
+    ]
+   },
+   {
+    "id": "gahoshii", "title": "…が欲しいです: I want a thing", "pattern": "…が{欲|ほ}しいです",
+    "explain": [
+     "ほしい is an い-adjective meaning wanted. The thing takes が. Its negative is ほしくない.",
+     "Use it for yourself, or to ask a friend. It is blunt to ask a superior."
+    ],
+    "examples": [["{新|あたら}しい　カメラが　{欲|ほ}しいです。", "I want a new camera."], ["{何|なに}が　{欲|ほ}しいですか。", "What would you like?"], ["{車|くるま}は　{欲|ほ}しくないです。", "I do not want a car."]],
+    "pick": [
+     ["{水|みず}__{欲|ほ}しいです。", "が", ["を", "で", "へ"], "I want some water."],
+     ["{車|くるま}は　{欲|ほ}し__です。", "くない", ["じゃない", "ではない", "ません"], "I do not want a car."],
+     ["{誕生日|たんじょうび}に　{何|なに}が　__ですか。", "{欲|ほ}しい", ["{好|す}きな", "{欲|ほ}しく", "ほしいの"], "What do you want for your birthday?"]
+    ],
+    "build": [
+     [["{新|あたら}しい", "ギター", "が", "{欲|ほ}しいです"], "I want a new guitar."],
+     [["{何|なに}も", "{欲|ほ}しくないです"], "I do not want anything."]
+    ],
+    "make": [
+     ["I want a new bag.", ["{新|あたら}しいかばんが{欲|ほ}しいです"]],
+     ["What do you want?", ["{何|なに}が{欲|ほ}しいですか"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "Haru's songs", "lines": [
+  ["Midori", "はるは　{歌|うた}が　{大好|だいす}きでした。", "Haru loved singing."],
+  ["Midori", "わたしは　ピアノ、さとうさんは　ギター、たなかさんは　{写真|しゃしん}が　{上手|じょうず}でした。", "I was good at piano, Sato at guitar, Tanaka at photography."],
+  ["Hana", "はるさんは　{何|なに}が　{欲|ほ}しかったですか。", "What did Haru want?"],
+  ["Midori", "{大|おお}きい　まちの　ステージが　{欲|ほ}しかったんです。", "A stage in a big city."],
+  ["Ken", "だから、とうきょうへ？", "So Haru went to Tokyo?"],
+  ["Midori", "ええ。でも、さとうさんは　{行|い}きませんでした。この　まちが　{好|す}きでしたから。", "Yes. But Sato did not go, because he loved this town."]
+ ], "questions": [
+  ["What did Haru love?", "Singing", ["Photography", "Cooking"]],
+  ["Who was good at photography?", "Tanaka", ["Sato", "Midori"]],
+  ["Why did Sato stay?", "He loved the town", ["He was ill", "He had no money"]]
+ ]},
+ "talk": [
+  ["I like coffee.", ["コーヒーが{好|す}きです"]],
+  ["What food do you like?", ["どんな{料理|りょうり}が{好|す}きですか", "{何|なん}の{料理|りょうり}が{好|す}きですか"]],
+  ["I want a bicycle.", ["{自転車|じてんしゃ}が{欲|ほ}しいです"]]
+ ],
+ "prompt": ["Say one thing you love, one you dislike and one you want.", "{旅行|りょこう}が　{大好|だいす}きです。お{酒|さけ}は　{好|す}きじゃありません。{新|あたら}しい　カメラが　{欲|ほ}しいです。", ["The thing takes が (or は in a negative)", "I did not use を with 好き"]]
+}

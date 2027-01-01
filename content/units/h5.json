@@ -1,0 +1,52 @@
+{
+ "id": "h5",
+ "title": "The r and w sounds, and n",
+ "cando": ["Read and write all 46 basic hiragana", "Point at this, that and that over there", "Say hello and excuse me"],
+ "lessons": [
+  {"t": "The r sounds", "notes": ["The Japanese r is a light tap of the tongue, between an English l, r and d. Think of the t in the American way of saying water."], "kana": [
+   ["ら", "ra", "A rabbit sitting with one ear up."],
+   ["り", "ri", "Two reeds by a river."],
+   ["る", "ru", "A route that ends in a loop."],
+   ["れ", "re", "Someone kneeling with a leg kicked out: ready."],
+   ["ろ", "ro", "る without the loop: the road just ends."]
+  ]},
+  {"t": "Pointing words", "words": [
+   ["これ", "this"], ["それ", "that (near you)"], ["あれ", "that over there"], ["そら", "sky"], ["はる", "spring"], ["くるま", "car"]
+  ]},
+  {"t": "The last three", "notes": [
+   "を is said o. It is only used to mark the object of a sentence.",
+   "ん is the only consonant that stands alone, and it takes a whole beat: に・ほ・ん is three beats."
+  ], "kana": [
+   ["わ", "wa", "れ with a round belly: wow."],
+   ["を", "wo", "Someone wading into water."],
+   ["ん", "n", "A small wave that looks like the letter n."]
+  ]},
+  {"t": "Me and my country", "words": [
+   ["わたし", "I"], ["にほん", "Japan"], ["ほん", "book"], ["せんせい", "teacher"], ["こんにちは", "hello"], ["すみません", "excuse me, sorry"]
+  ]},
+  {"t": "Colours and sights", "words": [
+   ["しろい", "white"], ["くろい", "black"], ["さくら", "cherry blossom"], ["てら", "temple"], ["よる", "night"], ["ふるい", "old (things)"]
+  ]},
+  {"t": "Seeing and understanding", "words": [
+   ["みる", "to see"], ["わかる", "to understand"], ["おもしろい", "interesting, fun"], ["きれい", "pretty, clean"], ["とり", "bird"], ["かんたん", "easy"]
+  ]}
+ ],
+ "story": {"title": "The old map", "lines": [
+  ["Hana", "これ　は　なに？", "What is this?"],
+  ["Ken", "ふるい　ほん。", "An old book."],
+  ["Hana", "ほん　の　なか　に……ちいさい　かみ。", "Inside the book... a small piece of paper."],
+  ["Ken", "てら！　さくら！　これ　は　まち　の　てら。", "A temple! Cherry blossoms! This is the town temple."],
+  ["Hana", "この　しろい　まる　は？", "And this white circle?"],
+  ["Ken", "わからない。", "I don't know."],
+  ["Hana", "みに　いこう！", "Let's go and look!"]
+ ], "questions": [
+  ["Where was the paper?", "Inside an old book", ["Under a chair", "In a shop"]],
+  ["What does Ken not understand?", "The white circle", ["The temple", "The blossoms"]]
+ ]},
+ "talk": [
+  ["This is a book.", ["これ　は　ほん"]],
+  ["Excuse me.", ["すみません"]],
+  ["a white bird", ["しろい　とり"]]
+ ],
+ "prompt": ["Write a greeting and two things you can see outside.", "こんにちは。そら、くるま", ["ね, れ and わ are different", "る has its loop and ろ does not"]]
+}

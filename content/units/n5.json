@@ -1,0 +1,89 @@
+{
+ "id": "n5",
+ "title": "Going places",
+ "cando": ["Say where you are going and how", "Say who you go with", "Read station signs"],
+ "lessons": [
+  {"t": "Kanji: on the road", "kanji": [
+   ["行", "go", ["コウ", "ギョウ"], ["い", "おこな"], "A crossroads seen from above.", ["{行|い}く", "to go"]],
+   ["来", "come", ["ライ"], ["く", "き", "こ"], "A tree heavy with grain: the harvest has come.", ["{来|く}る", "to come"]],
+   ["車", "car, wheel", ["シャ"], ["くるま"], "A cart seen from above, with axle and wheels.", ["{車|くるま}", "car"]],
+   ["駅", "station", ["エキ"], [], "A horse 馬 at a measured stop 尺.", ["{駅|えき}", "station"]],
+   ["道", "road, way", ["ドウ"], ["みち"], "A head 首 moving along 辶. This is michi.", ["{道|みち}", "road"]],
+   ["電", "electricity", ["デン"], [], "Rain 雨 with a bolt under it.", ["{電車|でんしゃ}", "train"]],
+   ["出", "go out", ["シュツ"], ["で", "だ"], "Shoots pushing up and out.", ["{出口|でぐち}", "exit"]],
+   ["入", "go in", ["ニュウ"], ["い", "はい"], "Like 人 but leaning the other way, stepping in.", ["{入口|いりぐち}", "entrance"]]
+  ]},
+  {"t": "Transport", "words": [
+   ["{飛行機|ひこうき}", "aeroplane"], ["{地下鉄|ちかてつ}", "underground, subway"], ["{自転車|じてんしゃ}", "bicycle (kanji)"], ["{船|ふね}", "ship (kanji)"], ["タクシー{乗|の}り{場|ば}", "taxi rank"], ["{歩|ある}いて", "on foot"]
+  ]},
+  {"t": "On the way", "words": [
+   ["{乗|の}る", "to get on"], ["{降|お}りる", "to get off"], ["{着|つ}く", "to arrive"], ["{出|で}かける", "to go out"], ["{遠|とお}い", "far"], ["{近|ちか}い", "near"]
+  ]},
+  {"t": "Who with", "words": [
+   ["{海|うみ}", "sea (kanji)"], ["{国|くに}", "country"], ["{家族|かぞく}", "family"], ["{一人|ひとり}で", "alone"], ["みんなで", "all together"], ["{切符|きっぷ}", "ticket (kanji)"]
+  ]},
+  {"t": "To, by and with", "grammar": [
+   {
+    "id": "heni", "title": "へ and に: going to", "pattern": "…へ{行|い}きます",
+    "explain": [
+     "Put へ (said e) or に after the place you are going to. へ stresses the direction and に the arrival, but both are natural.",
+     "With a verb stem, に says why you go: {見|み}に{行|い}きます, I go to see."
+    ],
+    "examples": [["{海|うみ}へ　{行|い}きます。", "I am going to the sea."], ["うちに　{帰|かえ}ります。", "I go home."], ["{映画|えいが}を　{見|み}に　{行|い}きます。", "I am going to see a film."]],
+    "pick": [
+     ["{大学|だいがく}__{行|い}きます。", "へ", ["を", "で", "と"], "I am going to the university."],
+     ["はるさんに　{会|あ}い__{行|い}きます。", "に", ["を", "で", "の"], "We are going to meet Haru."],
+     ["どこ__{行|い}きますか。", "へ", ["を", "が", "や"], "Where are you going?"]
+    ],
+    "build": [
+     [["{日曜日|にちようび}", "に", "{海|うみ}", "へ", "{行|い}きます"], "I am going to the sea on Sunday."],
+     [["{本|ほん}", "を", "{買|か}いに", "{行|い}きます"], "I am going to buy a book."]
+    ],
+    "make": [
+     ["Where are you going?", ["どこへ{行|い}きますか", "どこに{行|い}きますか"]],
+     ["I am going home.", ["うちへ{帰|かえ}ります", "うちに{帰|かえ}ります"]]
+    ]
+   },
+   {
+    "id": "deto", "title": "で by what, と with whom", "pattern": "…で／…と",
+    "explain": [
+     "で after a vehicle or tool means by means of it: {電車|でんしゃ}で, by train. On foot is {歩|ある}いて, without で.",
+     "と after a person means together with them."
+    ],
+    "examples": [["{電車|でんしゃ}で　{行|い}きます。", "I go by train."], ["{友|とも}だちと　{出|で}かけます。", "I go out with a friend."], ["{歩|ある}いて　{帰|かえ}りました。", "I walked home."]],
+    "pick": [
+     ["バス__{行|い}きます。", "で", ["と", "を", "へ"], "I go by bus."],
+     ["{家族|かぞく}__{旅行|りょこう}します。", "と", ["で", "を", "へ"], "I travel with my family."],
+     ["{駅|えき}まで__{行|い}きました。", "{歩|ある}いて", ["{歩|ある}いてで", "{歩|ある}くで", "{歩|ある}き と"], "I walked to the station."]
+    ],
+    "build": [
+     [["{友|とも}だち", "と", "{電車|でんしゃ}", "で", "{行|い}きます"], "I am going by train with a friend.", [["{電車|でんしゃ}", "で", "{友|とも}だち", "と", "{行|い}きます"]]],
+     [["{自転車|じてんしゃ}", "で", "{来|き}ました"], "I came by bicycle."]
+    ],
+    "make": [
+     ["I go by train.", ["{電車|でんしゃ}で{行|い}きます"]],
+     ["I came with my family.", ["{家族|かぞく}と{来|き}ました"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "To the sea", "lines": [
+  ["Ken", "{海|うみ}まで　{何|なに}で　{行|い}きますか。", "How are we getting to the sea?"],
+  ["Hana", "{電車|でんしゃ}で　{行|い}きます。{九時|くじ}の　{電車|でんしゃ}です。", "By train. The nine o'clock one."],
+  ["Ken", "{遠|とお}いですか。", "Is it far?"],
+  ["Hana", "{二時間|にじかん}ぐらいです。{駅|えき}から　{歩|ある}いて　{行|い}きます。", "About two hours. From the station we walk."],
+  ["Ken", "もちも　{来|き}ますか。", "Is Mochi coming too?"],
+  ["Hana", "いいえ。さとうさんと　うちに　います。", "No. Mochi stays home with Mr Sato."],
+  ["Ken", "じゃ、{出|で}かけましょう。", "Let's set off, then."]
+ ], "questions": [
+  ["How will they travel?", "By train, then on foot", ["By bus", "By bicycle"]],
+  ["How long is the journey?", "About two hours", ["Nine hours", "Twenty minutes"]],
+  ["Where will Mochi be?", "At home with Sato", ["On the train", "At the temple"]]
+ ]},
+ "talk": [
+  ["I go to school by bus.", ["バスで{学校|がっこう}へ{行|い}きます", "バスで{学校|がっこう}に{行|い}きます"]],
+  ["Let's walk.", ["{歩|ある}いて{行|い}きましょう"]],
+  ["Who are you going with?", ["だれと{行|い}きますか"]]
+ ],
+ "prompt": ["Describe a trip: where, how and with whom.", "{土曜日|どようび}に　{友|とも}だちと　{電車|でんしゃ}で　{海|うみ}へ　{行|い}きます。", ["へ or に after the place", "で after the vehicle and と after the person"]]
+}

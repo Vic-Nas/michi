@@ -1,0 +1,91 @@
+{
+ "id": "n13",
+ "title": "Family and casual speech",
+ "cando": ["Talk about your family and someone else's", "Understand and use casual speech with friends", "Say what you think"],
+ "lessons": [
+  {"t": "Kanji: family", "kanji": [
+   ["父", "father", ["フ"], ["ちち", "とう"], "Two arms crossed, holding a tool.", ["{父|ちち}", "my father"]],
+   ["母", "mother", ["ボ"], ["はは", "かあ"], "A figure with two dots for nursing.", ["{母|はは}", "my mother"]],
+   ["兄", "older brother", ["ケイ", "キョウ"], ["あに", "にい"], "A mouth 口 on legs: the one who does the talking.", ["{兄|あに}", "my older brother"]],
+   ["姉", "older sister", ["シ"], ["あね", "ねえ"], "A woman 女 who goes to the city 市.", ["{姉|あね}", "my older sister"]],
+   ["家", "house, family", ["カ", "ケ"], ["いえ", "や", "うち"], "A pig 豕 under a roof: a household.", ["{家族|かぞく}", "family"]]
+  ]},
+  {"t": "Your own family", "notes": ["Japanese uses plain words for your own family and respectful ones for other people's."], "words": [
+   ["{父|ちち}", "my father"], ["{母|はは}", "my mother"], ["{弟|おとうと}", "younger brother"], ["{妹|いもうと}", "younger sister"], ["{両親|りょうしん}", "parents"], ["{兄弟|きょうだい}", "siblings"]
+  ]},
+  {"t": "Someone else's family", "words": [
+   ["お{父|とう}さん", "father (respectful)"], ["お{母|かあ}さん", "mother (respectful)"], ["お{兄|にい}さん", "older brother (respectful)"], ["お{姉|ねえ}さん", "older sister (respectful)"], ["{祖父|そふ}", "my grandfather"], ["{祖母|そぼ}", "my grandmother"]
+  ]},
+  {"t": "Casual words", "words": [
+   ["{思|おも}う", "to think"], ["うん", "yeah"], ["ううん", "no (casual)"], ["ね", "right? (seeking agreement)"], ["よ", "you know (telling something new)"], ["{電話|でんわ}する", "to phone"]
+  ]},
+  {"t": "Plain forms", "notes": [
+   "Among friends and family, verbs drop ます. Dictionary form for do, ない for do not, た for did, なかった for did not.",
+   "The た form is built exactly like the て form: のんで gives のんだ, かいて gives かいた."
+  ], "grammar": [
+   {
+    "id": "plain", "title": "Plain forms: talking with friends", "pattern": "する・しない・した",
+    "explain": [
+     "Questions often drop か and rise in pitch: {行|い}く？ Going?",
+     "です becomes だ, or disappears: げんき？ うん、げんき。"
+    ],
+    "examples": [["{昨日|きのう}、{何|なに}　した？", "What did you do yesterday?"], ["{何|なに}も　しなかった。", "I did nothing."], ["あした　{来|く}る？　ううん、{来|こ}ない。", "Coming tomorrow? No, I'm not."]],
+    "pick": [
+     ["もう　{食|た}べ__？", "た", ["ます", "て", "ない た"], "Have you eaten already?"],
+     ["{今日|きょう}は　{行|い}か__。", "ない", ["ません", "なかて", "じゃない"], "I am not going today."],
+     ["{昨日|きのう}は　{本|ほん}を　__。", "{読|よ}んだ", ["{読|よ}みた", "{読|よ}むだ", "{読|よ}った"], "I read a book yesterday."],
+     ["{母|はは}に　{電話|でんわ}し__。", "なかった", ["ないた", "ませんだ", "なくた"], "I did not phone my mother."]
+    ],
+    "build": [
+     [["あした", "{何|なに}", "する", "？"], "What are you doing tomorrow?"],
+     [["{何|なに}も", "{知|し}らなかった"], "I knew nothing."]
+    ],
+    "make": [
+     ["Are you well? (to a friend)", ["{元気|げんき}", "げんき"]],
+     ["I did not go. (casual)", ["{行|い}かなかった"]],
+     ["I'll phone. (casual)", ["{電話|でんわ}する"]]
+    ]
+   },
+   {
+    "id": "toomou", "title": "…と思います: I think", "pattern": "…と{思|おも}います",
+    "explain": [
+     "Put a plain form before と{思|おも}います to give an opinion: {来|く}ると{思|おも}います, I think they will come.",
+     "Nouns and な words keep だ before と: いい{人|ひと}だと{思|おも}います."
+    ],
+    "examples": [["はるさんは　{来|く}ると　{思|おも}います。", "I think Haru will come."], ["いい　{歌|うた}だと　{思|おも}います。", "I think it is a good song."], ["{雨|あめ}は　{降|ふ}らないと　{思|おも}います。", "I do not think it will rain."]],
+    "pick": [
+     ["あの{人|ひと}は　{先生|せんせい}__と　{思|おも}います。", "だ", ["です", "な", "の"], "I think that person is a teacher."],
+     ["あした　{雨|あめ}が　{降|ふ}__と　{思|おも}います。", "る", ["ります", "って", "ります か"], "I think it will rain tomorrow."],
+     ["この　まちは　{静|しず}か__と　{思|おも}います。", "だ", ["な", "の", "い"], "I think this town is quiet."]
+    ],
+    "build": [
+     [["{母|はは}", "は", "{来|こ}ない", "と", "{思|おも}います"], "I think my mother will not come."],
+     [["いい", "{歌|うた}", "だ", "と", "{思|おも}う"], "I think it's a good song."]
+    ],
+    "make": [
+     ["I think it is good.", ["いいと{思|おも}います"]],
+     ["I think they will come.", ["{来|く}ると{思|おも}います"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "A call home", "lines": [
+  ["Mother", "もしもし。{元気|げんき}？　ちゃんと　{食|た}べてる？", "Hello. Are you well? Are you eating properly?"],
+  ["Hana", "うん、{元気|げんき}だよ。{毎日|まいにち}　ラーメン。", "Yes, I'm fine. Ramen every day."],
+  ["Mother", "{友|とも}だちは　できた？", "Have you made friends?"],
+  ["Hana", "うん。{猫|ねこ}も　いるよ。", "Yes. And there's a cat too."],
+  ["Mother", "{夏|なつ}は　{帰|かえ}る？", "Are you coming home in summer?"],
+  ["Hana", "ううん、{帰|かえ}らないと　{思|おも}う。コンサートが　あるから。", "No, I don't think so. There's a concert."],
+  ["Mother", "そう。お{父|とう}さんと　{行|い}こうかな。", "I see. Maybe your father and I will come."]
+ ], "questions": [
+  ["What does Hana eat every day?", "Ramen", ["Rice and fish", "Bread"]],
+  ["Will Hana go home in summer?", "Probably not", ["Yes, in August", "Yes, with Ken"]],
+  ["Why not?", "There is a concert", ["It is too expensive", "She has an exam"]]
+ ]},
+ "talk": [
+  ["This is my mother.", ["こちらは{母|はは}です", "{母|はは}です"]],
+  ["What did you eat? (casual)", ["{何|なに}{食|た}べた", "{何|なに}を{食|た}べた"]],
+  ["I think so.", ["そうだと{思|おも}います", "そうだと{思|おも}う"]]
+ ],
+ "prompt": ["Write a casual message to a friend about your weekend.", "{週末|しゅうまつ}、{何|なに}した？　わたしは　{海|うみ}に　{行|い}ったよ。たのしかった！", ["No ます or です", "Past actions use the た form"]]
+}

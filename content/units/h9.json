@@ -1,0 +1,44 @@
+{
+ "id": "h9",
+ "title": "Double consonants, long vowels and greetings",
+ "cando": ["Read any word written in hiragana", "Greet people at any time of day", "Say the phrases used when leaving, coming home and eating"],
+ "also": "っ",
+ "lessons": [
+  {"t": "The small tsu", "notes": [
+   "A small っ is a beat of silence that doubles the next consonant: きて (come) against きって (stamp).",
+   "Give the silence a full beat. It changes the meaning."
+  ], "words": [
+   ["がっこう", "school"], ["きって", "postage stamp"], ["ざっし", "magazine"], ["きっぷ", "ticket"], ["ちょっと", "a little"], ["いっしょに", "together"]
+  ]},
+  {"t": "Long vowels", "notes": [
+   "A long vowel lasts two beats. It is written by adding a vowel: おかあさん. A long o is usually written おう, and a long e is usually written えい.",
+   "Length matters: おばさん is an aunt and おばあさん is a grandmother."
+  ], "words": [
+   ["おかあさん", "mother"], ["おとうさん", "father"], ["がくせい", "student"], ["とうきょう", "Tokyo"], ["ゆうべ", "last night"], ["おばあさん", "grandmother, old woman"]
+  ]},
+  {"t": "Greetings", "notes": ["Japanese has pitch rather than stress: some beats are higher than others. Copy the melody you hear. You do not need to study it yet."], "words": [
+   ["おはようございます", "good morning"], ["おやすみなさい", "good night"], ["さようなら", "goodbye"], ["おねがいします", "please (asking for something)"], ["はじめまして", "nice to meet you"], ["よろしく", "please treat me well"]
+  ]},
+  {"t": "Coming and going", "words": [
+   ["いってきます", "I'm off (said when leaving home)"], ["いってらっしゃい", "see you (to someone leaving)"], ["ただいま", "I'm home"], ["おかえり", "welcome back"], ["いただきます", "said before eating"], ["ごちそうさま", "said after eating"]
+  ]}
+ ],
+ "story": {"title": "The tea shop", "lines": [
+  ["Shop", "いらっしゃいませ。", "Welcome."],
+  ["Hana", "こんにちは。おちゃ　を　ふたつ　おねがいします。", "Hello. Two teas, please."],
+  ["Shop", "はい、どうぞ。", "Here you are."],
+  ["Hana", "あの、この　しゃしん……。", "Um, this photograph..."],
+  ["Shop", "まって。これ　は　わたし　の　おばあさん　だ！", "Wait. This is my grandmother!"],
+  ["Ken", "ええっ！", "What!"]
+ ], "questions": [
+  ["What do they order?", "Two teas", ["One coffee", "Two cakes"]],
+  ["Who is in the photograph?", "The shopkeeper's grandmother", ["Hana's mother", "Ken's teacher"]]
+ ]},
+ "talk": [
+  ["Good morning.", ["おはようございます", "おはよう"]],
+  ["Nice to meet you.", ["はじめまして"]],
+  ["Said before eating.", ["いただきます"]],
+  ["I'm home.", ["ただいま"]]
+ ],
+ "prompt": ["Write how you would greet someone in the morning and say goodbye at night.", "おはようございます。おやすみなさい。", ["Long vowels have both beats", "Small っ is written small"]]
+}

@@ -1,0 +1,51 @@
+{
+ "id": "h1",
+ "title": "First sounds: a, i, u, e, o and k",
+ "cando": ["Hear and say the five Japanese vowels", "Read and write あ to こ", "Read your first words, such as えき (station)"],
+ "lessons": [
+  {"t": "The five vowels", "notes": [
+   "Japanese is built from a small set of sounds. Almost every one is a vowel, or a consonant followed by a vowel, and each takes one equal beat.",
+   "The five vowels are a (as in father), i (as in machine), u (as in flute, with relaxed lips), e (as in bed) and o (as in more, without the r). They never change.",
+   "Japanese mixes three scripts: hiragana for grammar and native words, katakana mostly for borrowed words, and kanji for meanings. We start with hiragana, which can spell anything.",
+   "Each new character is shown, traced and then asked. Say it aloud as you write it."
+  ], "kana": [
+   ["あ", "a", "A cross with a big loop, like a mouth opening wide to say ah."],
+   ["い", "i", "Two short strokes side by side, like two eels (ee)."],
+   ["う", "u", "A bent back under a little hat: oof, carrying something heavy."],
+   ["え", "e", "A runner with a cap, shouting eh!"],
+   ["お", "o", "A golf swing with the ball flying off: oh!"]
+  ]},
+  {"t": "Words made of vowels", "words": [
+   ["あい", "love"], ["いえ", "house"], ["うえ", "above"], ["あお", "blue"], ["いい", "good"], ["え", "picture"]
+  ]},
+  {"t": "The k sounds", "notes": ["Now one consonant: k. Put it before each vowel: ka, ki, ku, ke, ko."], "kana": [
+   ["か", "ka", "A blade cutting, with a spark beside it: ka!"],
+   ["き", "ki", "A key with two teeth."],
+   ["く", "ku", "A cuckoo's open beak."],
+   ["け", "ke", "A post with a keg tied to it."],
+   ["こ", "ko", "Two koi swimming in opposite directions."]
+  ]},
+  {"t": "Words with k", "words": [
+   ["かお", "face"], ["き", "tree"], ["えき", "station"], ["こえ", "voice"], ["いけ", "pond"], ["こい", "carp"]
+  ]},
+  {"t": "Describing words", "words": [
+   ["あかい", "red"], ["あおい", "blue (describing a thing)"], ["おおきい", "big"], ["ここ", "here"], ["あき", "autumn"], ["かき", "persimmon"]
+  ]}
+ ],
+ "story": {"title": "The pond", "lines": [
+  ["Hana", "ここ？", "Here?"],
+  ["Ken", "ここ、ここ。いけ。", "Here, here. A pond."],
+  ["Hana", "あ、こい！　おおきい　こい！", "Oh, a carp! A big carp!"],
+  ["Ken", "あかい　こい。", "A red carp."],
+  ["Hana", "いい　いけ。", "A nice pond."]
+ ], "questions": [
+  ["What do they see in the pond?", "A carp", ["A dog", "A boat"]],
+  ["What colour is it?", "Red", ["Blue", "White"]]
+ ]},
+ "talk": [
+  ["a big station", ["おおきい　えき"]],
+  ["a red face", ["あかい　かお"]],
+  ["a nice house", ["いい　いえ"]]
+ ],
+ "prompt": ["Write three words you have learned.", "いえ、えき、こい", ["Every character has the right shape", "I know what each word means"]]
+}

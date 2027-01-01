@@ -1,0 +1,51 @@
+{
+ "id": "h3",
+ "title": "The n and h sounds",
+ "cando": ["Read and write な to ほ", "Name a cat, a dog and a flower", "Answer yes and no"],
+ "lessons": [
+  {"t": "The n sounds", "kana": [
+   ["な", "na", "A cross beside a knot tied in a string."],
+   ["に", "ni", "A needle and two stitches."],
+   ["ぬ", "nu", "Noodles looping, with one curl left at the end."],
+   ["ね", "ne", "A cat sitting by a post, curling its tail. ねこ is a cat."],
+   ["の", "no", "The slash and circle of a no entry sign."]
+  ]},
+  {"t": "Words with n", "words": [
+   ["ねこ", "cat"], ["いぬ", "dog"], ["なつ", "summer"], ["なに", "what"], ["にく", "meat"], ["あなた", "you"]
+  ]},
+  {"t": "The h sounds", "notes": [
+   "ふ is said fu, with air blown softly between the lips.",
+   "は and へ have a second reading. When は marks the topic of a sentence it is said wa, and when へ means towards it is said e."
+  ], "kana": [
+   ["は", "ha", "A post and a loop: ha ha."],
+   ["ひ", "hi", "A wide grin: hee hee."],
+   ["ふ", "fu", "Mount Fuji with snow drifting around it."],
+   ["へ", "he", "A hill. Shout hey from the top."],
+   ["ほ", "ho", "は with an extra roof bar: ho ho, down the chimney."]
+  ]},
+  {"t": "Words with h", "words": [
+   ["はな", "flower"], ["ほし", "star"], ["ふね", "boat"], ["ひと", "person"], ["はい", "yes"], ["いいえ", "no"]
+  ]},
+  {"t": "Food and family", "words": [
+   ["さかな", "fish"], ["はし", "chopsticks"], ["しお", "salt"], ["あに", "my older brother"], ["あね", "my older sister"], ["なな", "seven"]
+  ]}
+ ],
+ "story": {"title": "A small cat", "lines": [
+  ["Hana", "ねこ！", "A cat!"],
+  ["Ken", "あなた　の　ねこ？", "Your cat?"],
+  ["Hana", "いいえ。", "No."],
+  ["Ken", "ちいさい　ねこ。おなか……。", "A small cat. Its tummy..."],
+  ["Hana", "さかな？　にく？", "Fish? Meat?"],
+  ["Ken", "さかな！", "Fish!"],
+  ["Hana", "はい、さかな。", "Here you are, fish."]
+ ], "questions": [
+  ["What did they find?", "A small cat", ["A big dog", "A boat"]],
+  ["What do they give it?", "Fish", ["Meat", "Sushi"]]
+ ]},
+ "talk": [
+  ["a small cat", ["ちいさい　ねこ"]],
+  ["your flower", ["あなた　の　はな"]],
+  ["tasty fish", ["おいしい　さかな"]]
+ ],
+ "prompt": ["Write the names of two animals and one thing in the sky.", "ねこ、いぬ、ほし", ["は and ほ are different", "ぬ has its small loop"]]
+}

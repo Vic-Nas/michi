@@ -1,0 +1,59 @@
+{
+ "id": "k2",
+ "title": "Katakana t and n, and asking questions",
+ "cando": ["Read and write タ to ノ", "Ask what something is", "Answer yes it is, or no it is not"],
+ "lessons": [
+  {"t": "T in katakana", "kana": [
+   ["タ", "ta", "ク with a cut through it: a folded taco."], ["チ", "chi", "A cheerleader with arms out."], ["ツ", "tsu", "Two drops and a stroke swept downwards: a wave falling. Compare シ."], ["テ", "te", "A telephone pole."], ["ト", "to", "A totem pole with one arm."]
+  ]},
+  {"t": "N in katakana", "kana": [
+   ["ナ", "na", "A knife crossing a stick."], ["ニ", "ni", "Two lines, and ni also means two."], ["ヌ", "nu", "Chopsticks picking up noodles."], ["ネ", "ne", "A nest on a post."], ["ノ", "no", "One slash: no."]
+  ]},
+  {"t": "Words with t and n", "words": [
+   ["タクシー", "taxi"], ["テスト", "test"], ["テニス", "tennis"], ["ノート", "notebook"], ["ネクタイ", "necktie"], ["セーター", "sweater"]
+  ]},
+  {"t": "Answering", "words": [
+   ["なん", "what (before です)"], ["そう", "so, that way"], ["ちがいます", "no, it isn't"], ["ええ", "yes (softer than はい)"], ["たくさん", "a lot"], ["ともだち", "friend"]
+  ]},
+  {"t": "Questions with か", "grammar": [{
+   "id": "ka", "title": "か turns a statement into a question", "pattern": "…ですか",
+   "explain": [
+    "Add か to the end of a sentence and it becomes a question. The word order does not change, and 。 is normally used, not a question mark.",
+    "To agree, say はい、そうです. To disagree, say いいえ、ちがいます."
+   ],
+   "examples": [["これは　ノートですか。", "Is this a notebook?"], ["それは　なんですか。", "What is that?"], ["テストは　あしたですか。", "Is the test tomorrow?"]],
+   "pick": [
+    ["これは　ノートです__。", "か", ["は", "の", "を"], "Is this a notebook?"],
+    ["それは　__ですか。", "なん", ["そう", "はい", "ええ"], "What is that?"],
+    ["タクシーですか。はい、__です。", "そう", ["なん", "どこ", "だれ"], "Is it a taxi? Yes, it is."]
+   ],
+   "build": [
+    [["これ", "は", "なん", "です", "か"], "What is this?"],
+    [["テスト", "は", "あした", "です", "か"], "Is the test tomorrow?"],
+    [["いいえ", "、", "ちがいます"], "No, it isn't."]
+   ],
+   "make": [
+    ["Is this a notebook?", ["これはノートですか"]],
+    ["What is that (near you)?", ["それはなんですか"]],
+    ["Are you a student?", ["がくせいですか", "あなたはがくせいですか"]]
+   ]
+  }]}
+ ],
+ "story": {"title": "Whose names?", "lines": [
+  ["Ken", "はなさん、これは　なんですか。", "Hana, what is this?"],
+  ["Hana", "ノートです。てらの　ひとの　ノートです。", "A notebook. It belongs to someone at the temple."],
+  ["Ken", "ちずですか。", "Is it a map?"],
+  ["Hana", "いいえ、ちがいます。なまえです。たくさんの　なまえ。", "No, it isn't. Names. Lots of names."],
+  ["Ken", "あ、タクシー！　てらへ　いきましょう。", "Oh, a taxi! Let's go to the temple."],
+  ["Hana", "え、タクシー？　たかいですよ。", "What, a taxi? That's expensive."]
+ ], "questions": [
+  ["What is in the notebook?", "Many names", ["A map", "Drawings"]],
+  ["Why does Hana hesitate about the taxi?", "It is expensive", ["It is slow", "It is raining"]]
+ ]},
+ "talk": [
+  ["What is this?", ["これはなんですか"]],
+  ["Yes, that's right.", ["はい、そうです", "ええ、そうです"]],
+  ["Is that a taxi?", ["あれはタクシーですか", "それはタクシーですか"]]
+ ],
+ "prompt": ["Ask two questions about things around you.", "これは　ノートですか。それは　なんですか。", ["Each question ends in か", "I chose これ for near me and それ for near you"]]
+}

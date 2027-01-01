@@ -1,0 +1,9 @@
+/* The owner page reuses the app's look, on a wider sheet with tables. */
+body.admin #app { max-width: 70rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--soft); font-weight: 600; white-space: nowrap; }
+td.num { text-align: right; white-space: nowrap; }
+.admin .field input[type=text], .admin .field input[type=number] { min-height: 2.6rem; flex: 1 1 12rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--card); color: var(--ink); padding: 0 0.5rem; }
+.warn { color: var(--bad, #b3261e); font-weight: 600; }

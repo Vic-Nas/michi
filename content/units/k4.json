@@ -1,0 +1,66 @@
+{
+ "id": "k4",
+ "title": "The rest of katakana, and “whose?”",
+ "cando": ["Read and write all 46 basic katakana", "Say whose something is", "Read a simple menu and shop signs"],
+ "lessons": [
+  {"t": "Y in katakana", "kana": [
+   ["ヤ", "ya", "や with straighter lines."], ["ユ", "yu", "A U-boat seen from the side."], ["ヨ", "yo", "A backwards E: yo!"]
+  ]},
+  {"t": "R in katakana", "kana": [
+   ["ラ", "ra", "A rapper's flat cap."], ["リ", "ri", "り with straight lines."], ["ル", "ru", "Two roots."], ["レ", "re", "A ray of light bouncing."], ["ロ", "ro", "A square mouth, like a robot's."]
+  ]},
+  {"t": "The last three", "kana": [
+   ["ワ", "wa", "A wine glass."], ["ヲ", "wo", "ワ with a bar through it. Very rare."], ["ン", "n", "One drop and a stroke swept upwards. Compare ソ."]
+  ]},
+  {"t": "Places", "words": [
+   ["ホテル", "hotel"], ["レストラン", "restaurant"], ["トイレ", "toilet"], ["タワー", "tower"], ["クラス", "class (of students)"], ["カメラ", "camera"]
+  ]},
+  {"t": "On the menu", "words": [
+   ["ラーメン", "ramen"], ["カレー", "curry"], ["ミルク", "milk"], ["ワイン", "wine"], ["メロン", "melon"], ["レモン", "lemon"]
+  ]},
+  {"t": "Countries", "words": [
+   ["アメリカ", "America"], ["フランス", "France"], ["イタリア", "Italy"], ["スイス", "Switzerland"], ["どなた", "who (polite)"], ["ちゅうごく", "China"]
+  ]},
+  {"t": "の links two nouns", "grammar": [{
+   "id": "no", "title": "の: whose, and what kind", "pattern": "AのB",
+   "explain": [
+    "AのB means the B that belongs to A, or a B of the A sort: わたしのほん is my book, にほんのコーヒー is Japanese coffee.",
+    "The describing noun always comes first. When the thing is obvious you can drop it: わたしのです, it is mine."
+   ],
+   "examples": [["それは　はなさんの　カメラです。", "That is Hana's camera."], ["フランスの　ワインです。", "It is French wine."], ["これは　だれの　かばんですか。", "Whose bag is this?"]],
+   "pick": [
+    ["わたし__カメラです。", "の", ["は", "を", "に"], "It is my camera."],
+    ["これは　__のかばんですか。", "だれ", ["なん", "どこ", "どれ"], "Whose bag is this?"],
+    ["にほん__ほんです。", "の", ["と", "へ", "か"], "It is a Japanese book."]
+   ],
+   "build": [
+    [["それ", "は", "はなさん", "の", "カメラ", "です"], "That is Hana's camera."],
+    [["これ", "は", "にほん", "の", "ほん", "です"], "This is a Japanese book."],
+    [["だれ", "の", "ノート", "です", "か"], "Whose notebook is it?"]
+   ],
+   "make": [
+    ["It is my camera.", ["わたしのカメラです", "わたしのです"]],
+    ["Whose book is this?", ["これはだれのほんですか", "だれのほんですか"]],
+    ["Ken is Hana's friend.", ["けんさんははなさんのともだちです"]]
+   ]
+  }]}
+ ],
+ "story": {"title": "The ramen shop", "lines": [
+  ["Hana", "ここは　おじいさんの　レストランですか。", "Is this the old man's restaurant?"],
+  ["Sato", "そうです。ラーメンの　みせです。わたしは　さとうです。", "That's right. A ramen shop. I'm Sato."],
+  ["Ken", "このノートは、さとうさんの　ノートですか。", "Is this your notebook, Mr Sato?"],
+  ["Sato", "いいえ。わたしの　ともだちの　ノートです。", "No. It is my friend's notebook."],
+  ["Sato", "カメラが　すきな　ひとでした。", "He was someone who loved cameras."],
+  ["Hana", "でした……。", "Was..."]
+ ], "questions": [
+  ["What kind of shop is it?", "A ramen shop", ["A camera shop", "A tea shop"]],
+  ["Whose notebook is it?", "Sato's friend's", ["Sato's", "Ken's"]],
+  ["What did the friend love?", "Cameras", ["Ramen", "Temples"]]
+ ]},
+ "talk": [
+  ["This is my camera.", ["これはわたしのカメラです"]],
+  ["Whose is it?", ["だれのですか"]],
+  ["Where is the toilet?", ["トイレはどこですか"]]
+ ],
+ "prompt": ["Say whose two things are.", "これは　わたしの　カメラです。それは　ともだちの　ほんです。", ["The owner comes before の", "I ended with です"]]
+}

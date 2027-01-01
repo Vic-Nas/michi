@@ -1,0 +1,67 @@
+{
+ "id": "n3",
+ "title": "Yesterday and tomorrow",
+ "cando": ["Say what you did and did not do", "Name the days of the week", "Talk about last week and next year"],
+ "lessons": [
+  {"t": "Kanji: when", "kanji": [
+   ["今", "now", ["コン"], ["いま"], "A roof held over this very moment.", ["{今|いま}", "now"]],
+   ["先", "ahead, previous", ["セン"], ["さき"], "Legs walking out in front.", ["{先週|せんしゅう}", "last week"]],
+   ["週", "week", ["シュウ"], [], "A trip around 辶 one full round 周: a week.", ["{今週|こんしゅう}", "this week"]],
+   ["毎", "every", ["マイ"], [], "A mother 母 with a hat on, there every single day.", ["{毎日|まいにち}", "every day"]],
+   ["年", "year", ["ネン"], ["とし"], "A farmer carrying home the year's harvest.", ["{今年|ことし}", "this year"]],
+   ["何", "what", ["カ"], ["なに", "なん"], "A person 亻 asking what is possible 可.", ["{何|なに}", "what"]]
+  ]},
+  {"t": "Days", "words": [
+   ["{月曜日|げつようび}", "Monday"], ["{火曜日|かようび}", "Tuesday"], ["{水曜日|すいようび}", "Wednesday"], ["{木曜日|もくようび}", "Thursday"], ["{金曜日|きんようび}", "Friday"], ["{土曜日|どようび}", "Saturday"], ["{日曜日|にちようび}", "Sunday"]
+  ]},
+  {"t": "Near days and weeks", "words": [
+   ["{昨日|きのう}", "yesterday"], ["{明日|あした}", "tomorrow (kanji)"], ["{一昨日|おととい}", "the day before yesterday"], ["{先週|せんしゅう}", "last week"], ["{来週|らいしゅう}", "next week"], ["{週末|しゅうまつ}", "weekend"]
+  ]},
+  {"t": "Years and questions", "words": [
+   ["{今年|ことし}", "this year"], ["{去年|きょねん}", "last year"], ["{来年|らいねん}", "next year"], ["いつ", "when"], ["もう", "already"], ["まだ", "not yet, still"]
+  ]},
+  {"t": "The past", "grammar": [
+   {
+    "id": "mashita", "title": "ました and ませんでした: did and did not", "pattern": "…ました",
+    "explain": [
+     "For the past, swap ます for ました. For did not, use ませんでした.",
+     "です has the past form でした."
+    ],
+    "examples": [["{昨日|きのう}　{映画|えいが}を　{見|み}ました。", "I watched a film yesterday."], ["{朝|あさ}ごはんは　{食|た}べませんでした。", "I did not eat breakfast."], ["{先週|せんしゅう}は　やすみでした。", "Last week was a holiday."]],
+    "pick": [
+     ["{昨日|きのう}　{本|ほん}を　{読|よ}み__。", "ました", ["ます", "ません", "です"], "Yesterday I read a book."],
+     ["{先週|せんしゅう}は　{行|い}き__。", "ませんでした", ["ません", "ました か", "じゃないでした"], "Last week I did not go."],
+     ["{一昨日|おととい}は　あめ__。", "でした", ["ました", "です か", "ます"], "It was rainy the day before yesterday."]
+    ],
+    "build": [
+     [["{昨日|きのう}", "{図書館|としょかん}", "へ", "{行|い}きました"], "Yesterday I went to the library."],
+     [["{何|なに}", "も", "{食|た}べませんでした"], "I did not eat anything."]
+    ],
+    "make": [
+     ["What did you do yesterday?", ["{昨日|きのう}{何|なに}をしましたか"]],
+     ["I did not study.", ["{勉強|べんきょう}しませんでした"]],
+     ["I already ate.", ["もう{食|た}べました"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "The old newspaper", "lines": [
+  ["Hana", "{昨日|きのう}、{図書館|としょかん}へ　{行|い}きました。", "Yesterday I went to the library."],
+  ["Ken", "{何|なに}を　しましたか。", "What did you do?"],
+  ["Hana", "ふるい　{新聞|しんぶん}を　{読|よ}みました。{五十年|ごじゅうねん}まえの　{新聞|しんぶん}です。", "I read old newspapers, from fifty years ago."],
+  ["Hana", "まちの　バンドの　しゃしんが　ありました。{四人|よにん}でした。", "There was a photo of the town band. There were four of them."],
+  ["Ken", "{四人|よにん}？　{三人|さんにん}じゃありませんでしたか。", "Four? Weren't there three?"],
+  ["Hana", "いいえ。{一人|ひとり}の　なまえは　はるさんです。", "No. One was called Haru."],
+  ["Ken", "さとうさんは　はなしませんでしたね。", "Mr Sato did not mention that."]
+ ], "questions": [
+  ["Where did Hana go yesterday?", "To the library", ["To the temple", "To the ramen shop"]],
+  ["How many people were in the band?", "Four", ["Three", "Two"]],
+  ["What is the name of the new person?", "Haru", ["Midori", "Tanaka"]]
+ ]},
+ "talk": [
+  ["I watched television yesterday.", ["{昨日|きのう}テレビを{見|み}ました"]],
+  ["I will go next week.", ["{来週|らいしゅう}{行|い}きます"]],
+  ["When did you come?", ["いつ{来|き}ましたか"]]
+ ],
+ "prompt": ["Write three things about last weekend.", "{週末|しゅうまつ}に　{映画|えいが}を　{見|み}ました。{勉強|べんきょう}しませんでした。たのしかったです。", ["I used ました for things I did", "I used ませんでした for things I did not"]]
+}

@@ -1,0 +1,626 @@
+// One screen per kind of step. Each renderer fills `host` and reports through `ctx`:
+//   ctx.grade(itemId, skill, grade, format)  record one memory rating
+//   ctx.done(result)                          finish the step: { correct, counted }
+//   ctx.elapsed()                             time on this step, 0 if the app was left
+//   ctx.drop(reason)                          leave out this kind of step for today
+
+import { h, clear, shuffle, rng, toast } from '../util.js';
+import { item as itemById, unitById, sentencesFor, course } from '../content.js';
+import { plain, reading, matchesJapanese, toRomaji, romajiToKana } from '../kana.js';
+import { jp, romaji, sayButton, button, autoplay, feedback, prose } from '../ui.js';
+import { speak, canSpeak, canRecord, record, canRecognise, recognise } from '../audio.js';
+import { strokes as loadStrokes } from '../strokes.js';
+import { grade as gradeStrokes, describe, samplePath } from '../grading/handwriting.js';
+import { createPad, model as strokeModel } from './pad.js';
+import * as q from './questions.js';
+import * as state from '../state.js';
+import * as srs from '../srs.js';
+import * as ai from '../ai.js';
+import { report } from '../report.js';
+
+const SLOW_MS = 20000;
+
+/** Grade from correctness and time: an answer that took very long was a hesitant one. */
+const rate = (correct, ms) => (!correct ? 1 : ms > SLOW_MS ? 2 : 3);
+
+const input = (props = {}) => h('input', {
+  type: 'text', class: 'answer', lang: 'ja', autocomplete: 'off', autocorrect: 'off',
+  autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'done', ...props,
+});
+
+const skipRow = (ctx, label, reason) => h('button', { type: 'button', class: 'link', onclick: () => ctx.drop(reason) }, label);
+
+export function render(host, step, ctx) {
+  clear(host);
+  const fn = renderers[step.f];
+  if (!fn) { ctx.done({ counted: false }); return null; }
+  return fn(host, step, ctx) ?? null;
+}
+
+const renderers = {
+  note(host, step, ctx) {
+    const lesson = course.lessons.get(step.lesson);
+    host.append(
+      h('h2', null, lesson.title),
+      ...lesson.notes.map(p => prose(p)),
+      button('Start', () => ctx.done({ counted: false })),
+    );
+  },
+
+  intro(host, step, ctx) {
+    const it = itemById(step.item);
+    const card = h('div', { class: 'card intro' }, h('div', { class: 'tag' }, 'New'));
+    if (it.type === 'kana') {
+      card.append(h('div', { class: 'huge', lang: 'ja' }, it.jp), h('div', { class: 'reading' }, it.romaji), sayButton(it.jp) ?? '');
+      if (it.hint) card.append(h('p', { class: 'hint' }, it.hint));
+      autoplay(it.jp);
+    } else if (it.type === 'word') {
+      card.append(
+        h('div', { class: 'big' }, jp(it.jp, { ruby: state.prefs().furigana === 'never' ? 'never' : 'always' })),
+        romaji(it.jp, it.order) ?? '',
+        h('div', { class: 'meaning' }, it.en),
+        sayButton(it.jp) ?? '',
+      );
+      autoplay(it.kana);
+    } else if (it.type === 'kanji') {
+      const w = q.wordWith(it);
+      card.append(
+        h('div', { class: 'huge', lang: 'ja' }, it.jp),
+        h('div', { class: 'meaning' }, it.en),
+        it.on.length ? h('div', { class: 'readings' }, 'On: ', h('span', { lang: 'ja' }, it.on.join('、'))) : '',
+        it.kun.length ? h('div', { class: 'readings' }, 'Kun: ', h('span', { lang: 'ja' }, it.kun.join('、'))) : '',
+        w ? h('div', { class: 'example' }, jp(w.jp, { ruby: 'always' }), ' ', w.en, sayButton(w.jp) ?? '') : '',
+        it.hint ? h('p', { class: 'hint' }, it.hint) : '',
+      );
+    } else {
+      card.append(
+        h('h2', { class: 'pattern', lang: 'ja' }, jp(it.pattern, { ruby: 'always' })),
+        h('div', { class: 'meaning' }, it.title),
+        ...(it.explain ?? []).map(p => prose(p)),
+        h('ul', { class: 'examples' }, (it.examples ?? []).map(([s, en]) =>
+          h('li', null, h('div', null, jp(s), sayButton(s) ?? ''), h('div', { class: 'en' }, en)))),
+      );
+    }
+    host.append(card, button('Got it', () => ctx.done({ counted: false, learned: true })), reportLink(it.id));
+  },
+
+  choose(host, step, ctx) {
+    const data = q.build(step);
+    if (!data) return ctx.done({ counted: false });
+    const after = h('div');
+    const prompt = h('div', { class: 'prompt' }, h('div', { class: 'ask' }, data.ask));
+    if (data.audio) {
+      if (!canSpeak() || state.prefs().silent) return ctx.done({ counted: false });
+      prompt.append(h('button', { type: 'button', class: 'play', onclick: () => speak(data.audio) }, '🔊 Play'));
+      speak(data.audio);
+    } else if (data.sentence) {
+      prompt.append(h('div', { class: 'big' }, jp(data.sentence)), data.sub ? h('div', { class: 'en' }, data.sub) : '');
+    } else {
+      prompt.append(h('div', { class: /[\u3040-\u9fff]/.test(data.big) && data.big.length < 3 ? 'huge' : 'big' }, jp(data.big)));
+      if (data.sub) prompt.append(h('div', { class: 'en' }, data.sub));
+    }
+    const grid = h('div', { class: 'options' });
+    let answered = false;
+    for (const opt of data.options) {
+      const btn = h('button', { type: 'button', class: 'option' }, jp(opt.label));
+      btn.addEventListener('click', () => {
+        if (answered) return;
+        answered = true;
+        const ms = ctx.elapsed();
+        btn.classList.add(opt.correct ? 'right' : 'wrong');
+        [...grid.children].forEach((c, i) => { c.disabled = true; if (data.options[i].correct) c.classList.add('right'); });
+        if (data.say) speak(data.say);
+        const finish = () => {
+          ctx.grade(data.item.id, data.skill, rate(opt.correct, ms), 'choose');
+          ctx.done({ correct: opt.correct, counted: true });
+        };
+        if (opt.correct && !step.explain) {
+          feedback(after, { correct: true, model: data.model, say: data.say, onContinue: finish });
+        } else {
+          feedback(after, { correct: false, model: data.model, say: data.say, note: leechNote(data), onContinue: finish, extra: explainButton(data, opt.label) });
+        }
+      });
+      grid.append(btn);
+    }
+    host.append(prompt, grid, data.audio ? skipRow(ctx, "Can't listen now", 'listen') : '', after);
+  },
+
+  type(host, step, ctx) {
+    const data = q.build(step);
+    const after = h('div');
+    const box = input({ placeholder: data.romaji ? 'romaji' : 'romaji or kana', 'aria-label': data.ask });
+    const form = h('form', { class: 'typing' }, box, h('button', { class: 'btn primary', type: 'submit' }, 'Check'));
+    let answered = false;
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const given = box.value.trim();
+      if (answered || !given) return;
+      answered = true;
+      box.disabled = true;
+      const correct = q.checkTyped(data, given);
+      const ms = ctx.elapsed();
+      if (data.say) speak(plain(data.say));
+      feedback(after, {
+        correct, model: data.model, say: data.say, override: true, note: correct ? null : `You typed: ${given}`,
+        onContinue: overridden => {
+          const ok = correct || overridden;
+          ctx.grade(data.item.id, data.skill, overridden ? 2 : rate(ok, ms), 'type');
+          ctx.done({ correct: ok, counted: true });
+        },
+      });
+    });
+    host.append(
+      h('div', { class: 'prompt' }, h('div', { class: 'ask' }, data.ask), h('div', { class: 'big' }, jp(data.big)), data.sub ? h('div', { class: 'en' }, data.sub) : ''),
+      form, after,
+    );
+    box.focus();
+  },
+
+  build(host, step, ctx) {
+    const data = q.build(step);
+    const after = h('div');
+    const line = h('div', { class: 'line', 'aria-label': 'Your sentence' });
+    const bank = h('div', { class: 'tiles' });
+    const chosen = [];
+    let answered = false;
+    const check = button('Check', () => {
+      if (answered || !chosen.length) return;
+      answered = true;
+      const correct = q.checkOrder(data, chosen.map(c => plain(c.t)).map((t, i) => chosen[i].t));
+      const ms = ctx.elapsed();
+      speak(plain(data.model));
+      feedback(after, {
+        correct, model: data.model, say: data.model,
+        onContinue: () => {
+          ctx.grade(data.item.id, 'build', rate(correct, ms), 'build');
+          ctx.done({ correct, counted: true });
+        },
+      });
+    });
+    const paint = () => {
+      clear(line);
+      chosen.forEach((tile, at) => line.append(h('button', { type: 'button', class: 'tile', onclick: () => { if (!answered) { chosen.splice(at, 1); paint(); } } }, jp(tile.t))));
+      clear(bank);
+      data.tiles.filter(t => !chosen.includes(t)).forEach(t => bank.append(h('button', { type: 'button', class: 'tile', onclick: () => { if (!answered) { chosen.push(t); paint(); } } }, jp(t.t))));
+    };
+    paint();
+    host.append(h('div', { class: 'prompt' }, h('div', { class: 'ask' }, 'Build the sentence'), h('div', { class: 'big-en' }, data.prompt)), line, bank, check, after);
+  },
+
+  make(host, step, ctx) {
+    const data = q.build(step);
+    const after = h('div');
+    const box = input({ placeholder: 'in Japanese (kana or romaji)', 'aria-label': 'Your sentence' });
+    const form = h('form', { class: 'typing' }, box, h('button', { class: 'btn primary', type: 'submit' }, 'Check'));
+    let answered = false;
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const given = box.value.trim();
+      if (answered || !given) return;
+      answered = true;
+      box.disabled = true;
+      const correct = matchesJapanese(given, data.accept);
+      speak(plain(data.model));
+      feedback(after, {
+        correct, model: data.model, say: data.model, override: true,
+        note: correct ? null : 'If yours means the same and is correct, use "I was right".',
+        extra: correct ? null : aiWritingButton(data.prompt, given),
+        onContinue: overridden => {
+          const ok = correct || overridden;
+          ctx.grade(data.item.id, 'make', overridden ? 2 : ok ? 3 : 1, 'make');
+          ctx.done({ correct: ok, counted: true });
+        },
+      });
+    });
+    host.append(h('div', { class: 'prompt' }, h('div', { class: 'ask' }, 'Write it in Japanese'), h('div', { class: 'big-en' }, data.prompt)), form, after);
+    box.focus();
+  },
+
+  draw(host, step, ctx) {
+    const it = itemById(step.item);
+    if (state.prefs().noDraw) return ctx.done({ counted: false });
+    const after = h('div');
+    const pad = createPad();
+    const prompt = h('div', { class: 'prompt' });
+    if (step.trace) {
+      prompt.append(h('div', { class: 'ask' }, 'Trace it, in the order shown'), h('div', { class: 'big', lang: 'ja' }, it.jp));
+    } else {
+      prompt.append(
+        h('div', { class: 'ask' }, it.type === 'kanji' ? 'Write the character meaning' : 'Write the kana for'),
+        h('div', { class: 'big-en' }, it.type === 'kanji' ? it.en : it.romaji),
+        it.type === 'kana' ? (sayButton(it.jp) ?? '') : h('div', { class: 'en', lang: 'ja' }, [...it.kun, ...it.on].slice(0, 3).join('、')),
+        /[\u30a1-\u30fc]/.test(it.jp) ? h('div', { class: 'en' }, 'in katakana') : it.type === 'kana' ? h('div', { class: 'en' }, 'in hiragana') : '',
+      );
+    }
+    const replay = h('div', { class: 'replay' });
+    const tools = h('div', { class: 'row' },
+      button('Undo', () => pad.undo(), 'ghost'),
+      button('Clear', () => pad.clear(), 'ghost'),
+    );
+    const check = button('Check', () => {});
+    check.disabled = true;
+    host.append(prompt, pad.el, replay, tools, check, skipRow(ctx, "Can't draw now", 'draw'), after);
+
+    loadStrokes(it.jp).then(paths => {
+      if (!paths) {
+        // No stroke data (offline the first time): show the character and let the learner judge.
+        clear(after).append(h('p', { class: 'note' }, 'Stroke data is not available offline yet. Compare with the model and judge yourself.'));
+        check.disabled = false;
+        check.onclick = () => {
+          check.disabled = true;
+          clear(after).append(h('div', { class: 'huge', lang: 'ja' }, it.jp), h('div', { class: 'row' },
+            button('Mine matched', () => { ctx.grade(it.id, 'write', 3, 'draw'); ctx.done({ correct: true, counted: true }); }),
+            button('It did not', () => { ctx.grade(it.id, 'write', 1, 'draw'); ctx.done({ correct: false, counted: true }); }, 'ghost')));
+        };
+        return;
+      }
+      const ref = paths.map(d => samplePath(d));
+      const show = () => replay.replaceChildren(strokeModel(paths, { animate: true }));
+      if (step.trace) { pad.ghost(paths); show(); tools.append(button('Show order', show, 'ghost')); }
+      check.disabled = false;
+      let answered = false;
+      let tries = 0;
+      check.onclick = () => {
+        if (answered || !pad.strokes().length) return;
+        const result = gradeStrokes(pad.strokes(), ref, { box: pad.box(), strict: state.prefs().strict });
+        const problems = result.issues.map(i => describe(i, ref)).slice(0, 3).join(' ');
+        if (!result.pass && step.trace && tries < 1) {
+          tries++;
+          clear(after).append(h('p', { class: 'note', role: 'status' }, problems + ' Try once more.'));
+          pad.clear();
+          show();
+          return;
+        }
+        answered = true;
+        pad.lock();
+        check.disabled = true;
+        pad.ghost(paths);
+        show();
+        speak(it.type === 'kana' ? it.jp : it.kun[0]?.replace(/[.\-]/g, '') ?? it.on[0] ?? it.jp);
+        const ms = ctx.elapsed();
+        feedback(after, {
+          correct: result.pass, override: true, note: problems || null,
+          onContinue: overridden => {
+            const ok = result.pass || overridden;
+            // A traced copy is practice, not proof of memory.
+            if (!step.trace) ctx.grade(it.id, 'write', overridden ? 2 : rate(ok, ms - 10000), 'draw');
+            ctx.done({ correct: ok, counted: !step.trace });
+          },
+        });
+      };
+    });
+  },
+
+  dictate(host, step, ctx) {
+    const line = unitById(step.unit)?.story?.lines[step.n];
+    const it = step.item ? itemById(step.item) : null;
+    const target = line ? line[1] : it?.jp;
+    if (!target || !canSpeak() || state.prefs().silent) return ctx.done({ counted: false });
+    const after = h('div');
+    const box = input({ placeholder: 'what you heard', 'aria-label': 'What you heard' });
+    const form = h('form', { class: 'typing' }, box, h('button', { class: 'btn primary', type: 'submit' }, 'Check'));
+    let answered = false;
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const given = box.value.trim();
+      if (answered || !given) return;
+      answered = true;
+      box.disabled = true;
+      const correct = matchesJapanese(given, [target]);
+      feedback(after, {
+        correct, model: target, say: target, override: true, note: line ? line[2] : it?.en,
+        onContinue: overridden => {
+          if (it) ctx.grade(it.id, step.skill ?? 'hear', correct || overridden ? (overridden ? 2 : 3) : 1, 'dictate');
+          ctx.done({ correct: correct || overridden, counted: true });
+        },
+      });
+    });
+    const text = plain(target);
+    host.append(
+      h('div', { class: 'prompt' }, h('div', { class: 'ask' }, 'Type what you hear'),
+        h('div', { class: 'row' },
+          button('🔊 Play', () => speak(text), 'ghost'),
+          button('🐢 Slower', () => speak(text, { rate: 0.6 }), 'ghost'))),
+      form, skipRow(ctx, "Can't listen now", 'listen'), after,
+    );
+    speak(text);
+  },
+
+  story(host, step, ctx) {
+    const unit = unitById(step.unit);
+    const story = unit.story;
+    state.see('story:' + unit.id);
+    let stopped = false;
+    const lines = h('ol', { class: 'story' });
+    const listen = step.listen && canSpeak() && !state.prefs().silent;
+    story.lines.forEach(([who, text, en]) => {
+      const translation = h('div', { class: 'en', hidden: true }, en);
+      lines.append(h('li', null,
+        h('button', { type: 'button', class: 'storyline', onclick: () => { translation.hidden = !translation.hidden; } },
+          h('span', { class: 'who' }, who), jp(text)),
+        sayButton(text) ?? '', translation));
+    });
+    const playAll = async () => {
+      for (const [, text] of story.lines) {
+        if (stopped) return;
+        await speak(plain(text));
+      }
+    };
+    const questions = h('div');
+    const showQuestions = () => {
+      stopped = true;
+      const random = rng(step.seed ?? 7);
+      let right = 0, answered = 0;
+      clear(questions).append(h('h3', null, 'Did you get it?'));
+      story.questions.forEach(([question, answer, wrong]) => {
+        const grid = h('div', { class: 'options' });
+        let locked = false;
+        shuffle([answer, ...wrong], random).forEach(label => {
+          const b = h('button', { type: 'button', class: 'option' }, label);
+          b.addEventListener('click', () => {
+            if (locked) return;
+            locked = true;
+            answered++;
+            if (label === answer) right++;
+            b.classList.add(label === answer ? 'right' : 'wrong');
+            [...grid.children].forEach(c => { c.disabled = true; if (c.textContent === answer) c.classList.add('right'); });
+            if (answered === story.questions.length) {
+              lines.hidden = false;
+              const next = button('Continue', () => ctx.done({ correct: right === answered, counted: true, n: answered, ok: right }));
+              questions.append(h('p', null, `${right} of ${answered} right. Tap a line above to see what it means.`), next);
+            }
+          });
+          grid.append(b);
+        });
+        questions.append(h('p', { class: 'q' }, question), grid);
+      });
+    };
+    host.append(h('h2', null, story.title));
+    if (listen) {
+      lines.hidden = true;
+      host.append(
+        h('p', null, 'Listen first, without reading. Then answer.'),
+        h('div', { class: 'row' },
+          button('🔊 Play', () => { stopped = false; playAll(); }),
+          button('Show the text', () => { lines.hidden = false; }, 'ghost')),
+        skipRow(ctx, "Can't listen now", 'listen'),
+      );
+    } else {
+      host.append(h('p', null, 'Read it. Tap a line for its meaning.'));
+    }
+    const ask = button('Questions', () => { ask.hidden = true; showQuestions(); }, 'primary');
+    host.append(lines, ask, questions, reportLink('story:' + unit.id));
+    return () => { stopped = true; };
+  },
+
+  shadow(host, step, ctx) {
+    const line = step.unit ? unitById(step.unit)?.story?.lines[step.n] : null;
+    const it = step.item ? itemById(step.item) : null;
+    const target = line ? line[1] : it?.jp;
+    if (!target) return ctx.done({ counted: false });
+    const text = plain(target);
+    return speakingScreen(host, ctx, {
+      ask: 'Listen, then say it the same way',
+      shown: h('div', null, h('div', { class: text.length > 10 ? 'big long' : 'big' }, jp(target, { ruby: 'always' })), h('div', { class: 'en' }, line ? line[2] : it.en)),
+      target,
+      before: h('div', { class: 'row' },
+        button('🔊 Model', () => speak(text), 'ghost'), button('🐢 Slower', () => speak(text, { rate: 0.6 }), 'ghost')),
+      reveal: false,
+    });
+  },
+
+  talk(host, step, ctx) {
+    const unit = unitById(step.unit);
+    const [en, accept] = unit.talk[step.n];
+    return speakingScreen(host, ctx, {
+      ask: 'Say this in Japanese, out loud',
+      shown: h('div', { class: 'big-en' }, en),
+      target: accept[0],
+      reveal: true,
+    });
+  },
+
+  freewrite(host, step, ctx) {
+    const unit = unitById(step.unit);
+    const [task, example, checks] = unit.prompt;
+    state.see('write:' + unit.id);
+    const box = h('textarea', { rows: '4', lang: 'ja', class: 'answer', 'aria-label': task, placeholder: 'write here' });
+    const after = h('div');
+    const done = button('Compare with a model', () => {
+      if (!box.value.trim()) return toast('Write something first');
+      box.readOnly = true;
+      done.remove();
+      clear(after).append(
+        h('h3', null, 'A model answer'),
+        h('p', null, jp(example), sayButton(example) ?? ''),
+        checks?.length ? h('div', null, h('p', null, 'Check your own:'),
+          h('ul', { class: 'checks' }, checks.map(c => h('li', null, h('label', null, h('input', { type: 'checkbox' }), ' ', c))))) : '',
+        aiWritingButton(task, box.value) ?? '',
+        button('Continue', () => ctx.done({ counted: true, correct: true, ungraded: true })),
+      );
+    });
+    host.append(h('div', { class: 'prompt' }, h('div', { class: 'ask' }, 'Write freely'), h('div', { class: 'big-en' }, task)), box, done, after);
+  },
+
+  speed(host, step, ctx) {
+    const pool = [...course.items.values()].filter(i => ['word', 'kana', 'kanji'].includes(i.type) && srs.mastery(i) > 0.5);
+    const random = rng(step.seed);
+    const label = i => (i.type === 'kana' ? i.romaji : i.en);
+    let left = 45, right = 0, total = 0, timer = null;
+    const area = h('div');
+    const clock = h('div', { class: 'clock' }, '45 s');
+    const stop = () => { clearInterval(timer); timer = null; };
+    const next = () => {
+      const it = pool[Math.floor(random() * pool.length)];
+      const wrong = q.distractors(it, label, 1, random)[0];
+      const opts = shuffle([{ t: label(it), ok: true }, { t: wrong ? label(wrong) : '?', ok: false }], random);
+      clear(area).append(h('div', { class: 'huge' }, jp(it.jp)), h('div', { class: 'options two' }, opts.map(o =>
+        h('button', { type: 'button', class: 'option', onclick: () => { total++; if (o.ok) right++; next(); } }, o.t))));
+    };
+    const finish = () => {
+      stop();
+      const score = Math.max(0, right - (total - right));
+      const best = state.profile()?.best ?? 0;
+      if (score > best) state.setProfile({ best: score });
+      clear(area).append(
+        h('h3', null, `${right} right out of ${total}`),
+        h('p', null, score > best ? 'Your best so far.' : `Your best score is ${best}.`),
+        button('Continue', () => ctx.done({ counted: true, ungraded: true, n: total, ok: right })),
+      );
+    };
+    const start = button('Start', () => {
+      start.remove();
+      next();
+      timer = setInterval(() => {
+        if (document.hidden) return;
+        left--;
+        clock.textContent = `${left} s`;
+        if (left <= 0) finish();
+      }, 1000);
+    });
+    host.append(h('h2', null, 'Speed round'), h('p', null, 'Answer as fast as you can for 45 seconds. Nothing here can hurt your progress.'), clock, area, start);
+    return stop;
+  },
+
+  done(host, step, ctx) {
+    const lesson = course.lessons.get(step.lesson);
+    state.markLesson(step.lesson);
+    host.append(
+      h('div', { class: 'card' }, h('h2', null, 'Lesson done'), h('p', null, lesson.title),
+        h('ul', null, lesson.items.slice(0, 12).map(i => h('li', null, h('span', { lang: 'ja' }, plain(i.jp)), ' ', i.type === 'kana' ? i.romaji : i.en)))),
+      button('Continue', () => ctx.done({ counted: false })),
+    );
+  },
+
+  verdict(host, step, ctx) {
+    const { right, total } = ctx.checkScore();
+    const score = total ? right / total : 0;
+    const passed = total > 0 && score >= 0.8;
+    const unit = unitById(step.unit);
+    if (passed) state.markCheckpoint(step.unit, Math.round(score * 100));
+    host.append(h('div', { class: 'card' },
+      h('h2', null, passed ? 'Unit passed' : 'Not yet'),
+      h('p', null, `${right} of ${total} right (${Math.round(score * 100)}%). Passing takes 80%.`),
+      passed
+        ? h('div', null, h('p', null, 'You can now:'), h('ul', null, (unit.cando ?? []).map(c => h('li', null, c))))
+        : h('p', null, 'What you missed will come back in your reviews. You can try again in your next sitting.'),
+    ), button('Continue', () => ctx.done({ counted: false })));
+  },
+};
+
+// Record, compare, self-rate. Timing is measured; correctness of sounds is only ever a hint.
+function speakingScreen(host, ctx, { ask, shown, target, before, reveal }) {
+  const after = h('div');
+  const text = plain(target);
+  let recording = null;
+  let listening = null;
+  let gone = false;
+  const mic = button('🎙 Record', async () => {
+    if (recording) return finish();
+    try {
+      recording = await record();
+    } catch {
+      toast('The microphone is not available');
+      return;
+    }
+    if (gone) { recording.cancel(); return; }
+    listening = canRecognise() ? recognise() : null;
+    mic.textContent = '⏹ Stop';
+    mic.classList.add('live');
+  });
+  async function finish() {
+    const rec = recording;
+    recording = null;
+    mic.disabled = true;
+    mic.textContent = '🎙 Record';
+    mic.classList.remove('live');
+    const result = await rec.stop();
+    const heard = listening ? await listening.stop() : [];
+    const words = text.replace(/[。、！？\s]/g, '').length;
+    const facts = result.heard
+      ? [`Started after ${(result.latencyMs / 1000).toFixed(1)} s`, `${(result.totalMs / 1000).toFixed(1)} s long`,
+        result.pauses ? `${result.pauses} pause${result.pauses > 1 ? 's' : ''}` : 'no pauses',
+        result.totalMs > 300 ? `about ${(words / (result.totalMs / 1000)).toFixed(1)} characters a second` : null].filter(Boolean)
+      : ['No sound was picked up.'];
+    const match = heard.length ? heard.some(h2 => matchesJapanese(h2, [target])) : null;
+    const done = close => () => ctx.done({ counted: true, ungraded: true, correct: close, fluency: result.heard ? result : null });
+    clear(after).append(
+      reveal ? h('div', null, h('p', null, 'One way to say it:'), h('div', { class: 'big' }, jp(target, { ruby: 'always' })), sayButton(target) ?? '') : '',
+      h('audio', { controls: true, src: result.url }),
+      h('p', { class: 'note' }, facts.join(' · ')),
+      heard.length ? h('p', { class: 'note' }, match ? 'Your phone understood you.' : `Your phone heard: ${heard[0]} (it can be wrong)`) : '',
+      aiSpeechButton(result.blob, target) ?? '',
+      h('p', null, 'Compare the two. How close were you?'),
+      h('div', { class: 'row' }, button('Close', done(true)), button('Not yet', done(false), 'ghost')),
+    );
+    mic.disabled = false;
+  }
+  host.append(
+    h('div', { class: 'prompt' }, h('div', { class: 'ask' }, ask), shown),
+    before ?? '',
+    canRecord() ? mic : h('p', { class: 'note' }, 'This browser cannot record. Say it aloud anyway.'),
+    canRecord() ? '' : button('I said it', () => ctx.done({ counted: true, ungraded: true })),
+    skipRow(ctx, "Can't talk now", 'speak'),
+    after,
+  );
+  return () => { gone = true; recording?.cancel(); };
+}
+
+function leechNote(data) {
+  if (!data.skill || !srs.isLeech(data.item, data.skill)) return null;
+  const mine = state.hook(data.item.id);
+  const box = h('input', { type: 'text', value: mine, placeholder: 'a picture, a sound, a story', 'aria-label': 'Your memory hook', onchange: () => state.setHook(data.item.id, box.value) });
+  return h('label', { class: 'hookbox' }, 'This one keeps slipping. Write your own way to remember it:', box);
+}
+
+function explainButton(data, chosen) {
+  if (!ai.available()) return null;
+  const out = h('div', { class: 'ai' });
+  const b = button('Why?', async () => {
+    b.disabled = true;
+    out.textContent = 'Asking…';
+    const reply = await ai.explain(data, chosen);
+    out.textContent = reply ?? 'No explanation available right now.';
+  }, 'ghost');
+  return h('div', null, b, out);
+}
+
+function aiWritingButton(task, text) {
+  if (!ai.available()) return null;
+  const out = h('div', { class: 'ai' });
+  const b = button('Ask AI to look at it', async () => {
+    b.disabled = true;
+    out.textContent = 'Asking…';
+    showAi(out, await ai.writingFeedback(task, text));
+  }, 'ghost');
+  return h('div', null, b, out);
+}
+
+function aiSpeechButton(blob, target) {
+  if (!ai.available()) return null;
+  const out = h('div', { class: 'ai' });
+  const b = button('Ask AI to listen', async () => {
+    b.disabled = true;
+    out.textContent = 'Listening…';
+    showAi(out, await ai.speechFeedback(blob, plain(target)));
+  }, 'ghost');
+  return h('div', null, b, out);
+}
+
+function showAi(out, reply) {
+  if (!reply) { out.textContent = 'AI feedback is not available right now.'; return; }
+  clear(out).append(
+    h('p', null, h('strong', null, 'AI comment (it can be wrong): '), reply.comment),
+    reply.better ? h('p', null, 'Suggested: ', h('span', { lang: 'ja' }, reply.better)) : '',
+    reply.points?.length ? h('ul', null, reply.points.map(p => h('li', null, p))) : '',
+  );
+}
+
+function reportLink(target) {
+  return h('button', {
+    type: 'button', class: 'link small', onclick: () => {
+      const text = globalThis.prompt('What looks wrong here?');
+      if (text?.trim()) { report('content', { target, text: text.trim() }); toast('Thank you, noted.'); }
+    },
+  }, 'Report a mistake');
+}

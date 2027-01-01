@@ -1,0 +1,88 @@
+{
+ "id": "k5",
+ "title": "Voiced katakana, “is not” and “too”",
+ "cando": ["Read and write the katakana sounds with marks", "Say that something is not something", "Say me too"],
+ "lessons": [
+  {"t": "G in katakana", "notes": ["The two marks and the circle work exactly as they do in hiragana."], "kana": [
+   ["ガ", "ga", "カ with two marks."], ["ギ", "gi", "キ with two marks."], ["グ", "gu", "ク with two marks."], ["ゲ", "ge", "ケ with two marks."], ["ゴ", "go", "コ with two marks."]
+  ]},
+  {"t": "Z and D", "kana": [
+   ["ザ", "za", "サ with two marks."], ["ジ", "ji", "シ with two marks."], ["ズ", "zu", "ス with two marks."], ["ゼ", "ze", "セ with two marks."], ["ゾ", "zo", "ソ with two marks."],
+   ["ダ", "da", "タ with two marks."], ["デ", "de", "テ with two marks."], ["ド", "do", "ト with two marks."]
+  ]},
+  {"t": "B and P", "kana": [
+   ["バ", "ba", "ハ with two marks."], ["ビ", "bi", "ヒ with two marks."], ["ブ", "bu", "フ with two marks."], ["ベ", "be", "ヘ with two marks."], ["ボ", "bo", "ホ with two marks."],
+   ["パ", "pa", "ハ with a circle."], ["ピ", "pi", "ヒ with a circle."], ["プ", "pu", "フ with a circle."], ["ペ", "pe", "ヘ with a circle."], ["ポ", "po", "ホ with a circle."]
+  ]},
+  {"t": "Around town", "words": [
+   ["バス", "bus"], ["ビル", "building"], ["ドア", "door"], ["ポスト", "postbox"], ["デパート", "department store"], ["アルバイト", "part-time job"]
+  ]},
+  {"t": "Food and fun", "words": [
+   ["パン", "bread"], ["ピザ", "pizza"], ["ビール", "beer"], ["テレビ", "television"], ["ゲーム", "game"], ["ダンス", "dancing"]
+  ]},
+  {"t": "Music and more", "words": [
+   ["ギター", "guitar"], ["ピアノ", "piano"], ["バンド", "band"], ["アルバム", "album"], ["ペン", "pen"], ["ドイツ", "Germany"]
+  ]},
+  {"t": "Not, and also", "grammar": [
+   {
+    "id": "janai", "title": "じゃありません: is not", "pattern": "…じゃありません",
+    "explain": [
+     "The polite negative of です is じゃありません. In speech you will also hear じゃないです, which means the same.",
+     "In writing and in formal speech じゃ becomes では."
+    ],
+    "examples": [["わたしは　せんせいじゃありません。", "I am not a teacher."], ["これは　ピザじゃないです。", "This is not pizza."], ["いいえ、がくせいじゃありません。", "No, I am not a student."]],
+    "pick": [
+     ["わたしは　せんせい__。", "じゃありません", ["です", "でした", "ですか"], "I am not a teacher."],
+     ["これは　パン__。", "じゃないです", ["ですね", "ですか", "でした"], "This is not bread."],
+     ["それは　ペン__ありません。", "じゃ", ["の", "も", "か"], "That is not a pen."]
+    ],
+    "build": [
+     [["これ", "は", "ピザ", "じゃありません"], "This is not pizza."],
+     [["あれ", "は", "ポスト", "じゃないです"], "That over there is not a postbox."]
+    ],
+    "make": [
+     ["This is not a pen.", ["これはペンじゃありません", "これはペンじゃないです", "これはペンではありません"]],
+     ["I am not Japanese.", ["にほんじんじゃありません", "わたしはにほんじんじゃありません", "わたしはにほんじんじゃないです", "にほんじんじゃないです"]]
+    ]
+   },
+   {
+    "id": "mo", "title": "も: too, also", "pattern": "…も",
+    "explain": [
+     "も replaces は when the same thing is true of something else.",
+     "はなさんは　がくせいです。けんさんも　がくせいです。 means Hana is a student and Ken is one too."
+    ],
+    "examples": [["わたしも　がくせいです。", "I am a student too."], ["これも　ビールです。", "This is beer too."], ["ピアノも　すきです。", "I like the piano too."]],
+    "pick": [
+     ["はなさんは　がくせいです。けんさん__がくせいです。", "も", ["は", "の", "か"], "Hana is a student. Ken is too."],
+     ["これは　パンです。あれ__パンです。", "も", ["を", "の", "に"], "This is bread. So is that."],
+     ["ギターも　すきです。ピアノ__すきです。", "も", ["じゃ", "の", "か"], "I like the guitar. I like the piano too."]
+    ],
+    "build": [
+     [["けんさん", "も", "がくせい", "です"], "Ken is a student too."],
+     [["それ", "も", "ゲーム", "です", "か"], "Is that a game too?"]
+    ],
+    "make": [
+     ["I am a student too.", ["わたしもがくせいです"]],
+     ["This is a guitar too.", ["これもギターです"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "The album", "lines": [
+  ["Sato", "これは　アルバムです。", "This is an album."],
+  ["Hana", "あ、このピアノ！　てらの　ピアノですか。", "Oh, this piano! Is it the temple's?"],
+  ["Sato", "いいえ、てらじゃありません。がっこうです。", "No, not the temple. The school."],
+  ["Ken", "このギターの　ひとも、ともだちですか。", "Is the one with the guitar your friend too?"],
+  ["Sato", "ええ。バンドでした。", "Yes. We were a band."],
+  ["Hana", "バンド！", "A band!"]
+ ], "questions": [
+  ["Where was the piano?", "At the school", ["At the temple", "In the ramen shop"]],
+  ["What were they?", "A band", ["A dance class", "A football team"]]
+ ]},
+ "talk": [
+  ["I am not a teacher.", ["わたしはせんせいじゃありません", "せんせいじゃありません", "せんせいじゃないです"]],
+  ["Me too.", ["わたしも", "わたしもです"]],
+  ["Is there a bus?", ["バスはありますか"]]
+ ],
+ "prompt": ["Write one thing you are not, and one thing you like too.", "わたしは　せんせいじゃありません。ダンスも　すきです。", ["I used じゃありません or じゃないです", "も took the place of は"]]
+}

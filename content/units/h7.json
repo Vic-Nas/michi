@@ -1,0 +1,39 @@
+{
+ "id": "h7",
+ "title": "The b and p sounds",
+ "cando": ["Read and write the b and p sounds", "Talk about food and drink", "Say good evening and cheers"],
+ "lessons": [
+  {"t": "From h to b", "notes": ["Two marks turn h into b."], "kana": [
+   ["ば", "ba", "は with two marks."], ["び", "bi", "ひ with two marks."], ["ぶ", "bu", "ふ with two marks."], ["べ", "be", "へ with two marks."], ["ぼ", "bo", "ほ with two marks."]
+  ]},
+  {"t": "Words with b", "words": [
+   ["たべる", "to eat"], ["こんばんは", "good evening"], ["かばん", "bag"], ["ぼうし", "hat"], ["ぜんぶ", "all of it"], ["たぶん", "probably"]
+  ]},
+  {"t": "From h to p", "notes": ["A small circle turns h into p. Only the h row can take it."], "kana": [
+   ["ぱ", "pa", "は with a circle."], ["ぴ", "pi", "ひ with a circle."], ["ぷ", "pu", "ふ with a circle."], ["ぺ", "pe", "へ with a circle."], ["ぽ", "po", "ほ with a circle."]
+  ]},
+  {"t": "Words with p", "words": [
+   ["えんぴつ", "pencil"], ["さんぽ", "a walk"], ["かんぱい", "cheers!"], ["しんぱい", "worry"], ["てんぷら", "tempura"], ["ぺこぺこ", "very hungry"]
+  ]},
+  {"t": "At the table", "words": [
+   ["たべもの", "food"], ["のみもの", "a drink"], ["そば", "buckwheat noodles"], ["えび", "prawn"], ["ぶた", "pig"], ["てがみ", "letter (you send)"]
+  ]}
+ ],
+ "story": {"title": "Under the tree", "lines": [
+  ["Hana", "しろい　まる　は、この　き？", "Is the white circle this tree?"],
+  ["Ken", "たぶん。き　の　した　に……かばん？", "Probably. Under the tree... a bag?"],
+  ["Hana", "ふるい　かばん　だ。", "It is an old bag."],
+  ["Ken", "ぜんぶ　みる？", "Shall we look at everything?"],
+  ["Hana", "しんぱい……。でも、みる。", "I am worried... but yes."],
+  ["Ken", "てがみ　と、ぼうし　と、えんぴつ。", "A letter, a hat and a pencil."]
+ ], "questions": [
+  ["Where was the bag?", "Under the tree", ["In the temple", "By the pond"]],
+  ["Which of these was in it?", "A letter", ["A fish", "A key"]]
+ ]},
+ "talk": [
+  ["Good evening.", ["こんばんは"]],
+  ["Shall we eat?", ["たべる"]],
+  ["food and drink", ["たべもの　と　のみもの"]]
+ ],
+ "prompt": ["Write what you would like to have for dinner.", "てんぷら　と　そば", ["The circle and the two marks are not confused", "I used と between two things"]]
+}

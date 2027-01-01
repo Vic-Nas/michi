@@ -1,0 +1,104 @@
+{
+ "id": "n14",
+ "title": "Feelings, health and reasons",
+ "cando": ["Say how you feel and where it hurts", "Give a reason", "Contrast two things and join descriptions"],
+ "lessons": [
+  {"t": "Kanji: health", "kanji": [
+   ["元", "origin", ["ゲン", "ガン"], ["もと"], "Two lines above a pair of legs: the head, where it starts.", ["{元気|げんき}", "well"]],
+   ["病", "illness", ["ビョウ"], ["や"], "A sickbed frame 疒 around someone.", ["{病気|びょうき}", "illness"]],
+   ["院", "institution", ["イン"], [], "A wall 阝 around a finished 完 building.", ["{病院|びょういん}", "hospital"]],
+   ["心", "heart, mind", ["シン"], ["こころ"], "A heart with its beats.", ["{心配|しんぱい}", "worry"]]
+  ]},
+  {"t": "Feeling ill", "words": [
+   ["{病院|びょういん}", "hospital (kanji)"], ["{病気|びょうき}", "illness (kanji)"], ["{薬|くすり}", "medicine"], ["{熱|ねつ}", "fever"], ["{風邪|かぜ}", "a cold"], ["{痛|いた}い", "painful, it hurts"]
+  ]},
+  {"t": "Body and tiredness", "words": [
+   ["{頭|あたま}", "head (kanji)"], ["お{腹|なか}", "stomach"], ["のど", "throat"], ["{疲|つか}れる", "to get tired"], ["{眠|ねむ}い", "sleepy"], ["{早|はや}く", "early, quickly"]
+  ]},
+  {"t": "Feelings", "words": [
+   ["{嬉|うれ}しい", "glad"], ["{悲|かな}しい", "sad"], ["{寂|さび}しい", "lonely"], ["{楽|たの}しい", "fun"], ["{怖|こわ}い", "scary, afraid"], ["{心配|しんぱい}する", "to worry"]
+  ]},
+  {"t": "Because, but, and", "grammar": [
+   {
+    "id": "kara", "title": "…から: because", "pattern": "…から、…",
+    "explain": [
+     "The reason comes first, followed by から, then the result: あたまが{痛|いた}いから、{休|やす}みます.",
+     "どうして asks why, and …からです answers."
+    ],
+    "examples": [["{熱|ねつ}が　あるから、{休|やす}みます。", "I have a fever, so I will rest."], ["どうして　{行|い}きませんか。{雨|あめ}だからです。", "Why are you not going? Because it is raining."], ["{危|あぶ}ないから、{触|さわ}らないで。", "Don't touch, it's dangerous."]],
+    "pick": [
+     ["{眠|ねむ}い__、ねます。", "から", ["まで", "より", "のに を"], "I am sleepy, so I am going to bed."],
+     ["{病気|びょうき}__から、{病院|びょういん}へ　{行|い}きます。", "だ", ["な", "の", "に"], "I am ill, so I am going to the hospital."],
+     ["__{休|やす}みましたか。{風邪|かぜ}でしたから。", "どうして", ["どんな", "いくら", "どれ"], "Why did you take the day off? I had a cold."]
+    ],
+    "build": [
+     [["{疲|つか}れた", "から", "、", "{早|はや}く", "ねます"], "I am tired, so I will go to bed early."],
+     [["{安|やす}い", "から", "、", "これを", "{買|か}います"], "It is cheap, so I will buy this."]
+    ],
+    "make": [
+     ["Why?", ["どうして", "どうしてですか"]],
+     ["It is hot, so please open the window.", ["{暑|あつ}いから、まどをあけてください", "{暑|あつ}いからまどを{開|あ}けてください"]]
+    ]
+   },
+   {
+    "id": "gakedo", "title": "…が and …けど: but", "pattern": "…が／けど",
+    "explain": [
+     "Put が (more formal) or けど (spoken) at the end of the first half to mean but.",
+     "They also soften a lead-in: すみませんが、…, excuse me, but…"
+    ],
+    "examples": [["{高|たか}いですが、いいです。", "It is expensive, but good."], ["{行|い}きたいけど、{時間|じかん}が　ない。", "I want to go, but there is no time."], ["すみませんが、{病院|びょういん}は　どこですか。", "Excuse me, where is the hospital?"]],
+    "pick": [
+     ["{日本語|にほんご}は　むずかしいです__、{楽|たの}しいです。", "が", ["から", "まで", "と"], "Japanese is hard, but fun."],
+     ["{眠|ねむ}い__、まだ　{勉強|べんきょう}する。", "けど", ["から", "より", "まで"], "I am sleepy, but I will study a bit more."],
+     ["すみません__、{薬|くすり}を　ください。", "が", ["を", "の", "に"], "Excuse me, some medicine please."]
+    ],
+    "build": [
+     [["{小|ちい}さい", "けど", "、", "いい", "{店|みせ}です"], "It is small, but a good shop."],
+     [["{頭|あたま}は", "{痛|いた}いです", "が", "、", "{熱|ねつ}は", "ありません"], "My head hurts, but I have no fever."]
+    ],
+    "make": [
+     ["It is expensive, but I want it.", ["{高|たか}いですが、{欲|ほ}しいです", "{高|たか}いけど{欲|ほ}しいです", "{高|たか}いけど{欲|ほ}しい"]]
+    ]
+   },
+   {
+    "id": "kute", "title": "くて and で: joining descriptions", "pattern": "…くて／…で",
+    "explain": [
+     "To join two descriptions, い words change い to くて, and な words and nouns take で.",
+     "いい becomes よくて."
+    ],
+    "examples": [["この　{部屋|へや}は　{広|ひろ}くて、{明|あか}るいです。", "This room is spacious and bright."], ["はるさんは　{元気|げんき}で、おもしろい{人|ひと}です。", "Haru is a lively and funny person."], ["{安|やす}くて　おいしい　{店|みせ}。", "A cheap and tasty place."]],
+    "pick": [
+     ["この　ラーメンは　{安|やす}__、おいしいです。", "くて", ["いで", "で", "いと"], "This ramen is cheap and tasty."],
+     ["{静|しず}か__、いい　まちです。", "で", ["くて", "な", "と"], "It is a quiet, nice town."],
+     ["{天気|てんき}が　__、{暖|あたた}かいです。", "よくて", ["いくて", "いいで", "よいと"], "The weather is good and warm."]
+    ],
+    "build": [
+     [["{新|あたら}しくて", "、", "きれいな", "{病院|びょういん}", "です"], "It is a new, clean hospital."],
+     [["{親切|しんせつ}で", "、", "{明|あか}るい", "{人|ひと}", "です"], "A kind and cheerful person."]
+    ],
+    "make": [
+     ["It is big and new.", ["{大|おお}きくて{新|あたら}しいです"]],
+     ["quiet and pretty", ["{静|しず}かできれい", "{静|しず}かできれいです"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "The letter", "lines": [
+  ["Hana", "さとうさんは　{風邪|かぜ}で、{熱|ねつ}が　あります。{雨|あめ}の　{中|なか}で　{待|ま}ったからです。", "Mr Sato has a cold and a fever, from waiting in the rain."],
+  ["Hana", "さとうさん、{薬|くすり}を　{持|も}って　きました。", "Mr Sato, I brought you medicine."],
+  ["Sato", "ありがとう。……{手紙|てがみ}を　{読|よ}んでください。{目|め}が　{痛|いた}いですから。", "Thank you. Read me the letter, my eyes hurt."],
+  ["Hana", "「けんかを　して、ごめんなさい。{寂|さび}しいけど、わたしは　{歌|うた}いたいから、{行|い}きます。」", "'I am sorry we quarrelled. I will be lonely, but I want to sing, so I am going.'"],
+  ["Hana", "「{五十年|ごじゅうねん}あとの　{夏|なつ}、また　この{木|き}の　{下|した}で。」", "'Fifty years from now, in summer, under this tree again.'"],
+  ["Sato", "……ことしの　{夏|なつ}だ。", "That is this summer."]
+ ], "questions": [
+  ["Why is Sato ill?", "He waited in the rain", ["He ate something bad", "He worked too late"]],
+  ["Why did Haru leave?", "Because Haru wanted to sing", ["Because of illness", "To study at university"]],
+  ["When does the letter say they will meet again?", "This summer", ["Next spring", "In ten years"]]
+ ]},
+ "talk": [
+  ["My head hurts.", ["{頭|あたま}が{痛|いた}いです"]],
+  ["I am tired, so I will rest.", ["{疲|つか}れたから、{休|やす}みます", "{疲|つか}れましたから{休|やす}みます"]],
+  ["I am glad.", ["{嬉|うれ}しいです"]]
+ ],
+ "prompt": ["Explain to a teacher why you cannot come.", "すみませんが、{熱|ねつ}が　あるから、{今日|きょう}は　{休|やす}みます。", ["I gave the reason before から", "I started politely"]]
+}

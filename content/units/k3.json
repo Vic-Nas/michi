@@ -1,0 +1,59 @@
+{
+ "id": "k3",
+ "title": "Katakana h and m, and pointing things out",
+ "cando": ["Read and write ハ to モ", "Point at things: this coffee, that hat", "Order a coffee"],
+ "lessons": [
+  {"t": "H in katakana", "kana": [
+   ["ハ", "ha", "Two lines sliding apart."], ["ヒ", "hi", "A heel in a shoe."], ["フ", "fu", "Half of Mount Fuji."], ["ヘ", "he", "The same hill as へ."], ["ホ", "ho", "A cross with two drops beside it."]
+  ]},
+  {"t": "M in katakana", "kana": [
+   ["マ", "ma", "A tipped cocktail glass."], ["ミ", "mi", "Three lines, as in three mice."], ["ム", "mu", "A flexed muscle."], ["メ", "me", "Two crossed swords."], ["モ", "mo", "も without the hook."]
+  ]},
+  {"t": "Café words", "words": [
+   ["コーヒー", "coffee"], ["ハム", "ham"], ["トマト", "tomato"], ["メモ", "memo, note"], ["マスク", "face mask"], ["ヒーター", "heater"]
+  ]},
+  {"t": "Which one", "words": [
+   ["この", "this (before a noun)"], ["その", "that (before a noun, near you)"], ["あの", "that (over there, before a noun)"], ["どの", "which (before a noun)"], ["おじいさん", "grandfather, old man"], ["いま", "now"]
+  ]},
+  {"t": "This, that, that over there", "grammar": [{
+   "id": "kosoado", "title": "これ・それ・あれ and この・その・あの", "pattern": "これ／この",
+   "explain": [
+    "これ is this (near me), それ is that (near you) and あれ is that over there (far from both). They stand alone.",
+    "この, その and あの must be followed by a noun: このコーヒー, this coffee."
+   ],
+   "examples": [["このコーヒーは　おいしいです。", "This coffee is good."], ["あれは　ハムです。", "That over there is ham."], ["そのぼうしは　いいですね。", "That hat of yours is nice."]],
+   "pick": [
+    ["__コーヒーは　おいしいです。", "この", ["これ", "ここ", "こう"], "This coffee is good."],
+    ["__は　なんですか。", "あれ", ["あの", "あんな", "どの"], "What is that over there?"],
+    ["__ひとは　だれですか。", "あの", ["あれ", "あそこ", "だれ"], "Who is that person over there?"],
+    ["__は　わたしの　メモです。", "それ", ["その", "そんな", "どの"], "That (near you) is my note."]
+   ],
+   "build": [
+    [["この", "トマト", "は", "おいしい", "です"], "This tomato is tasty."],
+    [["あれ", "は", "ハム", "です"], "That over there is ham."],
+    [["どの", "ノート", "です", "か"], "Which notebook is it?"]
+   ],
+   "make": [
+    ["This is coffee.", ["これはコーヒーです"]],
+    ["That hat of yours is nice.", ["そのぼうしはいいですね", "そのぼうしはいいです"]],
+    ["Who is that person over there?", ["あのひとはだれですか"]]
+   ]
+  }]}
+ ],
+ "story": {"title": "Coffee and a name", "lines": [
+  ["Shop", "コーヒーと　トーストです。どうぞ。", "Coffee and toast. Here you are."],
+  ["Hana", "ありがとうございます。このノートの　なまえを　しっていますか。", "Thank you. Do you know the names in this notebook?"],
+  ["Shop", "どれ？　このひとは、あのハムの　みせの　おじいさんです。", "Which? This one is the old man from that ham shop."],
+  ["Ken", "あのみせ？", "That shop over there?"],
+  ["Shop", "ええ。でも、いまは　やすみです。", "Yes. But it is closed now."]
+ ], "questions": [
+  ["Who is one of the names?", "The old man from the ham shop", ["Hana's teacher", "The taxi driver"]],
+  ["Why can they not see him now?", "The shop is closed", ["He is in Tokyo", "It is too late at night"]]
+ ]},
+ "talk": [
+  ["This coffee is tasty.", ["このコーヒーはおいしいです"]],
+  ["What is that over there?", ["あれはなんですか"]],
+  ["That person over there is my friend.", ["あのひとはともだちです", "あのひとはわたしのともだちです"]]
+ ],
+ "prompt": ["Describe two things using この or その.", "このコーヒーは　おいしいです。そのぼうしは　いいですね。", ["A noun follows この and その", "I ended each sentence politely"]]
+}

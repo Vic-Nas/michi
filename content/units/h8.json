@@ -1,0 +1,49 @@
+{
+ "id": "h8",
+ "title": "Combined sounds: kya, shu, cho",
+ "cando": ["Read sounds written with a small ゃ, ゅ or ょ", "Read words for train, tea and today"],
+ "lessons": [
+  {"t": "Kya, sha, cha", "notes": ["A small や, ゆ or よ after an i sound joins it into a single beat: き (ki) plus a small や is きゃ (kya), not ki ya."], "kana": [
+   ["きゃ", "kya", "ki and ya in one beat."], ["きゅ", "kyu", "ki and yu in one beat."], ["きょ", "kyo", "ki and yo in one beat."],
+   ["しゃ", "sha", "shi and ya make sha."], ["しゅ", "shu", "shi and yu make shu."], ["しょ", "sho", "shi and yo make sho."],
+   ["ちゃ", "cha", "chi and ya make cha."], ["ちゅ", "chu", "chi and yu make chu."], ["ちょ", "cho", "chi and yo make cho."]
+  ]},
+  {"t": "Today and travel", "words": [
+   ["おちゃ", "tea"], ["きょう", "today"], ["でんしゃ", "train"], ["じてんしゃ", "bicycle"], ["かいしゃ", "company"], ["しゃしん", "photograph"]
+  ]},
+  {"t": "Nya, hya, mya, rya", "kana": [
+   ["にゃ", "nya", "ni and ya: what a Japanese cat says."], ["にゅ", "nyu", "ni and yu."], ["にょ", "nyo", "ni and yo."],
+   ["ひゃ", "hya", "hi and ya."], ["ひゅ", "hyu", "hi and yu."], ["ひょ", "hyo", "hi and yo."],
+   ["みゃ", "mya", "mi and ya."], ["みゅ", "myu", "mi and yu."], ["みょ", "myo", "mi and yo."],
+   ["りゃ", "rya", "ri and ya."], ["りゅ", "ryu", "ri and yu."], ["りょ", "ryo", "ri and yo."]
+  ]},
+  {"t": "Words with ryo and gyu", "words": [
+   ["りょこう", "travel"], ["りょうり", "cooking"], ["ひゃく", "hundred"], ["ぎゅうにゅう", "milk"], ["びょういん", "hospital"], ["びょうき", "illness"]
+  ]},
+  {"t": "Gya, ja, bya, pya", "notes": ["The marked versions work the same way."], "kana": [
+   ["ぎゃ", "gya", "gi and ya."], ["ぎゅ", "gyu", "gi and yu."], ["ぎょ", "gyo", "gi and yo."],
+   ["じゃ", "ja", "ji and ya make ja."], ["じゅ", "ju", "ji and yu make ju."], ["じょ", "jo", "ji and yo make jo."],
+   ["びゃ", "bya", "bi and ya."], ["びゅ", "byu", "bi and yu."], ["びょ", "byo", "bi and yo."],
+   ["ぴゃ", "pya", "pi and ya."], ["ぴゅ", "pyu", "pi and yu."], ["ぴょ", "pyo", "pi and yo."]
+  ]},
+  {"t": "School and hobbies", "words": [
+   ["じしょ", "dictionary"], ["じゅぎょう", "a class, a lesson"], ["しゅみ", "hobby"], ["きんぎょ", "goldfish"], ["じゃあ", "well then"], ["おきゃくさん", "customer, guest"]
+  ]}
+ ],
+ "story": {"title": "The photograph", "lines": [
+  ["Hana", "てがみ　の　なか　に、しゃしん。", "In the letter, a photograph."],
+  ["Ken", "この　ひと　は　だれ？", "Who is this person?"],
+  ["Hana", "じてんしゃ　と　おんなの　ひと。", "A bicycle and a woman."],
+  ["Ken", "あ、おちゃ　の　みせ　の　ひと　じゃない？", "Oh, isn't that the person from the tea shop?"],
+  ["Hana", "じゃあ、きょう　いこう！", "Then let's go today!"]
+ ], "questions": [
+  ["What was in the letter?", "A photograph", ["A ticket", "A map"]],
+  ["Where does Ken think the person works?", "At a tea shop", ["At a school", "At a hospital"]]
+ ]},
+ "talk": [
+  ["Today is a day off.", ["きょう　は　やすみ"]],
+  ["by train", ["でんしゃ　で"]],
+  ["Tea, please.", ["おちゃ　を　どうぞ", "おちゃ　ください"]]
+ ],
+ "prompt": ["Write how you would travel and where.", "でんしゃ　で　りょこう", ["The small ゃ, ゅ, ょ is clearly small", "I counted it as one beat"]]
+}

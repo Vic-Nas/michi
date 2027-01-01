@@ -1,0 +1,85 @@
+{
+ "id": "n15",
+ "title": "Comparing",
+ "cando": ["Compare two things", "Say which is the best of all", "Talk about places and directions"],
+ "lessons": [
+  {"t": "Kanji: the compass", "kanji": [
+   ["東", "east", ["トウ"], ["ひがし"], "The sun 日 rising behind a tree 木.", ["{東|ひがし}", "east"]],
+   ["西", "west", ["セイ", "サイ"], ["にし"], "A bird settling into its nest at sunset.", ["{西|にし}", "west"]],
+   ["南", "south", ["ナン"], ["みなみ"], "A warm tent with something snug inside.", ["{南|みなみ}", "south"]],
+   ["北", "north", ["ホク"], ["きた"], "Two people back to back, turned from the cold.", ["{北|きた}", "north"]],
+   ["国", "country", ["コク"], ["くに"], "A jewel 玉 kept inside borders.", ["{国|くに}", "country"]]
+  ]},
+  {"t": "Places", "words": [
+   ["{世界|せかい}", "world"], ["{町|まち}", "town (kanji)"], ["{村|むら}", "village"], ["{人口|じんこう}", "population"], ["{京都|きょうと}", "Kyoto"], ["{東京|とうきょう}", "Tokyo (kanji)"]
+  ]},
+  {"t": "Measures", "words": [
+   ["{多|おお}い", "many"], ["{少|すく}ない", "few"], ["{広|ひろ}い", "wide, spacious"], ["{狭|せま}い", "narrow, cramped"], ["{速|はや}い", "fast"], ["{遅|おそ}い", "slow, late"]
+  ]},
+  {"t": "Comparing words", "words": [
+   ["{強|つよ}い", "strong"], ["{弱|よわ}い", "weak"], ["どちら", "which of two"], ["もっと", "more"], ["ずっと", "far more, all along"], ["{同|おな}じ", "the same"]
+  ]},
+  {"t": "より, ほう, いちばん", "grammar": [
+   {
+    "id": "yori", "title": "より and のほうが: more than", "pattern": "AはBより…",
+    "explain": [
+     "AはBより{大|おお}きいです means A is bigger than B. The adjective does not change.",
+     "To answer which, say Aのほうが{大|おお}きいです. The question is AとBとどちらが…ですか."
+    ],
+    "examples": [["{東京|とうきょう}は　{京都|きょうと}より　{大|おお}きいです。", "Tokyo is bigger than Kyoto."], ["いぬと　ねこと　どちらが　{好|す}きですか。", "Which do you like more, dogs or cats?"], ["ねこの　ほうが　{好|す}きです。", "I like cats better."]],
+    "pick": [
+     ["{電車|でんしゃ}は　バス__{速|はや}いです。", "より", ["まで", "から", "ほど も"], "The train is faster than the bus."],
+     ["{海|うみ}と　{山|やま}と__が　{好|す}きですか。", "どちら", ["どんな", "いくら", "どなた"], "Which do you like better, sea or mountains?"],
+     ["{夏|なつ}の__が　{好|す}きです。", "ほう", ["より", "どちら", "いちばん"], "I like summer better."]
+    ],
+    "build": [
+     [["{京都|きょうと}", "は", "{東京|とうきょう}", "より", "{静|しず}か", "です"], "Kyoto is quieter than Tokyo."],
+     [["コーヒー", "の", "ほうが", "{好|す}き", "です"], "I like coffee better."]
+    ],
+    "make": [
+     ["Tokyo is bigger than Kyoto.", ["{東京|とうきょう}は{京都|きょうと}より{大|おお}きいです"]],
+     ["Which is cheaper?", ["どちらが{安|やす}いですか", "どちらのほうが{安|やす}いですか"]]
+    ]
+   },
+   {
+    "id": "ichiban", "title": "いちばん: the most", "pattern": "…の{中|なか}でいちばん",
+    "explain": [
+     "いちばん before an adjective makes it the most of all.",
+     "Name the group with の{中|なか}で. Ask with {何|なに}, だれ, どこ or いつ."
+    ],
+    "examples": [["{果物|くだもの}の　{中|なか}で　りんごが　いちばん　{好|す}きです。", "Of all fruit I like apples best."], ["{世界|せかい}で　いちばん　{高|たか}い　{山|やま}。", "The highest mountain in the world."], ["{一年|いちねん}で　いつが　いちばん　{暑|あつ}いですか。", "When is the hottest time of the year?"]],
+    "pick": [
+     ["クラスの　{中|なか}で　けんさんが　__{速|はや}いです。", "いちばん", ["より", "どちら", "ほう"], "Ken is the fastest in the class."],
+     ["{料理|りょうり}の　{中|なか}__ラーメンが　いちばん　{好|す}きです。", "で", ["に", "を", "へ"], "Of all dishes I like ramen best."],
+     ["{季節|きせつ}の　{中|なか}で　__が　いちばん　{好|す}きですか。", "いつ", ["どちら", "いくら", "どんな"], "Which season do you like best?"]
+    ],
+    "build": [
+     [["この", "{町|まち}で", "いちばん", "{古|ふる}い", "{店|みせ}", "です"], "It is the oldest shop in this town."],
+     [["{何|なに}", "が", "いちばん", "{好|す}き", "です", "か"], "What do you like best?"]
+    ],
+    "make": [
+     ["I like sushi best.", ["すしがいちばん{好|す}きです"]],
+     ["Who is the tallest?", ["だれがいちばん{高|たか}いですか"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "Finding Haru", "lines": [
+  ["Ken", "はるさんは　{東京|とうきょう}に　いますか。", "Is Haru in Tokyo?"],
+  ["Tanaka", "いいえ。{東京|とうきょう}より　{南|みなみ}の、{小|ちい}さい　{島|しま}に　います。", "No. On a small island, south of Tokyo."],
+  ["Tanaka", "{村|むら}の　{学校|がっこう}で　{子|こ}どもに　{歌|うた}を　{教|おし}えています。", "Teaching children to sing at the village school."],
+  ["Hana", "{東京|とうきょう}と　{島|しま}と、どちらが　よかったでしょう。", "I wonder which Haru preferred, Tokyo or the island."],
+  ["Tanaka", "{手紙|てがみ}に　{書|か}いて　ありましたよ。「{大|おお}きい　ステージより、{小|ちい}さい　{教室|きょうしつ}の　ほうが　いい」。", "A letter said: 'A small classroom is better than a big stage.'"],
+  ["Ken", "じゃ、いちばん　{大切|たいせつ}な　コンサートに　{呼|よ}びましょう。", "Then let's invite Haru to the most important concert of all."]
+ ], "questions": [
+  ["Where is Haru?", "On a small island south of Tokyo", ["In central Tokyo", "In Kyoto"]],
+  ["What does Haru do now?", "Teaches children to sing", ["Runs a cafe", "Sings on television"]],
+  ["What does Haru prefer?", "A small classroom", ["A big stage", "A quiet temple"]]
+ ]},
+ "talk": [
+  ["Which do you like better, tea or coffee?", ["おちゃとコーヒーとどちらが{好|す}きですか"]],
+  ["I like tea better.", ["おちゃのほうが{好|す}きです"]],
+  ["This is the best.", ["これがいちばんいいです"]]
+ ],
+ "prompt": ["Compare two places you know and name your favourite.", "わたしの　{町|まち}は　{東京|とうきょう}より　{小|ちい}さいです。でも、わたしの　{町|まち}が　いちばん　{好|す}きです。", ["より follows the thing compared against", "I used いちばん for the favourite"]]
+}

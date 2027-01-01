@@ -1,0 +1,90 @@
+{
+ "id": "n12",
+ "title": "May I? Rules and requests not to",
+ "cando": ["Ask for permission", "Understand and state simple rules", "Ask someone not to do something"],
+ "lessons": [
+  {"t": "Kanji: people and signs", "kanji": [
+   ["立", "stand", ["リツ"], ["た"], "A person standing on the ground.", ["{立|た}つ", "to stand"]],
+   ["止", "stop", ["シ"], ["と", "や"], "A footprint that has stopped.", ["{止|と}まる", "to stop"]],
+   ["男", "man", ["ダン", "ナン"], ["おとこ"], "Strength 力 in the rice field 田.", ["{男|おとこ}の{人|ひと}", "man"]],
+   ["女", "woman", ["ジョ", "ニョ"], ["おんな"], "A figure kneeling gracefully.", ["{女|おんな}の{人|ひと}", "woman"]],
+   ["子", "child", ["シ", "ス"], ["こ"], "A baby with arms held out.", ["{子|こ}ども", "child"]]
+  ]},
+  {"t": "Actions and rules", "words": [
+   ["{吸|す}う", "to breathe in, to smoke"], ["{止|と}まる", "to stop"], ["{入|はい}る", "to enter"], ["{出|で}る", "to leave, go out"], ["{触|さわ}る", "to touch"], ["{忘|わす}れる", "to forget"]
+  ]},
+  {"t": "Careful", "words": [
+   ["{走|はし}る", "to run"], ["{掘|ほ}る", "to dig"], ["たばこ", "tobacco, cigarette"], ["{禁止|きんし}", "forbidden"], ["{危|あぶ}ない", "dangerous, watch out"], ["{大丈夫|だいじょうぶ}", "all right, safe"]
+  ]},
+  {"t": "Places with rules", "words": [
+   ["{駐車場|ちゅうしゃじょう}", "car park"], ["{美術館|びじゅつかん}", "art museum"], ["{規則|きそく}", "rule"], ["{静|しず}かに", "quietly"], ["だめ", "no good, not allowed"], ["お{寺|てら}", "temple (polite)"]
+  ]},
+  {"t": "The ない form", "notes": [
+   "Group 2: drop る, add ない (たべない). Group 3: しない and こない.",
+   "Group 1: change the last u sound to a, then add ない (のむ, のまない). A final う becomes わ: つかう, つかわない. The verb ある becomes just ない."
+  ], "grammar": [
+   {
+    "id": "temoii", "title": "…てもいい and …てはいけない", "pattern": "…てもいいですか",
+    "explain": [
+     "て form plus もいいですか asks may I. Answer はい、どうぞ, or すみません、ちょっと…….",
+     "て form plus はいけません states that something is not allowed. It is firm, so it suits rules."
+    ],
+    "examples": [["{写真|しゃしん}を　{撮|と}ってもいいですか。", "May I take a photo?"], ["ここで　たばこを　{吸|す}ってはいけません。", "You must not smoke here."], ["{入|はい}ってもいいですよ。", "You may come in."]],
+    "pick": [
+     ["この　いすに　{座|すわ}って__ですか。", "もいい", ["はいい", "からいい", "がいい と"], "May I sit on this chair?"],
+     ["{美術館|びじゅつかん}で　{走|はし}っては__。", "いけません", ["いいです", "ください", "ほしいです"], "You must not run in the museum."],
+     ["ペンを　__もいいですか。", "{使|つか}って", ["{使|つか}いて", "{使|つか}て", "{使|つか}んで"], "May I use the pen?"]
+    ],
+    "build": [
+     [["ここ", "に", "{車|くるま}", "を", "{止|と}めて", "はいけません"], "You must not park here."],
+     [["まど", "を", "あけて", "も", "いいですか"], "May I open the window?"]
+    ],
+    "make": [
+     ["May I take a photo?", ["{写真|しゃしん}を{撮|と}ってもいいですか"]],
+     ["May I go in?", ["{入|はい}ってもいいですか"]],
+     ["You must not touch.", ["{触|さわ}ってはいけません"]]
+    ]
+   },
+   {
+    "id": "naidekudasai", "title": "…ないでください: please do not", "pattern": "…ないでください",
+    "explain": [
+     "The ない form plus でください asks someone not to do something.",
+     "It is softer than てはいけません."
+    ],
+    "examples": [["ここで　{写真|しゃしん}を　{撮|と}らないでください。", "Please do not take photos here."], ["{忘|わす}れないでください。", "Please do not forget."], ["{心配|しんぱい}しないでください。", "Please do not worry."]],
+    "pick": [
+     ["この{木|き}を　__でください。", "{触|さわ}らない", ["{触|さわ}りない", "{触|さわ}るない", "{触|さわ}ない"], "Please do not touch this tree."],
+     ["ここで　たばこを　__でください。", "{吸|す}わない", ["{吸|す}あない", "{吸|す}うない", "{吸|す}いない"], "Please do not smoke here."],
+     ["どうぞ　{心配|しんぱい}__でください。", "しない", ["すない", "せない", "するない"], "Please do not worry."]
+    ],
+    "build": [
+     [["わたし", "を", "{忘|わす}れないで", "ください"], "Please do not forget me."],
+     [["{中|なか}に", "{入|はい}らないで", "ください"], "Please do not go inside."]
+    ],
+    "make": [
+     ["Please do not forget.", ["{忘|わす}れないでください"]],
+     ["Please do not run.", ["{走|はし}らないでください"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "Under the cherry tree", "lines": [
+  ["Hana", "すみません。さくらの　{下|した}を　{掘|ほ}ってもいいですか。", "Excuse me. May we dig under the cherry tree?"],
+  ["Priest", "{掘|ほ}ってはいけません。……でも、あの　{石|いし}は　{大丈夫|だいじょうぶ}ですよ。", "You may not dig. But that stone is fine to move."],
+  ["Ken", "{石|いし}の　{下|した}に　はこが　あります！", "There is a box under the stone!"],
+  ["Priest", "{木|き}の　ねに　{触|さわ}らないでください。", "Please do not touch the roots."],
+  ["Sato", "あけても　いいですか。", "May I open it?"],
+  ["Hana", "もちろんです。さとうさんの　はこですから。", "Of course. It is your box."],
+  ["Sato", "……{手紙|てがみ}です。はるの　じです。", "A letter. In Haru's handwriting."]
+ ], "questions": [
+  ["What does the priest forbid?", "Digging under the tree", ["Taking photos", "Coming into the temple"]],
+  ["Where is the box?", "Under a stone", ["In the pond", "Behind the bell"]],
+  ["What is inside?", "A letter from Haru", ["Old money", "Another tape"]]
+ ]},
+ "talk": [
+  ["May I sit here?", ["ここに{座|すわ}ってもいいですか"]],
+  ["Please do not open it.", ["あけないでください", "{開|あ}けないでください"]],
+  ["It's all right.", ["{大丈夫|だいじょうぶ}です"]]
+ ],
+ "prompt": ["Write one thing you may do and one you must not do somewhere you know.", "{図書館|としょかん}で　{本|ほん}を　{読|よ}んでもいいです。でも、{食|た}べてはいけません。", ["Permission uses てもいい", "A rule uses てはいけません"]]
+}

@@ -1,0 +1,233 @@
+// The owner page: who is learning, what breaks, how much of the free allowance is used, and
+// the few switches that apply to everyone. The database rules decide who may read this; the
+// page itself holds no secret.
+
+import { h, clear, toast, dayKey, DAY } from './util.js';
+import * as cloud from './cloud.js';
+import * as content from './content.js';
+import { DEFAULTS } from './ai.js';
+import { plain } from './kana.js';
+
+const root = document.getElementById('app');
+const USERS_SHOWN = 500;
+const EVENTS_SHOWN = 100;
+// Free plan allowance per day, and what one active learner writes on a normal day.
+const FREE_WRITES = 20000;
+const WRITES_PER_LEARNER = 50;
+
+const page = (...kids) => clear(root).append(h('div', null, h('h1', null, 'Michi owner page'), ...kids));
+const card = (title, ...kids) => h('section', { class: 'card' }, h('h2', null, title), ...kids);
+const stat = (value, label) => h('div', { class: 'stat' }, h('strong', null, String(value)), h('small', null, label));
+const table = (head, rows) => h('div', { class: 'scroll' }, h('table', null,
+  h('thead', null, h('tr', null, head.map(t => h('th', null, t)))),
+  h('tbody', null, rows.map(cells => h('tr', null, cells.map(c => h('td', { class: typeof c === 'number' ? 'num' : '' }, c)))))));
+
+const date = t => (t ? dayKey(t) : '');
+const millis = at => at?.toMillis?.() ?? 0;
+
+function parse(json) {
+  try {
+    return JSON.parse(json) ?? {};
+  } catch {
+    return { text: String(json) };
+  }
+}
+
+function itemName(id) {
+  const it = content.course.items?.get(id);
+  return it ? `${plain(it.jp)} (${it.type === 'kana' ? it.romaji : it.en})` : id;
+}
+
+async function overview() {
+  const { store, F } = cloud.firestore();
+  const users = F.collection(store, 'users');
+  const [total, snap] = await Promise.all([
+    F.getCountFromServer(users),
+    F.getDocs(F.query(users, F.orderBy('lastActive', 'desc'), F.limit(USERS_SHOWN))),
+  ]);
+  return { total: total.data().count, people: snap.docs.map(d => ({ uid: d.id, ...d.data() })) };
+}
+
+async function events() {
+  const { store, F } = cloud.firestore();
+  const snap = await F.getDocs(F.query(F.collection(store, 'events'), F.orderBy('at', 'desc'), F.limit(EVENTS_SHOWN)));
+  return snap.docs.map(d => ({ id: d.id, ref: d.ref, ...d.data(), body: parse(d.data().data) }));
+}
+
+async function aiUse() {
+  const days = Array.from({ length: 14 }, (_, i) => dayKey(Date.now() - i * DAY));
+  return Promise.all(days.map(async day => ({
+    day,
+    calls: await cloud.usage('ai-' + day),
+    failed: await cloud.usage('aifail-' + day),
+  })));
+}
+
+function learnerCards({ total, people }) {
+  const now = Date.now();
+  const active = days => people.filter(p => now - p.lastActive < days * DAY).length;
+  const joined = days => people.filter(p => now - p.createdAt < days * DAY).length;
+  const week = people.reduce((s, p) => s + (p.minutes7 ?? 0), 0);
+  const daily = active(1);
+  const capacity = Math.floor(FREE_WRITES / WRITES_PER_LEARNER);
+
+  const stages = new Map();
+  people.forEach(p => stages.set(p.stage, (stages.get(p.stage) ?? 0) + 1));
+  const weak = new Map();
+  people.forEach(p => (p.weak ?? []).forEach(id => weak.set(id, (weak.get(id) ?? 0) + 1)));
+
+  return [
+    card('Growth',
+      h('div', { class: 'stats' },
+        stat(total, 'learners'), stat(joined(7), 'joined this week'), stat(joined(30), 'joined this month')),
+      h('div', { class: 'stats' },
+        stat(daily, 'active today'), stat(active(7), 'active this week'), stat(active(30), 'active this month')),
+      h('div', { class: 'stats' },
+        stat(Math.round(week / 60), 'hours studied this week'),
+        stat(people.filter(p => p.reminder?.on).length, 'use reminders'),
+        stat(people.filter(p => p.holiday).length, 'on holiday')),
+      total > people.length ? h('p', { class: 'note' }, `Figures other than the total cover the ${people.length} most recent learners.`) : null,
+    ),
+    card('Room left on the free plan',
+      h('p', null, `About ${capacity} learners a day fit the free database allowance. Today: ${daily}.`),
+      h('progress', { max: capacity, value: Math.min(daily, capacity) }),
+      daily > capacity * 0.6 ? h('p', { class: 'warn' }, 'Getting close. Beyond the limit, syncing pauses until the next day. Learners keep working on their phones.') : null,
+    ),
+    card('Where learners are',
+      table(['Stage', 'Learners'], [...stages].sort((a, b) => a[0] - b[0]).map(([stage, n]) => [`Stage ${stage}`, n]))),
+    card('Hardest items',
+      h('p', { class: 'note' }, 'Items that many learners are struggling with may need a better explanation.'),
+      table(['Item', 'Learners'], [...weak].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([id, n]) => [itemName(id), n]))),
+    card('Learners',
+      table(['Name', 'Email', 'Joined', 'Last seen', 'Minutes, 7 days', 'Minutes, all', 'Days', 'Unit', 'Version'],
+        people.map(p => [p.name, p.email, date(p.createdAt), date(p.lastActive), p.minutes7, p.minutesTotal, p.activeDays, p.unit, p.version]))),
+  ];
+}
+
+function eventCard(title, note, list, columns, cells) {
+  const section = card(title, h('p', { class: 'note' }, note));
+  if (!list.length) {
+    section.append(h('p', null, 'Nothing.'));
+    return section;
+  }
+  const { F } = cloud.firestore();
+  section.append(table([...columns, ''], list.map(e => {
+    const remove = h('button', {
+      type: 'button', class: 'link small', onclick: async () => {
+        try {
+          await F.deleteDoc(e.ref);
+          remove.closest('tr').remove();
+        } catch {
+          toast('Could not remove it');
+        }
+      },
+    }, 'Done');
+    return [...cells(e), remove];
+  })));
+  return section;
+}
+
+function eventCards(list) {
+  const of = kind => list.filter(e => e.kind === kind);
+  return [
+    eventCard('Mistakes reported in the course', 'Written by learners from the lesson screens.', of('content'),
+      ['When', 'Where', 'What they wrote'],
+      e => [date(millis(e.at)), itemName(String(e.body.target ?? '')), String(e.body.text ?? '')]),
+    eventCard('App errors', 'Crashes caught on learners’ phones.', of('error'),
+      ['When', 'Error', 'Place', 'Version', 'Device'],
+      e => [date(millis(e.at)), String(e.body.message ?? ''), String(e.body.where ?? ''), String(e.body.version ?? ''), String(e.body.agent ?? '')]),
+    eventCard('AI failures', 'When a model stops answering, edit the model list below.', of('ai'),
+      ['When', 'Message'],
+      e => [date(millis(e.at)), String(e.body.message ?? '')]),
+  ];
+}
+
+function aiCard(days) {
+  const failing = days.slice(0, 3).reduce((s, d) => s + d.failed, 0);
+  return card('AI use',
+    failing > 5 ? h('p', { class: 'warn' }, 'Several failures lately. A model may have been renamed or a limit lowered.') : null,
+    table(['Day', 'Requests', 'Failed'], days.map(d => [d.day, d.calls, d.failed])));
+}
+
+async function settingsCard() {
+  const { store, F } = cloud.firestore();
+  const ref = F.doc(store, 'config', 'app');
+  const snap = await F.getDoc(ref);
+  const saved = snap.exists() ? snap.data() : {};
+  const ai = { ...DEFAULTS, ...(saved.ai ?? {}) };
+
+  const enabled = h('input', { type: 'checkbox', checked: ai.enabled });
+  const models = h('input', { type: 'text', value: ai.models.join(', ') });
+  const perUser = h('input', { type: 'number', min: 0, max: 1000, value: ai.perUser });
+  const global = h('input', { type: 'number', min: 0, max: 100000, value: ai.global });
+  const banner = h('input', { type: 'text', maxLength: 300, value: saved.banner ?? '' });
+  const field = (label, input) => h('label', { class: 'field' }, h('span', null, label), input);
+
+  return card('Settings for everyone',
+    field('AI is on', enabled),
+    field('Models, best first', models),
+    field('AI requests per learner per day', perUser),
+    field('AI requests in all per day', global),
+    field('Message shown to everyone', banner),
+    h('p', { class: 'note' }, 'Phones pick up changes the next time the app is opened.'),
+    h('button', {
+      type: 'button', class: 'btn', onclick: async () => {
+        const names = models.value.split(',').map(s => s.trim()).filter(Boolean);
+        if (!names.length) return toast('List at least one model');
+        try {
+          await F.setDoc(ref, {
+            ai: {
+              enabled: enabled.checked,
+              models: names,
+              perUser: Math.max(0, Number(perUser.value) || 0),
+              global: Math.max(0, Number(global.value) || 0),
+            },
+            banner: banner.value.trim(),
+          });
+          toast('Saved');
+        } catch {
+          toast('Saving did not work');
+        }
+      },
+    }, 'Save'));
+}
+
+async function render(user) {
+  if (!user) {
+    return page(h('p', null, 'Sign in with the account that runs this copy of Michi.'),
+      h('button', { type: 'button', class: 'btn', onclick: () => cloud.signIn().catch(() => toast('Sign-in did not work')) }, 'Sign in with Google'));
+  }
+  const out = h('button', { type: 'button', class: 'btn ghost', onclick: () => cloud.signOut() }, 'Sign out');
+  if (!(await cloud.isOwner())) {
+    return page(
+      h('p', null, `Signed in as ${user.email}. This account is not the owner.`),
+      h('p', null, 'To make it the owner, add a document to the “admins” collection in the Firebase console, named:'),
+      h('p', null, h('code', null, user.uid)),
+      out);
+  }
+  page(h('p', null, 'Loading…'));
+  const part = async (title, build) => {
+    try {
+      return await build();
+    } catch (err) {
+      console.warn(title, err);
+      return [card(title, h('p', { class: 'warn' }, 'Could not load this part.'))];
+    }
+  };
+  const parts = await Promise.all([
+    part('Learners', async () => learnerCards(await overview())),
+    part('Reports', async () => eventCards(await events())),
+    part('AI use', async () => [aiCard(await aiUse())]),
+    part('Settings for everyone', async () => [await settingsCard()]),
+  ]);
+  page(h('p', null, h('a', { href: './' }, 'Back to the course')), ...parts.flat(), out);
+}
+
+async function boot() {
+  if (!cloud.configured()) return page(h('p', null, 'This copy of the app has no online services set up.'));
+  await content.load().catch(err => console.warn('Course', err));
+  cloud.onUser(render);
+  if (!(await cloud.start({ learner: false }))) page(h('p', null, 'The online service could not be reached.'));
+}
+
+boot();

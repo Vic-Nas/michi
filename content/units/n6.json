@@ -1,0 +1,87 @@
+{
+ "id": "n6",
+ "title": "Describing things",
+ "cando": ["Describe people, places and things", "Say something was not, or used to be", "Say very and not very"],
+ "lessons": [
+  {"t": "Kanji: qualities", "kanji": [
+   ["高", "high, expensive", ["コウ"], ["たか"], "A tall tower with a roof and a door.", ["{高|たか}い", "high, expensive"]],
+   ["安", "cheap, at ease", ["アン"], ["やす"], "A woman 女 under a roof: at ease, and going cheap.", ["{安|やす}い", "cheap"]],
+   ["新", "new", ["シン"], ["あたら"], "Wood freshly cut with an axe 斤.", ["{新|あたら}しい", "new"]],
+   ["古", "old", ["コ"], ["ふる"], "Ten 十 mouths 口: a story ten generations old.", ["{古|ふる}い", "old"]],
+   ["白", "white", ["ハク"], ["しろ"], "The sun with one ray: white light.", ["{白|しろ}い", "white"]],
+   ["長", "long, chief", ["チョウ"], ["なが"], "Long hair streaming.", ["{長|なが}い", "long"]]
+  ]},
+  {"t": "Looks and weather", "words": [
+   ["{短|みじか}い", "short"], ["{黒|くろ}い", "black (kanji)"], ["{暑|あつ}い", "hot (weather)"], ["{寒|さむ}い", "cold (weather)"], ["{明|あか}るい", "bright, cheerful"], ["{暗|くら}い", "dark"]
+  ]},
+  {"t": "な words", "notes": ["These describing words behave like nouns and take な before a noun."], "words": [
+   ["{静|しず}か", "quiet"], ["にぎやか", "lively, busy"], ["{有名|ゆうめい}", "famous"], ["{便利|べんり}", "convenient"], ["{暇|ひま}", "free, not busy"], ["きれい{好|ず}き", "tidy by nature"]
+  ]},
+  {"t": "How much so", "words": [
+   ["とても", "very"], ["あまり", "not very (with a negative)"], ["{少|すこ}し", "a little (kanji)"], ["どんな", "what kind of"], ["{全然|ぜんぜん}", "not at all"], ["{本当|ほんとう}に", "really"]
+  ]},
+  {"t": "Two kinds of adjective", "grammar": [
+   {
+    "id": "ikeiyoushi", "title": "い-adjectives: くない and かった", "pattern": "…くないです",
+    "explain": [
+     "Adjectives ending in い change their ending themselves. Not: drop い and add くない. Was: drop い and add かった. Was not: くなかった.",
+     "Add です to stay polite. いい is irregular: よくない, よかった."
+    ],
+    "examples": [["この{本|ほん}は　{高|たか}くないです。", "This book is not expensive."], ["{昨日|きのう}は　{暑|あつ}かったです。", "It was hot yesterday."], ["{天気|てんき}は　よくなかったです。", "The weather was not good."]],
+    "pick": [
+     ["この　くるまは　{新|あたら}し__です。", "くない", ["じゃない", "ではない", "ない"], "This car is not new."],
+     ["{昨日|きのう}は　{寒|さむ}__です。", "かった", ["いでした", "くた", "でした"], "It was cold yesterday."],
+     ["えいがは　__です。", "よかった", ["いかった", "いいでした", "よいでした"], "The film was good."]
+    ],
+    "build": [
+     [["この", "みせは", "あまり", "{高|たか}くないです"], "This shop is not very expensive."],
+     [["{新|あたら}しい", "{車|くるま}", "を", "{買|か}いました"], "I bought a new car."]
+    ],
+    "make": [
+     ["It is not cold.", ["{寒|さむ}くないです", "{寒|さむ}くありません"]],
+     ["It was very hot.", ["とても{暑|あつ}かったです"]],
+     ["an old temple", ["{古|ふる}いてら", "{古|ふる}い{寺|てら}"]]
+    ]
+   },
+   {
+    "id": "nakeiyoushi", "title": "な-adjectives", "pattern": "…な＋noun",
+    "explain": [
+     "な-adjectives put な before a noun: {静|しず}かなまち, a quiet town.",
+     "At the end of a sentence they work like nouns: {静|しず}かです, {静|しず}かじゃありません, {静|しず}かでした."
+    ],
+    "examples": [["ここは　{静|しず}かな　まちです。", "This is a quiet town."], ["あの{人|ひと}は　{有名|ゆうめい}じゃありません。", "That person is not famous."], ["まつりは　にぎやかでした。", "The festival was lively."]],
+    "pick": [
+     ["{静|しず}か__まちです。", "な", ["の", "い", "に"], "It is a quiet town."],
+     ["この　いえは　{便利|べんり}__ありません。", "じゃ", ["く", "な", "の"], "This house is not convenient."],
+     ["{昨日|きのう}は　{暇|ひま}__。", "でした", ["かったです", "いでした", "なでした"], "I was free yesterday."]
+    ],
+    "build": [
+     [["{有名|ゆうめい}", "な", "{歌|うた}", "です"], "It is a famous song."],
+     [["まち", "は", "あまり", "にぎやかじゃありません"], "The town is not very lively."]
+    ],
+    "make": [
+     ["It is a quiet room.", ["{静|しず}かな{部屋|へや}です"]],
+     ["It is not convenient.", ["{便利|べんり}じゃありません", "{便利|べんり}じゃないです", "{便利|べんり}ではありません"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "Midori's house", "lines": [
+  ["Hana", "{古|ふる}い　いえですね。でも、とても　きれいです。", "What an old house. But very pretty."],
+  ["Midori", "いらっしゃい。{暑|あつ}かったでしょう。", "Welcome. It must have been hot."],
+  ["Ken", "ここは　{静|しず}かな　ところですね。", "This is a quiet spot."],
+  ["Midori", "ええ。{冬|ふゆ}は　{寒|さむ}いですが、{静|しず}かです。", "Yes. Winters are cold, but it is peaceful."],
+  ["Hana", "はるさんは　どんな　{人|ひと}でしたか。", "What kind of person was Haru?"],
+  ["Midori", "{明|あか}るい　{人|ひと}でした。{声|こえ}が　とても　きれいでした。{長|なが}い　かみで、いつも　{白|しろ}い　シャツでした。", "A cheerful person, with a beautiful voice, long hair and always a white shirt."]
+ ], "questions": [
+  ["What is Midori's house like?", "Old but pretty", ["New and big", "Small and dark"]],
+  ["What was Haru like?", "Cheerful with a beautiful voice", ["Quiet and shy", "Famous and busy"]],
+  ["What did Haru always wear?", "A white shirt", ["A black hat", "A blue sweater"]]
+ ]},
+ "talk": [
+  ["It is a big house.", ["{大|おお}きいいえです", "{大|おお}きいうちです"]],
+  ["It was not expensive.", ["{高|たか}くなかったです", "{高|たか}くありませんでした"]],
+  ["What kind of town is it?", ["どんなまちですか"]]
+ ],
+ "prompt": ["Describe your town in three sentences.", "わたしの　まちは　{小|ちい}さいです。{静|しず}かな　まちです。あまり　にぎやかじゃありません。", ["い words lose い before くない", "な words take な before a noun"]]
+}

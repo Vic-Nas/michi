@@ -1,0 +1,48 @@
+{
+ "id": "h2",
+ "title": "The s and t sounds",
+ "cando": ["Read and write さ to と", "Read すし, and ask if something is tasty", "Say what is high, small or hot"],
+ "lessons": [
+  {"t": "The s sounds", "notes": ["One sound breaks the pattern: si does not exist in Japanese. You say shi."], "kana": [
+   ["さ", "sa", "Like き with a tooth missing."],
+   ["し", "shi", "A fishing hook. She went fishing."],
+   ["す", "su", "A swing with a loop in the rope: soo much fun."],
+   ["せ", "se", "A mouth with one tooth, saying say."],
+   ["そ", "so", "A zigzag of sewing thread."]
+  ]},
+  {"t": "Words with s", "words": [
+   ["すし", "sushi"], ["あさ", "morning"], ["いす", "chair"], ["さけ", "salmon"], ["せき", "seat"], ["おいしい", "tasty"]
+  ]},
+  {"t": "The t sounds", "notes": ["Two sounds break the pattern here: chi (not ti) and tsu (not tu)."], "kana": [
+   ["た", "ta", "The letters t and a squeezed together."],
+   ["ち", "chi", "Looks like a 5, and a cheerleader counting."],
+   ["つ", "tsu", "One curling wave: a tsunami."],
+   ["て", "te", "A hand reaching out. て also means hand."],
+   ["と", "to", "A toe with a splinter in it."]
+  ]},
+  {"t": "Words with t", "words": [
+   ["て", "hand"], ["くち", "mouth"], ["つき", "moon"], ["うた", "song"], ["くつ", "shoes"], ["たこ", "octopus"]
+  ]},
+  {"t": "Where and how", "words": [
+   ["そと", "outside"], ["した", "under"], ["あした", "tomorrow"], ["たかい", "high, expensive"], ["ちいさい", "small"], ["あつい", "hot"]
+  ]}
+ ],
+ "story": {"title": "Sushi", "lines": [
+  ["Ken", "すし！", "Sushi!"],
+  ["Hana", "おいしい？", "Is it good?"],
+  ["Ken", "おいしい！　たこ、おいしい。", "Delicious! The octopus is good."],
+  ["Hana", "たかい？", "Is it expensive?"],
+  ["Ken", "た、たかい……。", "E... expensive."],
+  ["Hana", "あした、そと？　いえ？", "Tomorrow, out or at home?"],
+  ["Ken", "いえ。", "At home."]
+ ], "questions": [
+  ["Which part does Ken praise?", "The octopus", ["The salmon", "The egg"]],
+  ["Where will they be tomorrow?", "At home", ["At the station", "Outside"]]
+ ]},
+ "talk": [
+  ["tasty sushi", ["おいしい　すし"]],
+  ["a small chair", ["ちいさい　いす"]],
+  ["expensive shoes", ["たかい　くつ"]]
+ ],
+ "prompt": ["Write two things you can eat and one thing you can wear.", "すし、さけ、くつ", ["し and つ face the right way", "I wrote さ and き differently"]]
+}

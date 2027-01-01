@@ -1,0 +1,90 @@
+{
+ "id": "n4",
+ "title": "Where things are",
+ "cando": ["Say what there is and where", "Describe positions: on, under, inside, next to", "Talk about people and animals that are somewhere"],
+ "lessons": [
+  {"t": "Kanji: position and size", "kanji": [
+   ["上", "up, above", ["ジョウ"], ["うえ"], "A mark above the line.", ["{上|うえ}", "above"]],
+   ["下", "down, below", ["カ", "ゲ"], ["した", "くだ"], "A mark below the line.", ["{下|した}", "under"]],
+   ["中", "middle, inside", ["チュウ"], ["なか"], "A line straight through the middle of a box.", ["{中|なか}", "inside"]],
+   ["外", "outside", ["ガイ"], ["そと"], "Evening 夕 and a fortune stick 卜: done outside at night.", ["{外|そと}", "outside"]],
+   ["人", "person", ["ジン", "ニン"], ["ひと"], "Two legs walking.", ["この{人|ひと}", "this person"]],
+   ["大", "big", ["ダイ", "タイ"], ["おお"], "A person with arms stretched wide.", ["{大|おお}きい", "big"]],
+   ["小", "small", ["ショウ"], ["ちい", "こ"], "Something split into small crumbs.", ["{小|ちい}さい", "small"]]
+  ]},
+  {"t": "Positions", "words": [
+   ["{前|まえ}", "in front"], ["{後|うし}ろ", "behind"], ["{隣|となり}", "next to"], ["{近|ちか}く", "nearby"], ["{右|みぎ}", "right side"], ["{左|ひだり}", "left side"]
+  ]},
+  {"t": "In a room", "words": [
+   ["{部屋|へや}", "room"], ["{机|つくえ}", "desk"], ["{椅子|いす}", "chair (kanji)"], ["{箱|はこ}", "box"], ["テーブル", "table"], ["テープ", "tape"]
+  ]},
+  {"t": "In town", "words": [
+   ["{公園|こうえん}", "park"], ["{郵便局|ゆうびんきょく}", "post office"], ["{大学|だいがく}", "university"], ["{男|おとこ}の{人|ひと}", "man"], ["{女|おんな}の{人|ひと}", "woman"], ["{子|こ}ども", "child"]
+  ]},
+  {"t": "There is", "grammar": [
+   {
+    "id": "arimasu", "title": "あります and います: there is", "pattern": "…があります／います",
+    "explain": [
+     "あります is for things and plants. います is for people and animals.",
+     "To say where, put the place first with に: {部屋|へや}にねこがいます, there is a cat in the room."
+    ],
+    "examples": [["{机|つくえ}の　{上|うえ}に　{本|ほん}が　あります。", "There is a book on the desk."], ["{公園|こうえん}に　{子|こ}どもが　います。", "There are children in the park."], ["ねこは　いすの　{下|した}に　います。", "The cat is under the chair."]],
+    "pick": [
+     ["{公園|こうえん}に　いぬが__。", "います", ["あります", "です", "します"], "There is a dog in the park."],
+     ["はこの　{中|なか}に　テープが__。", "あります", ["います", "です か", "いきます"], "There is a tape in the box."],
+     ["{部屋|へや}__ねこが　います。", "に", ["を", "で", "から"], "There is a cat in the room."],
+     ["いすの　__に　かばんが　あります。", "{下|した}", ["{下|しも}いの", "{下|げ}", "{下|か}"], "There is a bag under the chair."]
+    ],
+    "build": [
+     [["{机|つくえ}", "の", "{上|うえ}", "に", "{本|ほん}が", "あります"], "There is a book on the desk."],
+     [["ねこは", "{外|そと}", "に", "います"], "The cat is outside."]
+    ],
+    "make": [
+     ["There is a cat in the room.", ["{部屋|へや}にねこがいます", "{部屋|へや}に{猫|ねこ}がいます"]],
+     ["Where is the post office?", ["{郵便局|ゆうびんきょく}はどこですか", "{郵便局|ゆうびんきょく}はどこにありますか"]],
+     ["It is in front of the station.", ["えきの{前|まえ}にあります", "{駅|えき}の{前|まえ}です"]]
+    ]
+   },
+   {
+    "id": "toya", "title": "と and や: listing things", "pattern": "AとB／AやB",
+    "explain": [
+     "と joins nouns into a complete list: a pen and a book, and nothing else.",
+     "や gives examples: things like a pen and a book, among others."
+    ],
+    "examples": [["{本|ほん}と　ペンが　あります。", "There is a book and a pen."], ["はこに　てがみや　しゃしんが　あります。", "In the box are letters, photos and so on."], ["ねこと　いぬが　います。", "There is a cat and a dog."]],
+    "pick": [
+     ["つくえの　うえに　ペン__ノートが　あります。それだけです。", "と", ["や", "も", "の"], "There is a pen and a notebook on the desk. That is all."],
+     ["まちには　てら__{公園|こうえん}などが　あります。", "や", ["と", "に", "を"], "The town has temples, parks and so on."],
+     ["{男|おとこ}の{人|ひと}__{女|おんな}の{人|ひと}が　います。", "と", ["で", "を", "へ"], "There is a man and a woman."]
+    ],
+    "build": [
+     [["はこに", "てがみ", "や", "しゃしんが", "あります"], "In the box are letters, photos and so on."],
+     [["ねこ", "と", "いぬが", "います"], "There is a cat and a dog."]
+    ],
+    "make": [
+     ["a book and a pen", ["{本|ほん}とペン"]],
+     ["There is a dog and a cat.", ["いぬとねこがいます", "ねこといぬがいます"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "The box under the bed", "lines": [
+  ["Ken", "さとうさんの　{部屋|へや}は　{小|ちい}さいですね。", "Mr Sato's room is small."],
+  ["Hana", "ベッドの　{下|した}に　はこが　あります。", "There is a box under the bed."],
+  ["Ken", "はこの　{中|なか}に　{何|なに}が　ありますか。", "What is in the box?"],
+  ["Hana", "テープや　てがみが　あります。", "There are tapes, letters and so on."],
+  ["Sato", "……それは、はるの　テープです。", "Those are Haru's tapes."],
+  ["Hana", "はるさんは　{今|いま}、どこに　いますか。", "Where is Haru now?"],
+  ["Sato", "わかりません。みどりさんが　しっています。{海|うみ}の　{近|ちか}くに　います。", "I don't know. Midori knows. She lives near the sea."]
+ ], "questions": [
+  ["Where is the box?", "Under the bed", ["On the desk", "Behind the chair"]],
+  ["Whose tapes are they?", "Haru's", ["Sato's", "Midori's"]],
+  ["Who might know where Haru is?", "Midori, who lives near the sea", ["The teacher", "The man at the ham shop"]]
+ ]},
+ "talk": [
+  ["There is a book on the table.", ["テーブルの{上|うえ}に{本|ほん}があります"]],
+  ["Where is the park?", ["{公園|こうえん}はどこですか", "{公園|こうえん}はどこにありますか"]],
+  ["The child is next to the dog.", ["{子|こ}どもはいぬの{隣|となり}にいます"]]
+ ],
+ "prompt": ["Describe your room in three sentences.", "{部屋|へや}に　{机|つくえ}が　あります。{机|つくえ}の　{上|うえ}に　{本|ほん}が　あります。ねこは　いません。", ["あります for things, います for living beings", "Place, then の, then the position word, then に"]]
+}

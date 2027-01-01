@@ -1,0 +1,99 @@
+{
+ "id": "n1",
+ "title": "Numbers and the time",
+ "cando": ["Read the kanji for numbers", "Ask and tell the time", "Say from when until when"],
+ "lessons": [
+  {"t": "Kanji: one to five", "notes": [
+   "Kanji carry meaning. Most have two kinds of reading: an on reading, borrowed long ago from Chinese and common in compounds, and a kun reading, the native Japanese word.",
+   "Do not memorise reading lists. You will meet each reading inside real words."
+  ], "kanji": [
+   ["一", "one", ["イチ"], ["ひと"], "One line: one.", ["{一|ひと}つ", "one thing"]],
+   ["二", "two", ["ニ"], ["ふた"], "Two lines: two.", ["{二|ふた}つ", "two things"]],
+   ["三", "three", ["サン"], ["みっ"], "Three lines: three.", ["{三|みっ}つ", "three things"]],
+   ["四", "four", ["シ"], ["よん", "よっ"], "A window with two curtains: four sides.", ["{四|よん}", "four"]],
+   ["五", "five", ["ゴ"], ["いつ"], "A squared-off number 5.", ["{五|ご}", "five"]]
+  ]},
+  {"t": "Kanji: six to ten", "kanji": [
+   ["六", "six", ["ロク"], ["むっ"], "A lid over two legs.", ["{六|ろく}", "six"]],
+   ["七", "seven", ["シチ"], ["なな"], "A 7 turned upside down and crossed.", ["{七|なな}", "seven"]],
+   ["八", "eight", ["ハチ"], ["やっ"], "Two strokes spreading like the sides of a mountain.", ["{八|はち}", "eight"]],
+   ["九", "nine", ["キュウ", "ク"], ["ここの"], "A person bent over, almost at ten.", ["{九|きゅう}", "nine"]],
+   ["十", "ten", ["ジュウ"], ["とお"], "A cross: ten fingers crossed.", ["{十|じゅう}", "ten"]]
+  ]},
+  {"t": "Kanji: time", "kanji": [
+   ["百", "hundred", ["ヒャク"], [], "One line over 白 (white): a hundred blank pages.", ["{百|ひゃく}", "one hundred"]],
+   ["時", "time, o'clock", ["ジ"], ["とき"], "The sun 日 by a temple 寺: the temple bell tells the time.", ["{三時|さんじ}", "three o'clock"]],
+   ["分", "minute, part", ["フン", "ブン"], ["わ"], "A blade 刀 splitting something 八: a part, a minute.", ["{五分|ごふん}", "five minutes"]],
+   ["半", "half", ["ハン"], ["なか"], "Something cut down the middle.", ["{一時半|いちじはん}", "half past one"]]
+  ]},
+  {"t": "Around the clock", "words": [
+   ["{何時|なんじ}", "what time"], ["{午前|ごぜん}", "a.m., morning"], ["{午後|ごご}", "p.m., afternoon"], ["{朝|あさ}ご{飯|はん}", "breakfast"], ["{昼|ひる}ご{飯|はん}", "lunch"], ["{晩|ばん}ご{飯|はん}", "dinner"]
+  ]},
+  {"t": "Beginning and end", "words": [
+   ["{起|お}きる", "to get up"], ["{寝|ね}る", "to go to sleep"], ["{始|はじ}まる", "to begin"], ["{終|お}わる", "to end"], ["{仕事|しごと}", "work, job"], ["ごろ", "around (a time)"]
+  ]},
+  {"t": "Time and range", "grammar": [
+   {
+    "id": "jikan", "title": "Telling the time", "pattern": "…{時|じ}です",
+    "explain": [
+     "Say the number, then じ for o'clock. Add はん for half past, or the minutes with ふん or ぷん.",
+     "Three readings are special: 4 o'clock is よじ, 7 o'clock is しちじ and 9 o'clock is くじ."
+    ],
+    "examples": [["いま　{何時|なんじ}ですか。", "What time is it now?"], ["{三時半|さんじはん}です。", "It is half past three."], ["{午後|ごご}　{四時|よじ}です。", "It is 4 p.m."]],
+    "pick": [
+     ["いま__ですか。", "{何時|なんじ}", ["{何|なに}", "だれ", "どこ"], "What time is it now?"],
+     ["{四時|__}です。", "よじ", ["よんじ", "しじ", "よっじ"], "It is four o'clock."],
+     ["{九時|__}です。", "くじ", ["きゅうじ", "ここのじ", "くうじ"], "It is nine o'clock."]
+    ],
+    "build": [
+     [["いま", "{何時|なんじ}", "です", "か"], "What time is it now?"],
+     [["{午前|ごぜん}", "{七時|しちじ}", "です"], "It is 7 a.m."]
+    ],
+    "make": [
+     ["What time is it?", ["{何時|なんじ}ですか", "いま{何時|なんじ}ですか"]],
+     ["It is half past five.", ["{五時半|ごじはん}です"]],
+     ["It is ten o'clock.", ["{十時|じゅうじ}です"]]
+    ]
+   },
+   {
+    "id": "karamade", "title": "から and まで: from and until", "pattern": "…から…まで",
+    "explain": [
+     "から follows the starting point and まで follows the end point. Both work for time and for places.",
+     "You can use one without the other."
+    ],
+    "examples": [["{仕事|しごと}は　{九時|くじ}から　{五時|ごじ}までです。", "Work is from nine to five."], ["みせは　{何時|なんじ}までですか。", "Until what time is the shop open?"], ["えきから　いえまで。", "From the station to home."]],
+    "pick": [
+     ["{仕事|しごと}は　{九時|くじ}__{五時|ごじ}までです。", "から", ["まで", "へ", "の"], "Work is from nine to five."],
+     ["みせは　{八時|はちじ}__です。{八時|はちじ}に{終|お}わります。", "まで", ["から", "を", "と"], "The shop is open until eight."],
+     ["{一時|いちじ}から　{二時|にじ}__ねます。", "まで", ["から", "の", "は"], "I sleep from one to two."]
+    ],
+    "build": [
+     [["みせは", "{十時|じゅうじ}", "から", "です"], "The shop opens from ten."],
+     [["えき", "から", "いえ", "まで"], "From the station to home."]
+    ],
+    "make": [
+     ["Work is from nine to five.", ["{仕事|しごと}は{九時|くじ}から{五時|ごじ}までです"]],
+     ["Until what time is it?", ["{何時|なんじ}までですか"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "Come at seven", "lines": [
+  ["Hana", "さとうさん、バンドの　はなしを　ききたいです。", "Mr Sato, I want to hear about the band."],
+  ["Sato", "いいですよ。でも、いまは　{仕事|しごと}です。", "All right. But I am working now."],
+  ["Ken", "{仕事|しごと}は　{何時|なんじ}までですか。", "Until what time do you work?"],
+  ["Sato", "{六時半|ろくじはん}までです。", "Until half past six."],
+  ["Sato", "あした、{七時|しちじ}に　てらへ　きてください。", "Come to the temple tomorrow at seven."],
+  ["Hana", "{午前|ごぜん}の　{七時|しちじ}ですか。", "Seven in the morning?"],
+  ["Sato", "いいえ、{午後|ごご}です。", "No, in the evening."]
+ ], "questions": [
+  ["Until when does Sato work?", "Half past six", ["Seven o'clock", "Nine o'clock"]],
+  ["When should they come to the temple?", "Tomorrow at 7 p.m.", ["Tomorrow at 7 a.m.", "Today at half past six"]]
+ ]},
+ "talk": [
+  ["What time is it now?", ["いま{何時|なんじ}ですか"]],
+  ["It is three o'clock.", ["{三時|さんじ}です"]],
+  ["From Monday until when?", ["いつからいつまでですか"]]
+ ],
+ "prompt": ["Say when your work or study starts and ends.", "{仕事|しごと}は　{九時|くじ}から　{六時|ろくじ}までです。", ["I used から for the start and まで for the end", "I checked よじ, しちじ and くじ"]]
+}

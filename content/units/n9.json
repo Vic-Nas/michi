@@ -1,0 +1,68 @@
+{
+ "id": "n9",
+ "title": "Shopping and counting",
+ "cando": ["Count people, flat things, long things and books", "Read prices in yen", "Get through buying something in a shop"],
+ "lessons": [
+  {"t": "Kanji: at the shop", "kanji": [
+   ["円", "yen, circle", ["エン"], ["まる"], "A bank window with a counter.", ["{百円|ひゃくえん}", "100 yen"]],
+   ["店", "shop", ["テン"], ["みせ"], "A roof 广 with goods set out under it.", ["{店|みせ}", "shop"]],
+   ["買", "buy", ["バイ"], ["か"], "A net 罒 over shells 貝. Shells were once money.", ["{買|か}う", "to buy"]],
+   ["本", "book, origin", ["ホン"], ["もと"], "A tree 木 with its root marked: the source.", ["{本|ほん}", "book"]],
+   ["千", "thousand", ["セン"], ["ち"], "A ten 十 with an extra stroke on top.", ["{千円|せんえん}", "1,000 yen"]],
+   ["万", "ten thousand", ["マン", "バン"], [], "A compact sign standing for ten thousand.", ["{一万円|いちまんえん}", "10,000 yen"]]
+  ]},
+  {"t": "Buying", "words": [
+   ["{売|う}る", "to sell"], ["{払|はら}う", "to pay"], ["{値段|ねだん}", "price"], ["お{金|かね}", "money"], ["{財布|さいふ}", "wallet"], ["おつり", "change"]
+  ]},
+  {"t": "Counting people and sheets", "words": [
+   ["{一人|ひとり}", "one person"], ["{二人|ふたり}", "two people"], ["{三人|さんにん}", "three people"], ["{一枚|いちまい}", "one sheet, one flat thing"], ["{一冊|いっさつ}", "one book"], ["いくつ", "how many"]
+  ]},
+  {"t": "Counting long things", "notes": ["The sound of a counter shifts with the number: いっぽん, にほん, さんぼん."], "words": [
+   ["{一本|いっぽん}", "one long thing"], ["{二本|にほん}", "two long things"], ["{三本|さんぼん}", "three long things"], ["{他|ほか}に", "besides, else"], ["{傘|かさ}", "umbrella"], ["{袋|ふくろ}", "bag (shopping)"]
+  ]},
+  {"t": "Counters", "grammar": [
+   {
+    "id": "counters", "title": "Counters go after the particle", "pattern": "…を{二|ふた}つ",
+    "explain": [
+     "The number and its counter usually come after the noun and its particle: りんごを{三|みっ}つ{買|か}いました.",
+     "Use つ for things without a special counter, up to ten; {人|にん} for people; まい for flat things; ほん for long things; さつ for books."
+    ],
+    "examples": [["きってを　{二枚|にまい}　ください。", "Two stamps, please."], ["{学生|がくせい}が　{三人|さんにん}　います。", "There are three students."], ["ペンを　{五本|ごほん}　{買|か}いました。", "I bought five pens."]],
+    "pick": [
+     ["{切符|きっぷ}を　{二|に}__{買|か}いました。", "まい", ["ほん", "にん", "さつ"], "I bought two tickets."],
+     ["かさを　__　ください。", "{一本|いっぽん}", ["{一枚|いちまい}", "{一冊|いっさつ}", "{一人|ひとり}"], "One umbrella, please."],
+     ["{本|ほん}が　{三|さん}__　あります。", "さつ", ["ぼん", "まい", "にん"], "There are three books."],
+     ["{子|こ}どもが　__　います。", "{二人|ふたり}", ["{二|ふた}つ", "{二本|にほん}", "{二枚|にまい}"], "There are two children."]
+    ],
+    "build": [
+     [["りんご", "を", "{三|みっ}つ", "ください"], "Three apples, please."],
+     [["{店|みせ}", "に", "{人|ひと}が", "{五人|ごにん}", "います"], "There are five people in the shop."]
+    ],
+    "make": [
+     ["Two stamps, please.", ["きってを{二枚|にまい}ください", "{切手|きって}を{二枚|にまい}ください"]],
+     ["How many people are there?", ["{何人|なんにん}いますか"]],
+     ["I bought three umbrellas.", ["かさを{三本|さんぼん}{買|か}いました", "{傘|かさ}を{三本|さんぼん}{買|か}いました"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "Strings and a notice", "lines": [
+  ["Ken", "ギターの　げんを　{六本|ろっぽん}　ください。", "Six guitar strings, please."],
+  ["Shop", "はい。{全部|ぜんぶ}で　{千二百円|せんにひゃくえん}です。", "Certainly. That is 1,200 yen altogether."],
+  ["Hana", "コンサートの　かみも　{欲|ほ}しいです。{百枚|ひゃくまい}。", "I also want paper for the concert notices. A hundred sheets."],
+  ["Shop", "{百枚|ひゃくまい}で　{八百円|はっぴゃくえん}です。", "A hundred sheets cost 800 yen."],
+  ["Ken", "{財布|さいふ}に　{千円|せんえん}しか　ありません。", "I only have 1,000 yen in my wallet."],
+  ["Hana", "わたしが　{払|はら}います。", "I'll pay."],
+  ["Shop", "コンサート？　{一枚|いちまい}　{店|みせ}に　はりましょう。", "A concert? Let's put one up in the shop."]
+ ], "questions": [
+  ["How many strings does Ken buy?", "Six", ["Three", "Twelve"]],
+  ["How much is the paper?", "800 yen", ["1,200 yen", "1,000 yen"]],
+  ["What does the shopkeeper offer?", "To put up a notice", ["A discount", "To play the drums"]]
+ ]},
+ "talk": [
+  ["How much is it altogether?", ["{全部|ぜんぶ}でいくらですか"]],
+  ["One of these, please.", ["これを{一|ひと}つください", "これ{一|ひと}つください", "これを{一|ひと}つおねがいします"]],
+  ["There are two of us.", ["{二人|ふたり}です"]]
+ ],
+ "prompt": ["Write what you bought and how many.", "{本|ほん}を　{二冊|にさつ}と　ペンを　{三本|さんぼん}　{買|か}いました。", ["The counter fits the kind of thing", "The number comes after を"]]
+}

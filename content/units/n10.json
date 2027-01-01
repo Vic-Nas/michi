@@ -1,0 +1,92 @@
+{
+ "id": "n10",
+ "title": "The て form: please do",
+ "cando": ["Form the て form of any verb", "Ask someone politely to do something", "Link several actions in one sentence"],
+ "lessons": [
+  {"t": "Kanji: words and senses", "kanji": [
+   ["話", "talk", ["ワ"], ["はな", "はなし"], "Words 言 coming off a tongue 舌.", ["{話|はな}す", "to speak"]],
+   ["言", "say", ["ゲン", "ゴン"], ["い", "こと"], "Lines of sound leaving a mouth.", ["{言|い}う", "to say"]],
+   ["語", "language, word", ["ゴ"], ["かた"], "The words 言 that I 吾 speak.", ["{日本語|にほんご}", "Japanese language"]],
+   ["手", "hand", ["シュ"], ["て"], "A hand with its fingers.", ["{手|て}", "hand"]],
+   ["口", "mouth", ["コウ"], ["くち"], "An open mouth.", ["{入口|いりぐち}", "entrance"]],
+   ["目", "eye", ["モク"], ["め"], "An eye turned on its end.", ["{目|め}", "eye"]],
+   ["耳", "ear", ["ジ"], ["みみ"], "An ear with its lobe.", ["{耳|みみ}", "ear"]]
+  ]},
+  {"t": "Things you ask people to do", "words": [
+   ["{言|い}う", "to say"], ["{教|おし}える", "to teach, tell"], ["{開|あ}ける", "to open"], ["{閉|し}める", "to close"], ["{取|と}る", "to take, pick up"], ["{置|お}く", "to put down"]
+  ]},
+  {"t": "More requests", "words": [
+   ["{座|すわ}る", "to sit"], ["{立|た}つ", "to stand"], ["{見|み}せる", "to show"], ["{呼|よ}ぶ", "to call"], ["{使|つか}う", "to use"], ["{手伝|てつだ}う", "to help"]
+  ]},
+  {"t": "Language", "words": [
+   ["{言葉|ことば}", "word, language"], ["{日本語|にほんご}", "Japanese (language)"], ["{英語|えいご}", "English"], ["もう{一度|いちど}", "once more"], ["ゆっくり", "slowly"], ["すぐ", "right away"]
+  ]},
+  {"t": "Making the て form", "notes": [
+   "Group 2 (食べる): drop る, add て. Group 3: して and きて.",
+   "Group 1 depends on the last sound: う, つ, る become って. む, ぶ, ぬ become んで. く becomes いて and ぐ becomes いで. す becomes して. One exception: いく becomes いって."
+  ], "grammar": [
+   {
+    "id": "tekudasai", "title": "…てください: please do", "pattern": "…てください",
+    "explain": [
+     "The て form plus ください is a polite request: {待|ま}ってください, please wait.",
+     "To a friend, the て form alone is enough."
+    ],
+    "examples": [["ゆっくり　{話|はな}してください。", "Please speak slowly."], ["もう{一度|いちど}　{言|い}ってください。", "Please say that again."], ["まどを　あけてください。", "Please open the window."]],
+    "pick": [
+     ["ちょっと　__ください。", "{待|ま}って", ["{待|ま}ちて", "{待|ま}て", "{待|ま}んで"], "Please wait a moment."],
+     ["この　{本|ほん}を　__ください。", "{読|よ}んで", ["{読|よ}みて", "{読|よ}って", "{読|よ}いて"], "Please read this book."],
+     ["なまえを　__ください。", "{書|か}いて", ["{書|か}って", "{書|か}きて", "{書|か}んで"], "Please write your name."],
+     ["こちらに　__ください。", "{来|き}て", ["{来|く}て", "{来|こ}て", "{来|き}って"], "Please come this way."]
+    ],
+    "build": [
+     [["もう{一度|いちど}", "{言|い}って", "ください"], "Please say it once more."],
+     [["{日本語|にほんご}", "を", "{教|おし}えて", "ください"], "Please teach me Japanese."]
+    ],
+    "make": [
+     ["Please wait.", ["{待|ま}ってください", "ちょっと{待|ま}ってください"]],
+     ["Please speak slowly.", ["ゆっくり{話|はな}してください"]],
+     ["Please show me the photo.", ["{写真|しゃしん}を{見|み}せてください"]]
+    ]
+   },
+   {
+    "id": "teconnect", "title": "て joins actions", "pattern": "…て、…",
+    "explain": [
+     "Use the て form to chain actions in order: {起|お}きて、コーヒーをのみます, I get up and have coffee.",
+     "Only the last verb shows the time and the politeness."
+    ],
+    "examples": [["{朝|あさ}　おきて、{朝|あさ}ごはんを　{食|た}べました。", "I got up and ate breakfast."], ["{駅|えき}へ　{行|い}って、{切符|きっぷ}を　{買|か}います。", "I will go to the station and buy a ticket."], ["{座|すわ}って　{話|はな}しましょう。", "Let's sit and talk."]],
+    "pick": [
+     ["うちに　{帰|かえ}__、ねました。", "って", ["りて", "るて", "んで"], "I went home and slept."],
+     ["{本|ほん}を　{読|よ}__、ねます。", "んで", ["みて", "って", "いて"], "I read and then sleep."],
+     ["{勉強|べんきょう}__、テレビを　{見|み}ます。", "して", ["すて", "するて", "しって"], "I study and then watch television."]
+    ],
+    "build": [
+     [["おきて", "、", "コーヒー", "を", "のみます"], "I get up and drink coffee."],
+     [["{店|みせ}へ", "{行|い}って", "、", "パンを", "{買|か}いました"], "I went to the shop and bought bread."]
+    ],
+    "make": [
+     ["I went home and ate.", ["うちに{帰|かえ}って{食|た}べました", "うちへ{帰|かえ}って{食|た}べました"]],
+     ["Let's sit and rest.", ["{座|すわ}って{休|やす}みましょう"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "Haru's voice", "lines": [
+  ["Midori", "この　テープを　{聞|き}いてください。", "Please listen to this tape."],
+  ["Hana", "きれいな　こえ……。もう{一度|いちど}　{聞|き}かせてください。", "What a lovely voice... Please let me hear it again."],
+  ["Ken", "さいごに　{何|なに}か　{言|い}っています。", "Haru says something at the end."],
+  ["Midori", "よく　{聞|き}いて。「さくらの　{木|き}の　{下|した}を　{見|み}て」。", "Listen closely: 'Look under the cherry tree.'"],
+  ["Hana", "てらの　さくらですね。あの　{白|しろ}い　まる！", "The temple's cherry tree. The white circle!"],
+  ["Ken", "さとうさんに　{電話|でんわ}して、てらへ　{行|い}きましょう。", "Let's phone Mr Sato and go to the temple."]
+ ], "questions": [
+  ["What is on the tape?", "Haru singing and a message", ["A radio programme", "Midori playing alone"]],
+  ["What does the message say?", "Look under the cherry tree", ["Come to Tokyo", "Wait at the station"]],
+  ["What does the white circle mark?", "The temple's cherry tree", ["The pond", "The ham shop"]]
+ ]},
+ "talk": [
+  ["Please say it again.", ["もう{一度|いちど}{言|い}ってください", "もう{一度|いちど}おねがいします"]],
+  ["Please help me.", ["{手伝|てつだ}ってください"]],
+  ["Please speak in Japanese.", ["{日本語|にほんご}で{話|はな}してください"]]
+ ],
+ "prompt": ["Ask someone for two things politely.", "ゆっくり　{話|はな}してください。{名前|なまえ}を　{書|か}いてください。", ["Each verb is in the て form", "I ended with ください"]]
+}

@@ -1,0 +1,113 @@
+// Starts the app: loads the learner's data and the course, then shows the screen in the address.
+
+import { h, clear, toast } from './util.js';
+import * as state from './state.js';
+import * as content from './content.js';
+import * as cloud from './cloud.js';
+import * as ai from './ai.js';
+import * as db from './db.js';
+import { watchErrors } from './report.js';
+import { VERSION } from './config.js';
+import { show as today } from './views/today.js';
+import { show as sitting } from './views/sitting.js';
+import { show as courseView, showUnit } from './views/course.js';
+import { show as progress } from './views/progress.js';
+import { show as settings, showAbout } from './views/settings.js';
+import { show as welcome } from './views/onboarding.js';
+
+const ROUTES = { today, sitting, course: courseView, unit: showUnit, progress, settings, about: showAbout, welcome };
+const TABS = [['today', '☀', 'Today'], ['course', '道', 'Road'], ['progress', '▤', 'Progress'], ['settings', '⚙', 'Settings']];
+
+const app = { banner: '', install: null, applyTheme };
+const root = document.getElementById('app');
+const nav = document.getElementById('tabs');
+let cleanup = null;
+
+function applyTheme() {
+  const prefs = state.prefs();
+  const doc = document.documentElement;
+  if (prefs.theme === 'auto') delete doc.dataset.theme;
+  else doc.dataset.theme = prefs.theme;
+  doc.style.fontSize = `${Math.round(prefs.textScale * 100)}%`;
+}
+
+export function go(route, param) {
+  const hash = `#${route}${param ? '/' + encodeURIComponent(param) : ''}`;
+  if (location.hash === hash) render();
+  else location.hash = hash;
+}
+
+function render() {
+  cleanup?.();
+  cleanup = null;
+  let [route, param] = location.hash.slice(1).split('/');
+  if (!ROUTES[route]) route = 'today';
+  if (!state.profile()?.onboarded && route !== 'about') route = 'welcome';
+  param = param ? decodeURIComponent(param) : undefined;
+  const chromeless = route === 'sitting' || route === 'welcome';
+  nav.hidden = chromeless;
+  for (const a of nav.children) {
+    const on = a.dataset.route === (route === 'unit' ? 'course' : route === 'about' ? 'settings' : route);
+    a.classList.toggle('on', on);
+    if (on) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  scrollTo(0, 0);
+  try {
+    const result = ROUTES[route](root, { go, param, app });
+    if (typeof result === 'function') cleanup = result;
+  } catch (err) {
+    console.error(err);
+    clear(root).append(h('p', null, 'Something went wrong on this screen.'), h('button', { class: 'btn', onclick: () => go('today') }, 'Back'));
+    setTimeout(() => { throw err; });
+  }
+}
+
+async function loadBanner() {
+  try {
+    const config = await cloud.getConfig();
+    if (!config) return;
+    app.banner = typeof config.banner === 'string' ? config.banner.slice(0, 300) : '';
+    await ai.refreshConfig();
+    if (app.banner && (location.hash === '' || location.hash === '#today')) render();
+  } catch (err) {
+    console.warn('Settings from the server', err);
+  }
+}
+
+async function boot() {
+  watchErrors(VERSION);
+  clear(nav).append(...TABS.map(([route, icon, label]) => h('a', { href: '#' + route, dataset: { route } }, h('span', { 'aria-hidden': 'true' }, icon), label)));
+  await state.load();
+  await ai.init();
+  applyTheme();
+  try {
+    await content.load();
+  } catch (err) {
+    console.error(err);
+    clear(root).append(h('p', null, 'The course could not be loaded. Check your connection and reload.'));
+    return;
+  }
+  addEventListener('hashchange', render);
+  render();
+  if (!db.persistent) toast('This browser is not saving data. Progress will be lost when you close it.');
+  navigator.storage?.persist?.();
+
+  cloud.onUser(() => {
+    // Data may have arrived from another device; redraw screens that are safe to redraw.
+    const route = location.hash.slice(1).split('/')[0] || 'today';
+    if (['today', 'progress', 'course', 'settings'].includes(route)) { applyTheme(); render(); }
+  });
+  cloud.start().then(ok => ok && loadBanner());
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline support', err));
+  }
+}
+
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  app.install = () => { e.prompt(); app.install = null; };
+});
+
+boot();

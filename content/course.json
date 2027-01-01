@@ -1,0 +1,84 @@
+{
+ "version": 1,
+ "stages": [
+  {
+   "title": "Sounds and hiragana",
+   "about": "pre-A1. Every Japanese sound and the first script",
+   "units": [
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "h7",
+    "h8",
+    "h9"
+   ]
+  },
+  {
+   "title": "Katakana and first sentences",
+   "about": "pre-A1. Signs, menus and introducing yourself",
+   "units": [
+    "k1",
+    "k2",
+    "k3",
+    "k4",
+    "k5",
+    "k6"
+   ]
+  },
+  {
+   "title": "Daily basics",
+   "about": "A1, about JLPT N5. Time, places, routines, likes",
+   "units": [
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7",
+    "n8",
+    "n9",
+    "n10",
+    "n11",
+    "n12",
+    "n13",
+    "n14",
+    "n15",
+    "n16"
+   ]
+  },
+  {
+   "title": "Getting around",
+   "about": "A2, about N4. Errands, the past and plans",
+   "units": [],
+   "later": "Being written. Your reviews and extra reading keep going until it arrives."
+  },
+  {
+   "title": "Independent",
+   "about": "B1, about N3. Everyday conversation and simple native material",
+   "units": [],
+   "later": "Planned after Stage 3."
+  },
+  {
+   "title": "Upper intermediate",
+   "about": "B2, about N2. News, shows with support, arguing a view",
+   "units": [],
+   "later": "Planned after Stage 4."
+  },
+  {
+   "title": "Advanced",
+   "about": "C1, about N1. Most texts and unscripted speech",
+   "units": [],
+   "later": "Planned after Stage 5."
+  },
+  {
+   "title": "Beyond",
+   "about": "C2. Native material and long writing, with no last lesson",
+   "units": [],
+   "later": "Open-ended. Opens after Stage 6."
+  }
+ ]
+}

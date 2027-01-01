@@ -1,0 +1,83 @@
+// Loads the course and turns the compact unit files into items and lessons.
+// Item ids are built from the Japanese text, so reordering lessons never loses progress.
+
+import { plain, reading, toRomaji, isKanji } from './kana.js';
+
+export const course = { stages: [], units: [], items: new Map(), lessons: new Map() };
+
+const json = async url => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Could not load ${url}`);
+  return res.json();
+};
+
+export async function load(base = './content/') {
+  const index = await json(base + 'course.json');
+  const ids = index.stages.flatMap(s => s.units);
+  const files = await Promise.all(ids.map(id => json(`${base}units/${id}.json`)));
+  build(index, files);
+  return course;
+}
+
+export function build(index, files) {
+  course.stages = index.stages;
+  course.units = [];
+  course.items.clear();
+  course.lessons.clear();
+  files.forEach((file, order) => {
+    const stage = index.stages.findIndex(s => s.units.includes(file.id));
+    const unit = { ...file, stage, order, items: [], lessonIds: [] };
+    file.lessons.forEach((lesson, n) => {
+      const id = `${file.id}.${n + 1}`;
+      const items = expand(lesson, unit);
+      for (const item of items) {
+        if (course.items.has(item.id)) continue;
+        course.items.set(item.id, item);
+        unit.items.push(item);
+      }
+      course.lessons.set(id, { id, unit, title: lesson.t, notes: lesson.notes ?? [], items });
+      unit.lessonIds.push(id);
+    });
+    course.units.push(unit);
+  });
+}
+
+function expand(lesson, unit) {
+  const base = { unit: unit.id, order: unit.order };
+  const out = [];
+  for (const [ch, romaji, hint] of lesson.kana ?? []) {
+    out.push({ ...base, id: `k:${ch}`, type: 'kana', jp: ch, kana: ch, romaji, hint: hint ?? '' });
+  }
+  for (const [jp, en, tag] of lesson.words ?? []) {
+    out.push({
+      ...base, id: `w:${plain(jp)}${tag ? ':' + tag : ''}`, type: 'word', jp, kana: reading(jp),
+      romaji: toRomaji(reading(jp)), en, tag: tag ?? '',
+    });
+  }
+  for (const [ch, en, on, kun, hint, example] of lesson.kanji ?? []) {
+    out.push({ ...base, id: `j:${ch}`, type: 'kanji', jp: ch, en, on: on ?? [], kun: kun ?? [], hint: hint ?? '', example: example ?? null });
+  }
+  for (const point of lesson.grammar ?? []) {
+    out.push({ ...base, ...point, id: `g:${point.id}`, type: 'grammar', jp: point.pattern, en: point.title });
+  }
+  return out;
+}
+
+export const item = id => course.items.get(id);
+export const unitById = id => course.units.find(u => u.id === id);
+
+/** Example sentences containing an item, from units up to the given order. */
+export function sentencesFor(target, maxOrder = Infinity) {
+  const needle = target.type === 'grammar' ? null : plain(target.jp);
+  const out = [];
+  for (const unit of course.units) {
+    if (unit.order > maxOrder) break;
+    for (const line of unit.story?.lines ?? []) {
+      if (needle && plain(line[1]).includes(needle)) out.push({ jp: line[1], en: line[2] });
+    }
+  }
+  for (const ex of target.examples ?? []) out.push({ jp: ex[0], en: ex[1] });
+  return out;
+}
+
+export const kanjiIn = text => [...plain(text)].filter(isKanji);

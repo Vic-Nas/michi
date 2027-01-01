@@ -1,0 +1,105 @@
+{
+ "id": "n16",
+ "title": "Looking back and ahead",
+ "cando": ["Say what you have experienced", "Say what you do before and after", "Talk about your plans"],
+ "lessons": [
+  {"t": "Kanji: space and nature", "kanji": [
+   ["前", "before, front", ["ゼン"], ["まえ"], "A boat and a blade under two horns, pushing forward.", ["{午前|ごぜん}", "morning"]],
+   ["後", "after, behind", ["ゴ", "コウ"], ["あと", "うし"], "Small steps lagging on the road.", ["{午後|ごご}", "afternoon"]],
+   ["間", "between", ["カン", "ケン"], ["あいだ", "ま"], "The sun 日 seen between the doors of a gate 門.", ["{時間|じかん}", "time"]],
+   ["海", "sea", ["カイ"], ["うみ"], "Water 氵 in every 毎 direction.", ["{海|うみ}", "sea"]],
+   ["空", "sky, empty", ["クウ"], ["そら", "あ", "から"], "A hole 穴 hollowed out by work 工.", ["{空|そら}", "sky"]],
+   ["花", "flower", ["カ"], ["はな"], "A plant 艹 that transforms 化.", ["{花|はな}", "flower"]]
+  ]},
+  {"t": "Memories and hopes", "words": [
+   ["{思|おも}い{出|で}", "a memory"], ["{昔|むかし}", "long ago"], ["{将来|しょうらい}", "the future"], ["{夢|ゆめ}", "dream (kanji)"], ["{約束|やくそく}", "promise"], ["いつか", "some day"]
+  ]},
+  {"t": "Turning points", "words": [
+   ["{卒業|そつぎょう}する", "to graduate"], ["{引|ひ}っ{越|こ}す", "to move house"], ["{覚|おぼ}える", "to memorise, remember"], ["{初|はじ}めて", "for the first time"], ["きっと", "surely"], ["{歌|うた}う", "to sing"]
+  ]},
+  {"t": "Experience and order", "grammar": [
+   {
+    "id": "takotoga", "title": "…たことがあります: have done before", "pattern": "…たことがあります",
+    "explain": [
+     "Use the た form plus ことがあります for experience: have you ever, I have once.",
+     "Do not use it with a precise time such as yesterday."
+    ],
+    "examples": [["にほんへ　{行|い}ったことが　あります。", "I have been to Japan."], ["すしを　つくったことは　ありません。", "I have never made sushi."], ["この　{歌|うた}を　{聞|き}いたことが　ありますか。", "Have you ever heard this song?"]],
+    "pick": [
+     ["{京都|きょうと}へ　__ことが　あります。", "{行|い}った", ["{行|い}く", "{行|い}って", "{行|い}き"], "I have been to Kyoto."],
+     ["{富士山|ふじさん}に　{登|のぼ}ったことが__。", "ありません", ["いません", "しません", "ではありません"], "I have never climbed Mount Fuji."],
+     ["この{本|ほん}を　{読|よ}__ことが　ありますか。", "んだ", ["みた", "むだ", "った"], "Have you read this book?"]
+    ],
+    "build": [
+     [["{歌|うた}った", "こと", "が", "あります"], "I have sung before."],
+     [["{海|うみ}で", "{泳|およ}いだ", "こと", "は", "ありません"], "I have never swum in the sea."]
+    ],
+    "make": [
+     ["Have you been to Japan?", ["にほんへ{行|い}ったことがありますか", "{日本|にほん}へ{行|い}ったことがありますか", "にほんに{行|い}ったことがありますか"]],
+     ["I have seen it before.", ["{見|み}たことがあります"]]
+    ]
+   },
+   {
+    "id": "maeato", "title": "まえに and てから: before and after", "pattern": "…まえに／…てから",
+    "explain": [
+     "Dictionary form plus まえに means before doing: ねるまえに, before sleeping.",
+     "て form plus から means after doing, and then: {食|た}べてから, after eating."
+    ],
+    "examples": [["ねるまえに　{本|ほん}を　{読|よ}みます。", "I read before going to sleep."], ["{勉強|べんきょう}してから　{遊|あそ}びます。", "I play after studying."], ["コンサートの　まえに　{練習|れんしゅう}します。", "We practise before the concert."]],
+    "pick": [
+     ["{食|た}べる__、{手|て}を　あらいます。", "まえに", ["てから", "あとに の", "より"], "I wash my hands before eating."],
+     ["{起|お}き__、コーヒーを　のみます。", "てから", ["まえに", "より", "まで"], "After getting up I have coffee."],
+     ["{出|で}かける__に　{天気|てんき}を　{見|み}ます。", "まえ", ["あいだ の", "から", "より"], "I check the weather before going out."]
+    ],
+    "build": [
+     [["{帰|かえ}る", "まえに", "、", "{花|はな}を", "{買|か}います"], "I will buy flowers before going home."],
+     [["{仕事|しごと}が", "{終|お}わって", "から", "、", "{会|あ}いましょう"], "Let's meet after work."]
+    ],
+    "make": [
+     ["before going to sleep", ["ねるまえに", "{寝|ね}る{前|まえ}に"]],
+     ["after eating", ["{食|た}べてから"]]
+    ]
+   },
+   {
+    "id": "tsumori", "title": "…つもりです: I plan to", "pattern": "…つもりです",
+    "explain": [
+     "Dictionary form plus つもりです states an intention you have already decided on.",
+     "For not intending to, use the ない form: {行|い}かないつもりです."
+    ],
+    "examples": [["{来年|らいねん}　にほんへ　{行|い}くつもりです。", "I plan to go to Japan next year."], ["ずっと　{勉強|べんきょう}を　{続|つづ}けるつもりです。", "I intend to keep studying."], ["{今夜|こんや}は　{出|で}かけないつもりです。", "I am not planning to go out tonight."]],
+    "pick": [
+     ["{夏|なつ}に　{引|ひ}っ{越|こ}す__です。", "つもり", ["こと", "まえ", "より"], "I plan to move house in summer."],
+     ["{毎日|まいにち}　{練習|れんしゅう}__つもりです。", "する", ["して", "した こと", "し"], "I intend to practise every day."],
+     ["お{酒|さけ}は　__つもりです。", "のまない", ["のみない", "のむない", "のみません"], "I do not intend to drink."]
+    ],
+    "build": [
+     [["{来年|らいねん}", "{京都|きょうと}へ", "{行|い}く", "つもり", "です"], "I plan to go to Kyoto next year."],
+     [["{日本語|にほんご}を", "{続|つづ}ける", "つもり", "です"], "I intend to carry on with Japanese."]
+    ],
+    "make": [
+     ["I plan to study tomorrow.", ["あした{勉強|べんきょう}するつもりです"]],
+     ["I intend to go to Japan.", ["にほんへ{行|い}くつもりです", "{日本|にほん}へ{行|い}くつもりです", "にほんに{行|い}くつもりです"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"title": "Summer festival", "lines": [
+  ["Hana", "まつりの　{夜|よる}です。{空|そら}に　{花火|はなび}が　{上|あ}がっています。", "It is festival night. Fireworks are rising into the sky."],
+  ["Ken", "{七時|しちじ}です。はるさんは　まだ　{来|き}ません。", "It is seven. Haru still has not come."],
+  ["Sato", "{約束|やくそく}を　{覚|おぼ}えていると　{思|おも}います。", "I think Haru remembers the promise."],
+  ["Hana", "あ、さくらの　{下|した}に……{白|しろ}い　シャツの　{人|ひと}。", "Oh, under the cherry tree... someone in a white shirt."],
+  ["Haru", "{遅|おそ}く　なって、ごめんなさい。{船|ふね}で　{来|き}たから。", "Sorry I'm late. I came by boat."],
+  ["Sato", "{五十年|ごじゅうねん}も　{待|ま}ったよ。あと　{五分|ごふん}は　{大丈夫|だいじょうぶ}だ。", "I have waited fifty years. Five more minutes is fine."],
+  ["Haru", "{歌|うた}う　まえに、{聞|き}きたい。……あの　{猫|ねこ}は、だれの？", "Before we sing, I want to ask. Whose is that cat?"]
+ ], "questions": [
+  ["Why is Haru late?", "Haru came by boat", ["Haru forgot the date", "The train stopped"]],
+  ["How long has Sato waited?", "Fifty years", ["Five hours", "Five years"]],
+  ["What does Haru ask about at the end?", "The cat", ["The piano", "The letter"]]
+ ]},
+ "talk": [
+  ["Have you ever climbed a mountain?", ["{山|やま}に{登|のぼ}ったことがありますか"]],
+  ["I plan to continue.", ["{続|つづ}けるつもりです"]],
+  ["After work, I study.", ["{仕事|しごと}が{終|お}わってから{勉強|べんきょう}します", "{仕事|しごと}の{後|あと}で{勉強|べんきょう}します"]]
+ ],
+ "prompt": ["Write about something you have done and something you plan to do.", "{京都|きょうと}へ　{行|い}ったことが　あります。{来年|らいねん}、また　{行|い}くつもりです。", ["Experience uses たことがあります", "A plan uses つもりです"]]
+}

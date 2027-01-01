@@ -1,0 +1,96 @@
+import { h, clear, toast } from '../util.js';
+import * as state from '../state.js';
+import * as cloud from '../cloud.js';
+import * as q from '../ex/questions.js';
+import { createPlacement, apply } from '../placement.js';
+import { jp, button, autoplay } from '../ui.js';
+import { speak } from '../audio.js';
+import { course } from '../content.js';
+
+export function show(root, { go, param }) {
+  const main = h('div', { class: 'onboarding' });
+  clear(root).append(main);
+  const page = (...kids) => { clear(main).append(...kids.filter(Boolean)); scrollTo(0, 0); };
+
+  const finish = () => { state.setProfile({ onboarded: true }); go('today'); };
+
+  function welcome() {
+    page(
+      h('div', { class: 'logo', lang: 'ja' }, '道'),
+      h('h1', null, 'Michi'),
+      h('p', null, 'Japanese from the very first sound to reading, listening, speaking and writing, in sittings as short or long as you like.'),
+      button('Start', time),
+      cloud.configured() ? button('I already have an account', () => cloud.signIn()
+        .then(() => (state.profile()?.onboarded ? go('today') : time()))
+        .catch(() => toast('Sign-in did not work')), 'ghost') : null,
+    );
+  }
+
+  function time() {
+    const prefs = state.prefs();
+    let minutes = prefs.minutes.find(m => m > 0) ?? 30;
+    const days = prefs.minutes.map(m => m > 0);
+    const chips = h('div', { class: 'chips' });
+    const week = h('div', { class: 'chips days' });
+    const paint = () => {
+      clear(chips).append(...[10, 20, 30, 45, 60, 90].map(m => h('button', {
+        type: 'button', class: 'chip' + (m === minutes ? ' on' : ''), 'aria-pressed': String(m === minutes),
+        onclick: () => { minutes = m; paint(); },
+      }, `${m} min`)));
+      clear(week).append(...['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d, i) => h('button', {
+        type: 'button', class: 'chip' + (days[i] ? ' on' : ''), 'aria-pressed': String(days[i]),
+        onclick: () => { days[i] = !days[i]; paint(); },
+      }, d)));
+    };
+    paint();
+    page(
+      h('h2', null, 'How much time, and when?'),
+      h('p', null, 'A goal, not a contract. You can stop any time and pick up at the same question.'),
+      chips, h('p', null, 'On these days:'), week,
+      button('Next', () => { state.setPrefs({ minutes: days.map(on => (on ? minutes : 0)) }); level(); }),
+    );
+  }
+
+  function level() {
+    page(
+      h('h2', null, 'Where are you now?'),
+      button('I am new to Japanese', finish),
+      button('I know some already', test, 'ghost'),
+    );
+  }
+
+  function test() {
+    const placement = createPlacement();
+    const ask = () => {
+      const step = placement.next();
+      if (!step) return result();
+      const data = q.build(step);
+      let answered = false;
+      const choose = correct => { if (!answered) { answered = true; placement.answer(correct); ask(); } };
+      page(
+        h('div', { class: 'tag' }, 'Finding your level'),
+        h('div', { class: 'prompt' },
+          h('div', { class: 'ask' }, data.ask),
+          data.audio ? button('🔊 Play', () => speak(data.audio), 'ghost') : h('div', { class: 'big' }, jp(data.sentence ?? data.big, { ruby: 'never' }))),
+        h('div', { class: 'options' }, data.options.map(o => h('button', { type: 'button', class: 'option', onclick: () => choose(o.correct) }, jp(o.label, { ruby: 'never' })))),
+        button('I don’t know', () => choose(false), 'ghost'),
+        button('Stop the test here', () => { placement.stop(); result(); }, 'ghost'),
+      );
+      if (data.audio) autoplay(data.audio);
+    };
+    const result = () => {
+      const n = placement.result();
+      const next = course.units[Math.min(n, course.units.length - 1)];
+      page(
+        h('h2', null, n ? `You can start at “${next.title}”` : 'Let’s start from the beginning'),
+        n ? h('p', null, `${n} unit${n > 1 ? 's' : ''} marked as known. Reviews over the next weeks will check that, and anything shaky comes back.`) : null,
+        button('Continue', () => { apply(n); finish(); }),
+        n ? button('No, start from zero', finish, 'ghost') : null,
+      );
+    };
+    ask();
+  }
+
+  if (param === 'placement') test();
+  else welcome();
+}

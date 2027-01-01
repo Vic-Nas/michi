@@ -1,0 +1,45 @@
+{
+ "id": "h4",
+ "title": "The m and y sounds",
+ "cando": ["Read and write ま to よ", "Talk about rain, the sea and mountains", "Give something a name"],
+ "lessons": [
+  {"t": "The m sounds", "kana": [
+   ["ま", "ma", "A mast with two spars and a knot of rope."],
+   ["み", "mi", "Looks like 21: me at twenty-one."],
+   ["む", "mu", "A cow's face with an ear tag: moo."],
+   ["め", "me", "An eye with long lashes. め means eye."],
+   ["も", "mo", "A fishing hook with two worms: more fish."]
+  ]},
+  {"t": "Nature", "words": [
+   ["あめ", "rain"], ["うみ", "sea"], ["まち", "town"], ["むし", "insect"], ["もも", "peach"], ["め", "eye"]
+  ]},
+  {"t": "The y sounds", "notes": ["There are only three: ya, yu and yo."], "kana": [
+   ["や", "ya", "A yak's head with horns."],
+   ["ゆ", "yu", "A fish seen from the side: you caught it."],
+   ["よ", "yo", "A yo-yo hanging from a finger."]
+  ]},
+  {"t": "Words with y", "words": [
+   ["やま", "mountain"], ["ゆき", "snow"], ["ゆめ", "dream"], ["よむ", "to read"], ["やすみ", "day off, rest"], ["やすい", "cheap"]
+  ]},
+  {"t": "Every day", "words": [
+   ["のむ", "to drink"], ["まいにち", "every day"], ["なまえ", "name"], ["みせ", "shop"], ["みみ", "ear"], ["やさい", "vegetable"]
+  ]}
+ ],
+ "story": {"title": "A name for the cat", "lines": [
+  ["Ken", "ねこ　の　なまえ　は？", "What is the cat's name?"],
+  ["Hana", "もち！　この　こ　の　なまえ　は　もち。", "Mochi! This one's name is Mochi."],
+  ["Ken", "もち？　おいしい　なまえ。", "Mochi? A tasty name."],
+  ["Hana", "もち、もち！", "Mochi, Mochi!"],
+  ["Ken", "あ、あめ。", "Oh, rain."],
+  ["Hana", "いえ　の　なか　へ。", "Inside the house."]
+ ], "questions": [
+  ["What is the cat called?", "Mochi", ["Hana", "Yuki"]],
+  ["Why do they go inside?", "It is raining", ["It is snowing", "It is night"]]
+ ]},
+ "talk": [
+  ["every day", ["まいにち"]],
+  ["a cheap shop", ["やすい　みせ"]],
+  ["a big mountain", ["おおきい　やま"]]
+ ],
+ "prompt": ["Write three things you might see on a walk.", "やま、うみ、みせ", ["ま and も are different", "ぬ, め and の are not mixed up"]]
+}

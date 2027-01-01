@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Michi tests</title>
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+  <main id="app"><h1 id="summary">Running…</h1><ol id="list"></ol></main>
+  <script type="module">
+    // state.js is not loaded from storage here, so nothing real is read. Writes go to the
+    // database of this origin, so run tests on a local server, not on the published site.
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    const summary = document.getElementById('summary');
+    if (!local) summary.textContent = 'Tests run on a local server only.';
+    else {
+      // Keep test writes away from real progress.
+      indexedDB.open = () => { throw new Error('storage off during tests'); };
+      const { run } = await import('./js/tests.js');
+      const results = await run();
+      const failed = results.filter(r => !r.ok);
+      summary.textContent = `${results.length - failed.length} passed, ${failed.length} failed`;
+      window.testResults = results;
+      for (const r of results) {
+        const li = document.createElement('li');
+        li.textContent = (r.ok ? 'PASS ' : 'FAIL ') + r.name + (r.error ? '\n' + r.error : '');
+        li.style.whiteSpace = 'pre-wrap';
+        document.getElementById('list').append(li);
+      }
+    }
+  </script>
+</body>
+</html>

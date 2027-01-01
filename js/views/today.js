@@ -1,0 +1,103 @@
+import { h, clear, dayKey, fmtMinutes, DAY, toast } from '../util.js';
+import * as state from '../state.js';
+import * as srs from '../srs.js';
+import * as session from '../session.js';
+import * as cloud from '../cloud.js';
+import * as db from '../db.js';
+import { gapDays } from '../planner.js';
+import { button } from '../ui.js';
+import { canSpeak } from '../audio.js';
+
+const weekDays = () => {
+  let n = 0;
+  for (let i = 0; i < 7; i++) if (state.day(dayKey(Date.now() - i * DAY)).n > 0) n++;
+  return n;
+};
+
+export function show(root, { go, app }) {
+  const begin = minutes => {
+    session.abandon();
+    if (!session.start(minutes)) return toast('Nothing to do right now');
+    go('sitting');
+  };
+  const prefs = state.prefs();
+  const goal = prefs.minutes[new Date().getDay()];
+  const today = state.day();
+  const pending = session.pending();
+  const due = srs.due().old.length;
+  const unit = srs.currentUnit();
+
+  const main = h('div', { class: 'today' });
+  if (app.banner) main.append(h('p', { class: 'banner' }, app.banner));
+
+  main.append(h('h1', null, today.n ? 'Welcome back' : 'Today'));
+  if (gapDays() >= 7) main.append(h('p', null, 'It has been a while. We start by seeing what stuck. Nothing is lost.'));
+
+  const hero = h('div', { class: 'card hero' });
+  if (pending) {
+    hero.append(
+      h('p', null, `You stopped part way. About ${session.minutesLeft(pending)} minutes are left.`),
+      button('Resume', () => go('sitting')),
+      button('Start a new sitting instead', () => begin(goal || 15), 'ghost'),
+    );
+  } else {
+    const left = Math.max(0, goal - Math.round(today.ms / 60000));
+    hero.append(
+      h('p', null, goal === 0 ? 'A rest day. Study only if you feel like it.'
+        : left === 0 ? 'Today’s goal is done. More is welcome, not required.'
+          : `${left} minutes to your goal for today.`),
+      button(goal === 0 || left === 0 ? 'Study 10 minutes' : 'Start', () => begin(goal === 0 || left === 0 ? 10 : left)),
+    );
+  }
+  hero.append(h('div', { class: 'chips', 'aria-label': 'Or choose how long you have now' },
+    h('span', null, 'I have'),
+    [5, 15, 30, 60].map(m => h('button', { type: 'button', class: 'chip', onclick: () => begin(m) }, `${m} min`))));
+  main.append(hero);
+
+  main.append(h('div', { class: 'stats' },
+    stat(fmtMinutes(today.ms), 'today'),
+    stat(String(due), due === 1 ? 'review waiting' : 'reviews waiting'),
+    stat(`${weekDays()} / 7`, 'days this week'),
+  ));
+
+  if (unit) {
+    const done = unit.lessonIds.filter(id => state.lessonDone(id)).length;
+    const passed = !!state.checkpoint(unit.id);
+    main.append(h('button', { type: 'button', class: 'card unitcard', onclick: () => go('unit', unit.id) },
+      h('div', { class: 'tag' }, passed ? 'All units passed' : `Stage ${unit.stage} · you are here`),
+      h('h2', null, unit.title),
+      h('progress', { max: unit.lessonIds.length + 1, value: done + (passed ? 1 : 0) }),
+      h('p', null, passed ? 'Keep the words alive with reviews and new reading.'
+        : done < unit.lessonIds.length ? `Lesson ${done + 1} of ${unit.lessonIds.length}, then a checkpoint.`
+        : 'All lessons done. The checkpoint comes next.'),
+    ));
+  }
+
+  const extras = h('div');
+  main.append(extras);
+  if (cloud.configured() && !cloud.currentUser() && srs.skillSummary() && Object.keys(srs.skillSummary()).length) {
+    extras.append(h('div', { class: 'card' },
+      h('p', null, 'Your progress is only on this phone. Sign in to keep it safe and use it anywhere.'),
+      button('Sign in with Google', () => cloud.signIn().then(() => go('today')).catch(() => toast('Sign-in did not work')), 'ghost')));
+  }
+  if (!canSpeak() && !prefs.silent) {
+    extras.append(h('div', { class: 'card' },
+      h('p', null, 'This device has no Japanese voice yet, so listening is left out for now.'),
+      h('p', { class: 'note' }, 'To add one on Android: open the phone’s settings, search for text-to-speech, and install the Japanese voice. On iPhone it is usually there already.')));
+  }
+  if (app.install) {
+    extras.append(button('Add Michi to your home screen', app.install, 'ghost'));
+  }
+  db.get('seen-ios-hint').then(seen => {
+    const ios = /iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone;
+    if (!ios || seen) return;
+    const card = h('div', { class: 'card' },
+      h('p', null, 'To open Michi like an app: tap the Share button, then “Add to Home Screen”.'),
+      button('OK', () => { db.set('seen-ios-hint', true); card.remove(); }, 'ghost'));
+    extras.append(card);
+  });
+
+  clear(root).append(main);
+}
+
+const stat = (value, label) => h('div', { class: 'stat' }, h('strong', null, value), h('span', null, label));

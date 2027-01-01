@@ -1,0 +1,91 @@
+import { h, clear, dayKey, fmtMinutes, DAY } from '../util.js';
+import { course } from '../content.js';
+import * as state from '../state.js';
+import * as srs from '../srs.js';
+import { plain } from '../kana.js';
+
+const bar = (label, value, detail) => h('div', { class: 'barrow' },
+  h('span', { class: 'label' }, label),
+  h('meter', { min: 0, max: 1, low: 0.6, high: 0.85, optimum: 1, value }),
+  h('span', { class: 'detail' }, detail));
+
+export function show(root, { go }) {
+  const days = state.days();
+  const totalMs = days.reduce((s, [, t]) => s + t.ms, 0);
+  const met = [...course.items.values()].filter(srs.introduced);
+  const count = type => met.filter(i => i.type === type).length;
+  const main = h('div', null, h('h1', null, 'Progress'));
+
+  main.append(h('div', { class: 'stats' },
+    stat(fmtMinutes(totalMs), 'studied'),
+    stat(String(days.filter(([, t]) => t.n > 0).length), 'days'),
+    stat(String(count('word')), 'words'),
+    stat(String(count('kanji')), 'kanji'),
+    stat(String(count('kana')), 'kana'),
+    stat(String(count('grammar')), 'grammar'),
+  ));
+
+  if (!met.length) {
+    main.append(h('p', null, 'Your first sitting will start filling this page.'));
+    clear(root).append(main);
+    return;
+  }
+
+  // Minutes over the last two weeks.
+  const recent = Array.from({ length: 14 }, (_, i) => {
+    const key = dayKey(Date.now() - (13 - i) * DAY);
+    return [key, Math.round(state.day(key).ms / 60000)];
+  });
+  const top = Math.max(1, ...recent.map(r => r[1]));
+  main.append(h('h2', null, 'Last two weeks'), h('div', { class: 'chart', role: 'img', 'aria-label': 'Minutes studied per day' },
+    recent.map(([key, m]) => h('div', { class: 'col', title: `${key}: ${m} min` },
+      h('span', null, m || ''), h('i', { style: `height:${Math.round(100 * m / top)}%` }), h('b', null, key.slice(8))))));
+
+  main.append(h('h2', null, 'What you would remember today'),
+    h('p', { class: 'note' }, 'The chance of recalling what you have met. It falls without review, so it is never finished.'));
+  course.stages.forEach((stage, n) => {
+    const items = course.units.filter(u => u.stage === n).flatMap(u => u.items);
+    const seen = items.filter(srs.introduced);
+    if (!seen.length) return;
+    const mastery = seen.reduce((s, i) => s + srs.mastery(i), 0) / seen.length;
+    main.append(bar(`Stage ${n}`, mastery, `${Math.round(mastery * 100)}% · met ${seen.length} of ${items.length}`));
+  });
+
+  main.append(h('h2', null, 'By skill'));
+  for (const [skill, s] of Object.entries(srs.skillSummary())) {
+    main.append(bar(srs.SKILL_NAMES[skill] ?? skill, s.recall, `${Math.round(s.recall * 100)}% of ${s.n}`));
+  }
+
+  // Reviews coming up.
+  const coming = Array(7).fill(0);
+  for (const [, c] of state.allCards()) {
+    const in_ = Math.max(0, Math.floor((c.due - Date.now()) / DAY));
+    if (in_ < 7) coming[in_]++;
+  }
+  main.append(h('h2', null, 'Reviews coming up'), h('p', null, `Within a day: ${coming[0]}. Over the next week: ${coming.reduce((a, b) => a + b, 0)}.`));
+
+  const weak = srs.weakest(10);
+  if (weak.length) {
+    main.append(h('h2', null, 'Slipping most'), h('ul', { class: 'items' }, weak.map(w => h('li', null,
+      h('span', { class: 'itemjp', lang: 'ja' }, plain(w.item.jp)),
+      h('span', { class: 'grow' }, w.item.type === 'kana' ? w.item.romaji : w.item.en),
+      h('small', null, srs.SKILL_NAMES[w.skill])))));
+  }
+
+  // Pace from the learner's own data, with no promised date.
+  const lately = days.filter(([k]) => k >= dayKey(Date.now() - 29 * DAY));
+  const hours = totalMs / 3600000;
+  if (hours >= 3 && met.length > 50) {
+    const perDay = lately.reduce((s, [, t]) => s + t.ms, 0) / 60000 / 30;
+    const rate = met.length / hours;
+    const left = course.items.size - met.length;
+    main.append(h('h2', null, 'Your pace'), h('p', null,
+      `You meet about ${Math.round(rate)} new things per hour of study and have averaged ${Math.round(perDay)} minutes a day over 30 days. `
+      + (perDay >= 5 && left > 0
+        ? `At that pace, meeting the ${left} things still ahead in the course would take about ${Math.ceil(left / rate / (perDay / 60) / 30)} months. Keeping them is what takes longer.`
+        : 'Keep going to see an estimate.')));
+  }
+  clear(root).append(main);
+}
+
+const stat = (value, label) => h('div', { class: 'stat' }, h('strong', null, value), h('span', null, label));

@@ -1,0 +1,67 @@
+{
+ "id": "k1",
+ "title": "Katakana a, k, s, and “this is…”",
+ "cando": ["Read and write ア to ソ", "Say what something is, and what you are", "Introduce yourself politely"],
+ "also": "ー",
+ "lessons": [
+  {"t": "Katakana vowels", "notes": [
+   "Katakana spells the same sounds as hiragana with sharper shapes. It is used mostly for words borrowed from other languages, and for foreign names.",
+   "A long vowel in katakana is written with a dash: ー."
+  ], "kana": [
+   ["ア", "a", "An axe, blade up: a!"], ["イ", "i", "An easel with an eagle (ee) on top."], ["ウ", "u", "Like う with straight edges: a hat on a hook."], ["エ", "e", "A steel beam, like the one in an elevator."], ["オ", "o", "An opera singer with arms out: oh!"]
+  ]},
+  {"t": "K in katakana", "kana": [
+   ["カ", "ka", "The same cut as か, without the spark."], ["キ", "ki", "The key of き with the bottom snapped off."], ["ク", "ku", "A cook's hat."], ["ケ", "ke", "A letter K leaning back."], ["コ", "ko", "The corner of a room."]
+  ]},
+  {"t": "S in katakana", "kana": [
+   ["サ", "sa", "A saddle on a fence."], ["シ", "shi", "Two drops and a stroke swept upwards, like a smile looking up."], ["ス", "su", "A swinger flying off."], ["セ", "se", "A sharper せ."], ["ソ", "so", "One drop and a stroke swept downwards."]
+  ]},
+  {"t": "Borrowed words", "words": [
+   ["アイス", "ice cream"], ["ケーキ", "cake"], ["ココア", "cocoa"], ["ソース", "sauce"], ["スキー", "skiing"], ["オーケー", "okay"]
+  ]},
+  {"t": "People", "words": [
+   ["いしゃ", "doctor"], ["にほんじん", "Japanese person"], ["スイスじん", "Swiss person"], ["さん", "Mr, Ms (after a name)"], ["どうぞよろしく", "pleased to meet you"], ["そうです", "that's right"]
+  ]},
+  {"t": "X is Y", "grammar": [{
+   "id": "desu", "title": "X は Y です: X is Y", "pattern": "Xは Yです",
+   "explain": [
+    "です (said dess) ends a polite sentence and works like is, am or are. It does not change with I, you or they.",
+    "は, said wa, marks what the sentence is about. わたしは means as for me. Japanese often leaves it out when it is obvious."
+   ],
+   "examples": [["わたしは　がくせいです。", "I am a student."], ["これは　ケーキです。", "This is a cake."], ["はなさんは　スイスじんです。", "Hana is Swiss."]],
+   "pick": [
+    ["わたし__がくせいです。", "は", ["を", "に", "で"], "I am a student."],
+    ["これは　アイス__。", "です", ["ます", "ください", "でした"], "This is ice cream."],
+    ["けんさん__にほんじんです。", "は", ["を", "へ", "と"], "Ken is Japanese."]
+   ],
+   "build": [
+    [["わたし", "は", "がくせい", "です"], "I am a student."],
+    [["これ", "は", "ソース", "です"], "This is sauce."],
+    [["はなさん", "は", "スイスじん", "です"], "Hana is Swiss."]
+   ],
+   "make": [
+    ["I am a student.", ["わたしはがくせいです", "がくせいです"]],
+    ["This is a cake.", ["これはケーキです"]],
+    ["That (near you) is cocoa.", ["それはココアです"]]
+   ]
+  }]}
+ ],
+ "story": {"title": "First class", "lines": [
+  ["Teacher", "はじめまして。せんせいの　いとうです。", "Nice to meet you. I am your teacher, Ito."],
+  ["Hana", "はじめまして。はなです。がくせいです。", "Nice to meet you. I'm Hana. I'm a student."],
+  ["Teacher", "はなさんは　にほんじんですか。", "Hana, are you Japanese?"],
+  ["Hana", "いいえ、スイスじんです。", "No, I'm Swiss."],
+  ["Teacher", "そうですか。アイスは　すきですか。", "I see. Do you like ice cream?"],
+  ["Hana", "だいすきです！", "I love it!"]
+ ], "questions": [
+  ["Who is Ito?", "The teacher", ["A classmate", "A shopkeeper"]],
+  ["Where is Hana from?", "Switzerland", ["Japan", "France"]],
+  ["What does Hana love?", "Ice cream", ["Cake", "Skiing"]]
+ ]},
+ "talk": [
+  ["Nice to meet you. I am a student.", ["はじめまして。がくせいです", "はじめまして。わたしはがくせいです"]],
+  ["This is a cake.", ["これはケーキです"]],
+  ["That's right.", ["そうです"]]
+ ],
+ "prompt": ["Introduce yourself in two sentences.", "はじめまして。わたしは　がくせいです。", ["I ended with です", "I used は after what I was talking about"]]
+}

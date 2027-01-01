@@ -1,0 +1,45 @@
+{
+ "id": "h6",
+ "title": "Voiced sounds: g, z and d",
+ "cando": ["Read and write the sounds with two small marks", "Ask where something is and who someone is", "Say thank you"],
+ "lessons": [
+  {"t": "From k to g", "notes": ["Two small marks (called dakuten) make a sound voiced: your throat buzzes. k becomes g, s becomes z and t becomes d. No new shapes to learn."], "kana": [
+   ["が", "ga", "か with two marks."], ["ぎ", "gi", "き with two marks."], ["ぐ", "gu", "く with two marks."], ["げ", "ge", "け with two marks."], ["ご", "go", "こ with two marks."]
+  ]},
+  {"t": "Words with g", "words": [
+   ["ありがとう", "thank you"], ["かぎ", "key"], ["げんき", "well, lively"], ["みぎ", "right (side)"], ["ぎんこう", "bank"], ["ごはん", "meal, cooked rice"]
+  ]},
+  {"t": "From s to z", "notes": ["One surprise: し with marks is said ji."], "kana": [
+   ["ざ", "za", "さ with two marks."], ["じ", "ji", "し with two marks."], ["ず", "zu", "す with two marks."], ["ぜ", "ze", "せ with two marks."], ["ぞ", "zo", "そ with two marks."]
+  ]},
+  {"t": "Words with z", "words": [
+   ["かぜ", "wind"], ["みず", "water"], ["ちず", "map"], ["かず", "number"], ["じかん", "time"], ["すずしい", "cool (weather)"]
+  ]},
+  {"t": "From t to d", "notes": ["ぢ and づ sound like じ and ず and are rare."], "kana": [
+   ["だ", "da", "た with two marks."], ["ぢ", "ji", "ち with two marks. Rare."], ["づ", "zu", "つ with two marks. Rare."], ["で", "de", "て with two marks."], ["ど", "do", "と with two marks."]
+  ]},
+  {"t": "Questions", "words": [
+   ["どこ", "where"], ["だれ", "who"], ["どれ", "which one"], ["まど", "window"], ["ひだり", "left"], ["でんわ", "telephone"]
+  ]},
+  {"t": "Around the station", "words": [
+   ["でぐち", "exit"], ["いりぐち", "entrance"], ["からだ", "body"], ["たまご", "egg"], ["つづく", "to continue"], ["まで", "until, as far as"], ["どうぞ", "go ahead, here you are"]
+  ]}
+ ],
+ "story": {"title": "Left or right", "lines": [
+  ["Ken", "ちず、ちず。てら　は　どこ？", "Map, map. Where is the temple?"],
+  ["Hana", "えき　の　みぎ。", "To the right of the station."],
+  ["Ken", "みぎ？　ひだり？", "Right? Or left?"],
+  ["Hana", "あ、ひだり　だ。ごめん。", "Oh, it is left. Sorry."],
+  ["Ken", "かぜ　が　すずしい。", "The wind is cool."],
+  ["Hana", "てら　だ！　でも、だれも　いない。", "There is the temple! But nobody is there."]
+ ], "questions": [
+  ["Which way is the temple from the station?", "Left", ["Right", "Straight on"]],
+  ["Who is at the temple?", "Nobody", ["A teacher", "Many people"]]
+ ]},
+ "talk": [
+  ["Thank you.", ["ありがとう"]],
+  ["Where is the exit?", ["でぐち　は　どこ"]],
+  ["Water, please go ahead.", ["みず　を　どうぞ", "みず　どうぞ"]]
+ ],
+ "prompt": ["Ask where two places are.", "ぎんこう　は　どこ？　いりぐち　は　どこ？", ["I added the two marks where needed", "I used は after the place"]]
+}
