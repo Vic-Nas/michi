@@ -3,6 +3,9 @@ import { course } from '../content.js';
 import * as state from '../state.js';
 import * as srs from '../srs.js';
 import { plain } from '../kana.js';
+import { toast } from '../util.js';
+import { hanko } from '../art.js';
+import { stamps } from '../stamps.js';
 
 const bar = (label, value, detail) => h('div', { class: 'barrow' },
   h('span', { class: 'label' }, label),
@@ -14,7 +17,9 @@ export function show(root, { go }) {
   const totalMs = days.reduce((s, [, t]) => s + t.ms, 0);
   const met = [...course.items.values()].filter(srs.introduced);
   const count = type => met.filter(i => i.type === type).length;
-  const main = h('div', null, h('h1', null, 'Progress'));
+  const main = h('div', null,
+    h('div', { class: 'titlerow' }, h('h1', null, 'Me'),
+      h('button', { type: 'button', class: 'link', onclick: () => go('settings') }, 'Settings')));
 
   main.append(h('div', { class: 'stats' },
     stat(fmtMinutes(totalMs), 'studied'),
@@ -24,6 +29,10 @@ export function show(root, { go }) {
     stat(String(count('kana')), 'kana'),
     stat(String(count('grammar')), 'grammar'),
   ));
+
+  main.append(h('h2', null, 'Stamps'), h('div', { class: 'stamps' }, stamps().map(s => h('button', {
+    type: 'button', class: s.earned ? '' : 'locked', onclick: () => toast(s.earned ? `Earned: ${s.how}` : `To earn it: ${s.how}`),
+  }, hanko(s.mark, s.earned), h('span', null, s.title)))));
 
   if (!met.length) {
     main.append(h('p', null, 'Your first sitting will start filling this page.'));

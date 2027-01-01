@@ -83,7 +83,7 @@
    }
   ]}
  ],
- "story": {"title": "The letter", "lines": [
+ "story": {"scene": "room", "time": "day", "title": "The letter", "lines": [
   ["Hana", "さとうさんは　{風邪|かぜ}で、{熱|ねつ}が　あります。{雨|あめ}の　{中|なか}で　{待|ま}ったからです。", "Mr Sato has a cold and a fever, from waiting in the rain."],
   ["Hana", "さとうさん、{薬|くすり}を　{持|も}って　きました。", "Mr Sato, I brought you medicine."],
   ["Sato", "ありがとう。……{手紙|てがみ}を　{読|よ}んでください。{目|め}が　{痛|いた}いですから。", "Thank you. Read me the letter, my eyes hurt."],

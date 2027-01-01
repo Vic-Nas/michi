@@ -178,6 +178,11 @@ export function done(result = {}, now = Date.now()) {
   s.activeMs += ms;
   s.answered += n;
   s.right += ok;
+  const part = s.blocks[s.bi];
+  if (!result.ungraded) {
+    part.answered = (part.answered ?? 0) + n;
+    part.right = (part.right ?? 0) + ok;
+  }
   s.learned += result.learned ? 1 : 0;
   if (step.check && result.counted) {
     s.check.total++;
@@ -230,6 +235,12 @@ export function skipBlock() {
 export function abandon() {
   state.setSession(null);
 }
+
+/** Did the activity just finished go without a single mistake? */
+export const flawless = s => {
+  const last = s.blocks[s.bi - 1];
+  return !!last && last.answered >= 4 && last.right === last.answered;
+};
 
 export const progress = s => (s.minutes ? Math.min(1, s.activeMs / (s.minutes * 60000)) : 1);
 

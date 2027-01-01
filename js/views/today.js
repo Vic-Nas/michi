@@ -6,7 +6,8 @@ import * as cloud from '../cloud.js';
 import * as db from '../db.js';
 import * as sentences from '../sentences.js';
 import { gapDays } from '../planner.js';
-import { button } from '../ui.js';
+import { button, sayButton } from '../ui.js';
+import { scene, stageScene, portrait } from '../art.js';
 import { canSpeak } from '../audio.js';
 
 const weekDays = () => {
@@ -14,6 +15,23 @@ const weekDays = () => {
   for (let i = 0; i < 7; i++) if (state.day(dayKey(Date.now() - i * DAY)).n > 0) n++;
   return n;
 };
+
+const GREETINGS = {
+  day: ['おはよう', 'ohayō', 'good morning'], noon: ['こんにちは', 'konnichiwa', 'hello'],
+  evening: ['こんばんは', 'konbanwa', 'good evening'], night: ['こんばんは', 'konbanwa', 'good evening'],
+};
+
+/** A picture of where the learner is on the road, with a friend saying hello. */
+function greeting(unit) {
+  const hour = new Date().getHours();
+  const part = hour >= 5 && hour < 11 ? 'day' : hour >= 11 && hour < 17 ? 'noon' : hour >= 17 && hour < 20 ? 'evening' : 'night';
+  const [words, sound, meaning] = GREETINGS[part];
+  const place = unit?.story?.scene ?? stageScene(unit?.stage ?? 0);
+  return h('div', null, scene(place, part === 'noon' ? 'day' : part),
+    h('div', { class: 'hello' }, portrait('Ken'),
+      h('div', null, h('span', { class: 'jp', lang: 'ja' }, words), sayButton(words) ?? '',
+        h('small', { class: 'note' }, `${sound} · ${meaning}`))));
+}
 
 export function show(root, { go, app }) {
   const begin = minutes => {
@@ -31,7 +49,7 @@ export function show(root, { go, app }) {
   const main = h('div', { class: 'today' });
   if (app.banner) main.append(h('p', { class: 'banner' }, app.banner));
 
-  main.append(h('h1', null, today.n ? 'Welcome back' : 'Today'));
+  main.append(greeting(unit));
   if (gapDays() >= 7) main.append(h('p', null, 'It has been a while. We start by seeing what stuck. Nothing is lost.'));
 
   const hero = h('div', { class: 'card hero' });

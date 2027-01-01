@@ -78,7 +78,7 @@
    }
   ]}
  ],
- "story": {"title": "Come at seven", "lines": [
+ "story": {"scene": "ramen", "time": "evening", "title": "Come at seven", "lines": [
   ["Hana", "さとうさん、バンドの　はなしを　ききたいです。", "Mr Sato, I want to hear about the band."],
   ["Sato", "いいですよ。でも、いまは　{仕事|しごと}です。", "All right. But I am working now."],
   ["Ken", "{仕事|しごと}は　{何時|なんじ}までですか。", "Until what time do you work?"],

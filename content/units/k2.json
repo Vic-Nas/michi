@@ -39,7 +39,7 @@
    ]
   }]}
  ],
- "story": {"title": "Whose names?", "lines": [
+ "story": {"scene": "room", "time": "day", "title": "Whose names?", "lines": [
   ["Ken", "はなさん、これは　なんですか。", "Hana, what is this?"],
   ["Hana", "ノートです。てらの　ひとの　ノートです。", "A notebook. It belongs to someone at the temple."],
   ["Ken", "ちずですか。", "Is it a map?"],

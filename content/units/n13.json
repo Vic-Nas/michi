@@ -69,7 +69,7 @@
    }
   ]}
  ],
- "story": {"title": "A call home", "lines": [
+ "story": {"scene": "room", "time": "night", "title": "A call home", "lines": [
   ["Mother", "もしもし。{元気|げんき}？　ちゃんと　{食|た}べてる？", "Hello. Are you well? Are you eating properly?"],
   ["Hana", "うん、{元気|げんき}だよ。{毎日|まいにち}　ラーメン。", "Yes, I'm fine. Ramen every day."],
   ["Mother", "{友|とも}だちは　できた？", "Have you made friends?"],

@@ -19,7 +19,7 @@
    ["たべもの", "food"], ["のみもの", "a drink"], ["そば", "buckwheat noodles"], ["えび", "prawn"], ["ぶた", "pig"], ["てがみ", "letter (you send)"]
   ]}
  ],
- "story": {"title": "Under the tree", "lines": [
+ "story": {"scene": "park", "time": "day", "title": "Under the tree", "lines": [
   ["Hana", "しろい　まる　は、この　き？", "Is the white circle this tree?"],
   ["Ken", "たぶん。き　の　した　に……かばん？", "Probably. Under the tree... a bag?"],
   ["Hana", "ふるい　かばん　だ。", "It is an old bag."],

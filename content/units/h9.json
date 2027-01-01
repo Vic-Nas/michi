@@ -23,7 +23,7 @@
    ["いってきます", "I'm off (said when leaving home)"], ["いってらっしゃい", "see you (to someone leaving)"], ["ただいま", "I'm home"], ["おかえり", "welcome back"], ["いただきます", "said before eating"], ["ごちそうさま", "said after eating"]
   ]}
  ],
- "story": {"title": "The tea shop", "lines": [
+ "story": {"scene": "tea", "time": "day", "title": "The tea shop", "lines": [
   ["Shop", "いらっしゃいませ。", "Welcome."],
   ["Hana", "こんにちは。おちゃ　を　ふたつ　おねがいします。", "Hello. Two teas, please."],
   ["Shop", "はい、どうぞ。", "Here you are."],

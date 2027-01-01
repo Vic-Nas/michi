@@ -66,7 +66,7 @@
    }
   ]}
  ],
- "story": {"title": "Midori's house", "lines": [
+ "story": {"scene": "house", "time": "day", "title": "Midori's house", "lines": [
   ["Hana", "{古|ふる}い　いえですね。でも、とても　きれいです。", "What an old house. But very pretty."],
   ["Midori", "いらっしゃい。{暑|あつ}かったでしょう。", "Welcome. It must have been hot."],
   ["Ken", "ここは　{静|しず}かな　ところですね。", "This is a quiet spot."],

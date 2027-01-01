@@ -16,6 +16,8 @@ import { dayKey } from './util.js';
 export const DEFAULT_PREFS = {
   minutes: [30, 30, 30, 30, 30, 30, 30], // Sunday first
   goals: [],
+  sounds: true,
+  vibrate: true,
   pace: 'steady',
   quiet: false,
   silent: false,

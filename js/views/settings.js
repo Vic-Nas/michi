@@ -56,6 +56,10 @@ export function show(root, ctx) {
   );
 
   const voiceList = voices();
+  section('Feel',
+    toggle('Answer sounds', prefs.sounds, v => set({ sounds: v })),
+    toggle('Vibration', prefs.vibrate, v => set({ vibrate: v }), 'On phones that allow it.'),
+  );
   section('Reading and sound',
     select('Readings above kanji', prefs.furigana, [['auto', 'Until you know them'], ['always', 'Always'], ['never', 'Never']], v => set({ furigana: v })),
     select('Roman letters under words', prefs.romaji, [['auto', 'Only at the start'], ['always', 'Always'], ['never', 'Never']], v => set({ romaji: v })),

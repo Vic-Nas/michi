@@ -16,9 +16,11 @@ import { show as courseView, showUnit } from './views/course.js';
 import { show as progress } from './views/progress.js';
 import { show as settings, showAbout } from './views/settings.js';
 import { show as welcome } from './views/onboarding.js';
+import { show as library } from './views/library.js';
+import { icon } from './art.js';
 
-const ROUTES = { today, sitting, course: courseView, unit: showUnit, progress, settings, about: showAbout, welcome };
-const TABS = [['today', '☀', 'Today'], ['course', '道', 'Road'], ['progress', '▤', 'Progress'], ['settings', '⚙', 'Settings']];
+const ROUTES = { today, sitting, course: courseView, unit: showUnit, library, progress, settings, about: showAbout, welcome };
+const TABS = [['today', 'today', 'Today'], ['course', 'road', 'Road'], ['library', 'library', 'Library'], ['progress', 'me', 'Me']];
 
 const app = { banner: '', install: null, applyTheme };
 const root = document.getElementById('app');
@@ -49,7 +51,7 @@ function render() {
   const chromeless = route === 'sitting' || route === 'welcome';
   nav.hidden = chromeless;
   for (const a of nav.children) {
-    const on = a.dataset.route === (route === 'unit' ? 'course' : route === 'about' ? 'settings' : route);
+    const on = a.dataset.route === (route === 'unit' ? 'course' : route === 'about' || route === 'settings' ? 'progress' : route);
     a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -79,7 +81,7 @@ async function loadBanner() {
 
 async function boot() {
   watchErrors(VERSION);
-  clear(nav).append(...TABS.map(([route, icon, label]) => h('a', { href: '#' + route, dataset: { route } }, h('span', { 'aria-hidden': 'true' }, icon), label)));
+  clear(nav).append(...TABS.map(([route, name, label]) => h('a', { href: '#' + route, dataset: { route } }, icon(name), label)));
   await state.load();
   await ai.init();
   applyTheme();
@@ -99,7 +101,7 @@ async function boot() {
   cloud.onUser(() => {
     // Data may have arrived from another device; redraw screens that are safe to redraw.
     const route = location.hash.slice(1).split('/')[0] || 'today';
-    if (['today', 'progress', 'course', 'settings'].includes(route)) { applyTheme(); render(); }
+    if (['today', 'progress', 'course', 'library', 'settings'].includes(route)) { applyTheme(); render(); }
   });
   cloud.start().then(ok => ok && loadBanner());
 

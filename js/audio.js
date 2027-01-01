@@ -22,7 +22,7 @@ export const voices = () => voiceList;
 export const canSpeak = () => !!synth && !(anyVoice && !voiceList.length);
 
 /** Say Japanese text. Resolves when finished, and never rejects. */
-export function speak(text, { rate, voice } = {}) {
+export function speak(text, { rate, voice, pitch, speaker = 0 } = {}) {
   if (!synth) return Promise.resolve(false);
   const prefs = state.prefs();
   return new Promise(resolve => {
@@ -30,8 +30,10 @@ export function speak(text, { rate, voice } = {}) {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ja-JP';
     u.rate = rate ?? prefs.rate;
+    u.pitch = pitch ?? 1;
     const wanted = voice ?? prefs.voice;
-    const chosen = voiceList.find(v => v.name === wanted) ?? voiceList[0];
+    // Different characters get different voices where the phone has more than one.
+    const chosen = voiceList.find(v => v.name === wanted) ?? voiceList[speaker % voiceList.length];
     if (chosen) u.voice = chosen;
     let settled = false;
     const finish = ok => { if (!settled) { settled = true; resolve(ok); } };

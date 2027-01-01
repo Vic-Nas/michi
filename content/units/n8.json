@@ -66,7 +66,7 @@
    }
   ]}
  ],
- "story": {"title": "Play again?", "lines": [
+ "story": {"scene": "room", "time": "evening", "title": "Play again?", "lines": [
   ["Hana", "みどりさん、また　ピアノを　ひきたくないですか。", "Midori, don't you want to play the piano again?"],
   ["Midori", "ひきたいです。でも、{一人|ひとり}では……。", "I do. But not on my own..."],
   ["Ken", "じゃ、みんなで　コンサートを　しませんか。てらで。", "Then shall we all put on a concert? At the temple."],

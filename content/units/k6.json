@@ -49,7 +49,7 @@
    ]
   }]}
  ],
- "story": {"title": "The party plan", "lines": [
+ "story": {"scene": "room", "time": "day", "title": "The party plan", "lines": [
   ["Hana", "パーティーを　しましょう！", "Let's have a party!"],
   ["Ken", "ジュースと　ケーキと　チョコレート！", "Juice, cake and chocolate!"],
   ["Sato", "では、ふるい　バンドの　フィルムを　みましょう。", "Then let's watch an old film of the band."],

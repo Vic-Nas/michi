@@ -45,7 +45,7 @@
    ]
   }]}
  ],
- "story": {"title": "The ramen shop", "lines": [
+ "story": {"scene": "ramen", "time": "evening", "title": "The ramen shop", "lines": [
   ["Hana", "ここは　おじいさんの　レストランですか。", "Is this the old man's restaurant?"],
   ["Sato", "そうです。ラーメンの　みせです。わたしは　さとうです。", "That's right. A ramen shop. I'm Sato."],
   ["Ken", "このノートは、さとうさんの　ノートですか。", "Is this your notebook, Mr Sato?"],

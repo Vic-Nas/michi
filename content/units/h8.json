@@ -30,7 +30,7 @@
    ["じしょ", "dictionary"], ["じゅぎょう", "a class, a lesson"], ["しゅみ", "hobby"], ["きんぎょ", "goldfish"], ["じゃあ", "well then"], ["おきゃくさん", "customer, guest"]
   ]}
  ],
- "story": {"title": "The photograph", "lines": [
+ "story": {"scene": "room", "time": "night", "title": "The photograph", "lines": [
   ["Hana", "てがみ　の　なか　に、しゃしん。", "In the letter, a photograph."],
   ["Ken", "この　ひと　は　だれ？", "Who is this person?"],
   ["Hana", "じてんしゃ　と　おんなの　ひと。", "A bicycle and a woman."],

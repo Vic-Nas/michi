@@ -27,7 +27,7 @@
    ["そと", "outside"], ["した", "under"], ["あした", "tomorrow"], ["たかい", "high, expensive"], ["ちいさい", "small"], ["あつい", "hot"]
   ]}
  ],
- "story": {"title": "Sushi", "lines": [
+ "story": {"scene": "sushi", "time": "day", "title": "Sushi", "lines": [
   ["Ken", "すし！", "Sushi!"],
   ["Hana", "おいしい？", "Is it good?"],
   ["Ken", "おいしい！　たこ、おいしい。", "Delicious! The octopus is good."],

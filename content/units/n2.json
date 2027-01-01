@@ -70,7 +70,7 @@
    }
   ]}
  ],
- "story": {"title": "Sato's day", "lines": [
+ "story": {"scene": "ramen", "time": "day", "title": "Sato's day", "lines": [
   ["Sato", "わたしは　{毎朝|まいあさ}　{五時|ごじ}に　おきます。", "I get up at five every morning."],
   ["Sato", "{六時|ろくじ}から　みせで　スープを　つくります。", "From six I make the soup at the shop."],
   ["Hana", "{朝|あさ}ごはんは？", "And breakfast?"],

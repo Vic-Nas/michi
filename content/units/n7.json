@@ -67,7 +67,7 @@
    }
   ]}
  ],
- "story": {"title": "Haru's songs", "lines": [
+ "story": {"scene": "house", "time": "evening", "title": "Haru's songs", "lines": [
   ["Midori", "はるは　{歌|うた}が　{大好|だいす}きでした。", "Haru loved singing."],
   ["Midori", "わたしは　ピアノ、さとうさんは　ギター、たなかさんは　{写真|しゃしん}が　{上手|じょうず}でした。", "I was good at piano, Sato at guitar, Tanaka at photography."],
   ["Hana", "はるさんは　{何|なに}が　{欲|ほ}しかったですか。", "What did Haru want?"],

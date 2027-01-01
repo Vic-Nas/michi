@@ -32,7 +32,7 @@
    ["あかい", "red"], ["あおい", "blue (describing a thing)"], ["おおきい", "big"], ["ここ", "here"], ["あき", "autumn"], ["かき", "persimmon"]
   ]}
  ],
- "story": {"title": "The pond", "lines": [
+ "story": {"scene": "pond", "time": "day", "title": "The pond", "lines": [
   ["Hana", "ここ？", "Here?"],
   ["Ken", "ここ、ここ。いけ。", "Here, here. A pond."],
   ["Hana", "あ、こい！　おおきい　こい！", "Oh, a carp! A big carp!"],

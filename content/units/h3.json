@@ -30,7 +30,7 @@
    ["さかな", "fish"], ["はし", "chopsticks"], ["しお", "salt"], ["あに", "my older brother"], ["あね", "my older sister"], ["なな", "seven"]
   ]}
  ],
- "story": {"title": "A small cat", "lines": [
+ "story": {"scene": "street", "time": "evening", "title": "A small cat", "lines": [
   ["Hana", "ねこ！", "A cat!"],
   ["Ken", "あなた　の　ねこ？", "Your cat?"],
   ["Hana", "いいえ。", "No."],

@@ -64,7 +64,7 @@
    }
   ]}
  ],
- "story": {"title": "Finding Haru", "lines": [
+ "story": {"scene": "station", "time": "day", "title": "Finding Haru", "lines": [
   ["Ken", "はるさんは　{東京|とうきょう}に　いますか。", "Is Haru in Tokyo?"],
   ["Tanaka", "いいえ。{東京|とうきょう}より　{南|みなみ}の、{小|ちい}さい　{島|しま}に　います。", "No. On a small island, south of Tokyo."],
   ["Tanaka", "{村|むら}の　{学校|がっこう}で　{子|こ}どもに　{歌|うた}を　{教|おし}えています。", "Teaching children to sing at the village school."],

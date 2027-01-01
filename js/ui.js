@@ -7,6 +7,8 @@ import { item as itemById } from './content.js';
 import * as state from './state.js';
 import * as srs from './srs.js';
 import { GOALS } from './director.js';
+import { maru, batsu } from './art.js';
+import { chime } from './sfx.js';
 
 /** Is a kanji known well enough that its reading can be hidden? */
 function knows(ch) {
@@ -70,7 +72,7 @@ export function feedback(host, { correct, model, say, note, override, onContinue
   const title = correct ? 'Right' : 'Not quite';
   const next = button('Continue', () => onContinue(false));
   host.append(h('div', { class: 'feedback ' + (correct ? 'good' : 'bad'), role: 'status' },
-    h('strong', null, title),
+    h('div', { class: 'verdict-line' }, correct ? maru() : batsu(), h('strong', null, title)),
     model ? h('div', { class: 'model' }, jp(model, { ruby: 'always' }), say ? sayButton(say) : null) : null,
     note ? h('div', { class: 'note' }, note) : null,
     extra ?? null,
@@ -78,6 +80,7 @@ export function feedback(host, { correct, model, say, note, override, onContinue
       !correct && override ? button('I was right', () => onContinue(true), 'ghost') : null,
       next),
   ));
+  chime(correct ? 'right' : 'wrong');
   next.focus({ preventScroll: true });
   next.scrollIntoView({ block: 'nearest' });
 }

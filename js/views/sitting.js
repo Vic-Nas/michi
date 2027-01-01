@@ -7,6 +7,9 @@ import * as srs from '../srs.js';
 import { render } from '../ex/render.js';
 import { stopSpeaking } from '../audio.js';
 import { button } from '../ui.js';
+import { icon, hanamaru, hanko } from '../art.js';
+import { chime } from '../sfx.js';
+import { stamps } from '../stamps.js';
 
 const BREAK_EVERY_MS = 25 * 60000;
 const DROP_NAMES = { listen: 'listening', draw: 'drawing', speak: 'speaking' };
@@ -17,6 +20,7 @@ export function show(root, { go }) {
   let nextBreak = session.pending().activeMs + BREAK_EVERY_MS;
   // How much can be read now, to show what the sitting added.
   const readableBefore = sentences.readable(0).length;
+  const stampsBefore = new Set(stamps().filter(s => s.earned).map(s => s.id));
 
   const title = h('div', { class: 'blocktitle' });
   const bar = h('progress', { max: 1, value: 0, 'aria-label': 'Time used of this sitting' });
@@ -85,8 +89,11 @@ export function show(root, { go }) {
     const tired = s.activeMs >= nextBreak;
     if (tired) nextBreak = s.activeMs + BREAK_EVERY_MS;
 
+    const badge = type => h('span', { class: 'badge' }, icon(type));
     const row = o => h('button', { type: 'button', class: 'choice', onclick: () => take(o) },
-      h('strong', null, o.title), h('small', null, o.why));
+      badge(o.type), h('strong', null, o.title), h('small', null, o.why));
+    const clean = session.flawless(s);
+    if (clean) chime('done');
     const more = h('div', { class: 'choices' }, rest.slice(0, 2).map(row));
     const showAll = h('button', {
       type: 'button', class: 'link', onclick: () => { more.append(...rest.slice(2).map(row)); showAll.remove(); },
@@ -94,12 +101,13 @@ export function show(root, { go }) {
 
     clear(host).append(
       notice ? h('p', { class: 'banner' }, notice) : '',
+      clean ? h('div', { class: 'center' }, hanamaru(), h('p', null, 'Not a single mistake.')) : '',
       reached ? h('div', { class: 'card center' }, h('h2', null, 'You reached your time'), h('p', null, 'Anything more is a bonus.'),
         button('Finish here', () => summary(session.finish()))) : '',
       tired && !reached ? h('p', { class: 'banner' }, 'You have been at it a while. A short pause helps it settle.') : '',
       h('div', { class: 'card next' },
         h('div', { class: 'tag' }, reached ? 'If you like' : 'Next'),
-        h('h2', null, best.title), h('p', null, best.why),
+        badge(best.type), h('h2', null, best.title), h('p', null, best.why),
         button('Go', () => { if (reached) session.extend(best.minutes); take(best); }, reached ? 'ghost' : 'primary')),
       rest.length ? h('p', { class: 'or' }, 'or') : '',
       more,
@@ -118,12 +126,16 @@ export function show(root, { go }) {
     const accuracy = s.answered ? Math.round(100 * s.right / s.answered) : null;
     const readable = sentences.readable(0).length;
     const gained = readable - readableBefore;
+    const fresh = stamps().filter(x => x.earned && !stampsBefore.has(x.id));
+    chime('done');
     clear(host).append(h('div', { class: 'card center' },
       h('h2', null, 'Well done'),
       h('p', null, `${fmtMinutes(s.activeMs)} of practice, ${s.answered} answers${accuracy === null ? '' : `, ${accuracy}% right`}.`),
       s.learned ? h('p', null, `${s.learned} new things met.`) : '',
       readable ? h('p', { class: 'reach' }, h('strong', null, String(readable)),
         ` sentences are now within your reach${gained > 0 ? `, ${gained} more than when you started` : ''}.`) : '',
+      fresh.length ? h('div', null, h('h3', null, fresh.length > 1 ? 'New stamps' : 'A new stamp'),
+        h('div', { class: 'stamps' }, fresh.map(x => h('div', null, hanko(x.mark, true), x.title)))) : '',
       button('Back to today', () => go('today')),
       button('Ten more minutes', () => {
         session.start(10);

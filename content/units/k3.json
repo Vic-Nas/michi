@@ -40,7 +40,7 @@
    ]
   }]}
  ],
- "story": {"title": "Coffee and a name", "lines": [
+ "story": {"scene": "cafe", "time": "day", "title": "Coffee and a name", "lines": [
   ["Shop", "コーヒーと　トーストです。どうぞ。", "Coffee and toast. Here you are."],
   ["Hana", "ありがとうございます。ノートに　なまえが　あります。このひとは　だれですか。", "Thank you. There is a name in this notebook. Who is this person?"],
   ["Shop", "どれ？　このひとは、あのハムの　みせの　おじいさんです。", "Which? This one is the old man from that ham shop."],

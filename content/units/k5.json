@@ -68,7 +68,7 @@
    }
   ]}
  ],
- "story": {"title": "The album", "lines": [
+ "story": {"scene": "room", "time": "evening", "title": "The album", "lines": [
   ["Sato", "これは　アルバムです。", "This is an album."],
   ["Hana", "あ、このピアノ！　てらの　ピアノですか。", "Oh, this piano! Is it the temple's?"],
   ["Sato", "いいえ、てらじゃありません。がっこうです。", "No, not the temple. The school."],

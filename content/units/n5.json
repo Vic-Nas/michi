@@ -67,7 +67,7 @@
    }
   ]}
  ],
- "story": {"title": "To the sea", "lines": [
+ "story": {"scene": "sea", "time": "day", "title": "To the sea", "lines": [
   ["Ken", "{海|うみ}まで　{何|なに}で　{行|い}きますか。", "How are we getting to the sea?"],
   ["Hana", "{電車|でんしゃ}で　{行|い}きます。{九時|くじ}の　{電車|でんしゃ}です。", "By train. The nine o'clock one."],
   ["Ken", "{遠|とお}いですか。", "Is it far?"],

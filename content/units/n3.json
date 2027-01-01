@@ -45,7 +45,7 @@
    }
   ]}
  ],
- "story": {"title": "The old newspaper", "lines": [
+ "story": {"scene": "library", "time": "day", "title": "The old newspaper", "lines": [
   ["Hana", "{昨日|きのう}、{図書館|としょかん}へ　{行|い}きました。", "Yesterday I went to the library."],
   ["Ken", "{何|なに}を　しましたか。", "What did you do?"],
   ["Hana", "ふるい　{新聞|しんぶん}を　{読|よ}みました。{五十年|ごじゅうねん}まえの　{新聞|しんぶん}です。", "I read old newspapers, from fifty years ago."],

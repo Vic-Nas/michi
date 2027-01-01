@@ -46,7 +46,7 @@
    }
   ]}
  ],
- "story": {"title": "Strings and a notice", "lines": [
+ "story": {"scene": "music", "time": "day", "title": "Strings and a notice", "lines": [
   ["Ken", "ギターの　げんを　{六本|ろっぽん}　ください。", "Six guitar strings, please."],
   ["Shop", "はい。{全部|ぜんぶ}で　{千二百円|せんにひゃくえん}です。", "Certainly. That is 1,200 yen altogether."],
   ["Hana", "コンサートの　かみも　{欲|ほ}しいです。{百枚|ひゃくまい}。", "I also want paper for the concert notices. A hundred sheets."],

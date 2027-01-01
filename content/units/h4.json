@@ -25,7 +25,7 @@
    ["のむ", "to drink"], ["まいにち", "every day"], ["なまえ", "name"], ["みせ", "shop"], ["みみ", "ear"], ["やさい", "vegetable"]
   ]}
  ],
- "story": {"title": "A name for the cat", "lines": [
+ "story": {"scene": "room", "time": "evening", "title": "A name for the cat", "lines": [
   ["Ken", "ねこ　の　なまえ　は？", "What is the cat's name?"],
   ["Hana", "もち！　この　こ　の　なまえ　は　もち。", "Mochi! This one's name is Mochi."],
   ["Ken", "もち？　おいしい　なまえ。", "Mochi? A tasty name."],

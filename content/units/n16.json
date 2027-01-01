@@ -83,7 +83,7 @@
    }
   ]}
  ],
- "story": {"title": "Summer festival", "lines": [
+ "story": {"scene": "festival", "time": "night", "title": "Summer festival", "lines": [
   ["Hana", "まつりの　{夜|よる}です。{空|そら}に　{花火|はなび}が　{上|あ}がっています。", "It is festival night. Fireworks are rising into the sky."],
   ["Ken", "{七時|しちじ}です。はるさんは　まだ　{来|き}ません。", "It is seven. Haru still has not come."],
   ["Sato", "{約束|やくそく}を　{覚|おぼ}えていると　{思|おも}います。", "I think Haru remembers the promise."],

@@ -68,7 +68,7 @@
    }
   ]}
  ],
- "story": {"title": "Under the cherry tree", "lines": [
+ "story": {"scene": "cherry", "time": "day", "title": "Under the cherry tree", "lines": [
   ["Hana", "すみません。さくらの　{下|した}を　{掘|ほ}ってもいいですか。", "Excuse me. May we dig under the cherry tree?"],
   ["Priest", "{掘|ほ}ってはいけません。……でも、あの　{石|いし}は　{大丈夫|だいじょうぶ}ですよ。", "You may not dig. But that stone is fine to move."],
   ["Ken", "{石|いし}の　{下|した}に　はこが　あります！", "There is a box under the stone!"],

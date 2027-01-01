@@ -3,10 +3,9 @@ import { course, unitById } from '../content.js';
 import * as state from '../state.js';
 import * as srs from '../srs.js';
 import * as session from '../session.js';
-import * as ai from '../ai.js';
 import { checkpointSteps, lessonSteps } from '../planner.js';
-import { plain } from '../kana.js';
 import { jp, sayButton, button, prose } from '../ui.js';
+import { scene, stageScene } from '../art.js';
 import { shuffle, hash } from '../util.js';
 
 export function show(root, { go }) {
@@ -17,53 +16,23 @@ export function show(root, { go }) {
     const passed = units.filter(u => state.checkpoint(u.id)).length;
     const section = h('details', { class: 'stage', open: current?.stage === n },
       h('summary', null,
-        h('span', { class: 'stageno' }, String(n)),
-        h('span', { class: 'grow' }, h('strong', null, stage.title), h('small', null, stage.about)),
+        scene(stageScene(n)),
+        h('span', { class: 'grow' }, h('strong', null, `${n}. ${stage.title}`), h('small', null, stage.about)),
         h('span', { class: 'count' }, units.length ? `${passed}/${units.length}` : '')));
     if (!units.length) section.append(h('p', { class: 'note' }, stage.later ?? 'Opens as the course grows.'));
-    for (const unit of units) {
-      const mark = state.checkpoint(unit.id) ? '✓' : unit === current ? '●' : '○';
-      section.append(h('button', { type: 'button', class: 'unitrow' + (srs.unitOpen(unit) ? '' : ' locked'), onclick: () => go('unit', unit.id) },
-        h('span', { class: 'mark' }, mark), h('span', { class: 'grow' }, unit.title)));
+    else {
+      section.append(h('ol', { class: 'path' }, units.map((unit, i) => {
+        const done = !!state.checkpoint(unit.id);
+        const here = unit === current && !done;
+        const kind = done ? ' passed' : here ? ' here' : srs.unitOpen(unit) ? '' : ' locked';
+        return h('li', null, h('button', { type: 'button', class: 'stop' + kind, 'aria-current': here ? 'step' : null, onclick: () => go('unit', unit.id) },
+          h('b', null, done ? '✓' : String(i + 1)), h('span', { class: 'grow' }, unit.title)));
+      })));
     }
     main.append(section);
   });
-  const extra = h('div', { class: 'card' },
-    h('h2', null, 'Extra reading'),
-    h('p', null, 'A short new text made from what you already know.'));
-  const out = h('div');
-  const make = button('Write me one', () => freshStory(out, make), 'ghost');
-  extra.append(ai.available() ? make : h('p', { class: 'note' }, ai.blockedBy()), out);
-  main.append(extra);
   clear(root).append(main);
-}
-
-async function freshStory(out, trigger) {
-  const known = new Set();
-  const words = [];
-  for (const it of course.items.values()) {
-    if (!srs.introduced(it)) continue;
-    if (it.type === 'grammar') continue;
-    for (const ch of plain(it.jp)) known.add(ch);
-    if (it.type === 'word') words.push(plain(it.jp));
-  }
-  if (words.length < 20) { out.textContent = 'Learn about twenty words first.'; return; }
-  trigger.disabled = true;
-  out.textContent = 'Writing…';
-  const grammar = [...course.items.values()].filter(i => i.type === 'grammar' && srs.introduced(i)).map(i => plain(i.pattern));
-  const story = await ai.freshReading({ words: shuffle(words).slice(0, 80), known, grammar: grammar.slice(-15) });
-  trigger.disabled = false;
-  if (!story) { out.textContent = 'No text that fits your level came out. Try again later.'; return; }
-  clear(out).append(
-    h('h3', null, story.title),
-    h('p', { class: 'note' }, 'Written by AI, so it may contain mistakes.'),
-    h('ol', { class: 'story' }, story.lines.map(l => {
-      const more = h('div', { class: 'en', hidden: true }, l.kana, h('br'), l.en);
-      return h('li', null,
-        h('button', { type: 'button', class: 'storyline', onclick: () => { more.hidden = !more.hidden; } }, jp(l.jp)),
-        sayButton(l.jp) ?? '', more);
-    })),
-  );
+  main.querySelector('.stop.here')?.scrollIntoView({ block: 'center' });
 }
 
 export function showUnit(root, { go, param }) {

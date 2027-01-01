@@ -71,7 +71,7 @@
    }
   ]}
  ],
- "story": {"title": "Haru's voice", "lines": [
+ "story": {"scene": "room", "time": "night", "title": "Haru's voice", "lines": [
   ["Midori", "この　テープを　{聞|き}いてください。", "Please listen to this tape."],
   ["Hana", "きれいな　こえ……。もう{一度|いちど}　{聞|き}かせてください。", "What a lovely voice... Please let me hear it again."],
   ["Ken", "さいごに　{何|なに}か　{言|い}っています。", "Haru says something at the end."],

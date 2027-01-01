@@ -46,7 +46,7 @@
    ]
   }]}
  ],
- "story": {"title": "First class", "lines": [
+ "story": {"scene": "classroom", "time": "day", "title": "First class", "lines": [
   ["Teacher", "はじめまして。せんせいの　いとうです。", "Nice to meet you. I am your teacher, Ito."],
   ["Hana", "はじめまして。はなです。がくせいです。", "Nice to meet you. I'm Hana. I'm a student."],
   ["Teacher", "はなさんは　にほんじんですか。", "Hana, are you Japanese?"],

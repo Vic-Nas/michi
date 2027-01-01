@@ -68,7 +68,7 @@
    }
   ]}
  ],
- "story": {"title": "The box under the bed", "lines": [
+ "story": {"scene": "room", "time": "day", "title": "The box under the bed", "lines": [
   ["Ken", "さとうさんの　{部屋|へや}は　{小|ちい}さいですね。", "Mr Sato's room is small."],
   ["Hana", "ベッドの　{下|した}に　はこが　あります。", "There is a box under the bed."],
   ["Ken", "はこの　{中|なか}に　{何|なに}が　ありますか。", "What is in the box?"],

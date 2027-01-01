@@ -32,7 +32,7 @@
    ["みる", "to see"], ["わかる", "to understand"], ["おもしろい", "interesting, fun"], ["きれい", "pretty, clean"], ["とり", "bird"], ["かんたん", "easy"]
   ]}
  ],
- "story": {"title": "The old map", "lines": [
+ "story": {"scene": "attic", "time": "day", "title": "The old map", "lines": [
   ["Hana", "これ　は　なに？", "What is this?"],
   ["Ken", "ふるい　ほん。", "An old book."],
   ["Hana", "ほん　の　なか　に……ちいさい　かみ。", "Inside the book... a small piece of paper."],

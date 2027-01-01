@@ -25,7 +25,7 @@
    ["でぐち", "exit"], ["いりぐち", "entrance"], ["からだ", "body"], ["たまご", "egg"], ["つづく", "to continue"], ["まで", "until, as far as"], ["どうぞ", "go ahead, here you are"]
   ]}
  ],
- "story": {"title": "Left or right", "lines": [
+ "story": {"scene": "street", "time": "day", "title": "Left or right", "lines": [
   ["Ken", "ちず、ちず。てら　は　どこ？", "Map, map. Where is the temple?"],
   ["Hana", "えき　の　みぎ。", "To the right of the station."],
   ["Ken", "みぎ？　ひだり？", "Right? Or left?"],

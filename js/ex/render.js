@@ -8,7 +8,9 @@ import { h, clear, shuffle, rng, toast } from '../util.js';
 import { item as itemById, unitById, sentencesFor, course } from '../content.js';
 import { plain, reading, matchesJapanese, toRomaji, romajiToKana, withEnding } from '../kana.js';
 import { jp, romaji, sayButton, button, autoplay, feedback, prose } from '../ui.js';
-import { speak, canSpeak, canRecord, record, canRecognise, recognise } from '../audio.js';
+import { speak, stopSpeaking, canSpeak, canRecord, record, canRecognise, recognise } from '../audio.js';
+import { scene, portrait, icon } from '../art.js';
+import { chime } from '../sfx.js';
 import { strokes as loadStrokes } from '../strokes.js';
 import { grade as gradeStrokes, describe, samplePath } from '../grading/handwriting.js';
 import { createPad, model as strokeModel } from './pad.js';
@@ -21,6 +23,15 @@ import * as ai from '../ai.js';
 import { report } from '../report.js';
 
 const SLOW_MS = 20000;
+
+// How each character sounds: pitch, and which of the phone's voices.
+const CAST = {
+  Hana: { pitch: 1.15, speaker: 0 }, Haru: { pitch: 1.3, speaker: 0 }, Midori: { pitch: 1, speaker: 0 },
+  Mother: { pitch: 0.95, speaker: 0 }, Teacher: { pitch: 1.05, speaker: 0 }, Ken: { pitch: 0.85, speaker: 1 },
+  Sato: { pitch: 0.65, speaker: 1 }, Tanaka: { pitch: 0.8, speaker: 1 }, Priest: { pitch: 0.7, speaker: 1 },
+  Shop: { pitch: 0.95, speaker: 2 },
+};
+const voiceOf = who => CAST[who] ?? {};
 
 /** Grade from correctness and time: an answer that took very long was a hesitant one. */
 const rate = (correct, ms) => (!correct ? 1 : ms > SLOW_MS ? 2 : 3);
@@ -406,28 +417,61 @@ const renderers = {
     const unit = unitById(step.unit);
     const story = unit.story;
     state.see('story:' + unit.id);
-    let stopped = false;
-    const lines = h('ol', { class: 'story' });
     const listen = step.listen && canSpeak() && !state.prefs().silent;
-    story.lines.forEach(([who, text, en]) => {
-      const translation = h('div', { class: 'en', hidden: true }, en);
-      lines.append(h('li', null,
-        h('button', { type: 'button', class: 'storyline', onclick: () => { translation.hidden = !translation.hidden; } },
-          h('span', { class: 'who' }, who), jp(text)),
-        sayButton(text) ?? '', translation));
-    });
-    const playAll = async () => {
-      for (const [, text] of story.lines) {
-        if (stopped) return;
-        await speak(plain(text));
-      }
-    };
+    const last = story.lines.length - 1;
+    let at = 0;
+    let playing = false;
+    let stopped = false;
+    let revealed = !listen;
+
+    const theatre = h('div', { class: 'theatre' }, scene(story.scene, story.time));
+    const actor = h('div', { class: 'actor' });
+    const bubble = h('div', { class: 'bubble' });
+    const dots = h('div', { class: 'dots' }, story.lines.map(() => h('i')));
+    const round = (name, label, onclick, cls = '') => h('button', { type: 'button', class: 'round ' + cls, 'aria-label': label, onclick }, icon(name));
+    const back = round('prev', 'Previous line', () => { playing = false; show(at - 1, true); });
+    const again = round('play', 'Play this line', () => { playing = false; show(at, true); }, 'main');
+    const ahead = round('next', 'Next line', () => { playing = false; show(at + 1, true); });
+    const all = button('Play the whole scene', () => { playing = true; show(0, true); }, 'ghost');
+    const ask = button('Questions', () => showQuestions(), 'primary');
+    ask.hidden = true;
+
+    function show(index, voice) {
+      at = Math.max(0, Math.min(last, index));
+      const [who, text, en] = story.lines[at];
+      clear(actor).append(portrait(who), h('strong', null, who));
+      const meaning = h('div', { class: 'en', hidden: true }, en);
+      clear(bubble).append(
+        revealed ? h('div', null, jp(text)) : h('p', { class: 'note' }, 'Listen.'),
+        meaning,
+        revealed ? h('button', { type: 'button', class: 'link small', onclick: () => { meaning.hidden = !meaning.hidden; } }, 'Meaning')
+          : h('button', { type: 'button', class: 'link small', onclick: () => { revealed = true; show(at, false); } }, 'Show the text'),
+      );
+      [...dots.children].forEach((d, i) => d.classList.toggle('on', i <= at));
+      back.disabled = at === 0;
+      ahead.disabled = at === last;
+      if (at === last) ask.hidden = false;
+      if (!voice || !canSpeak() || state.prefs().silent) return;
+      const line = at;
+      const cast = voiceOf(who);
+      actor.classList.add('speaking');
+      speak(plain(text), cast).then(() => {
+        if (stopped || line !== at) return;
+        actor.classList.remove('speaking');
+        if (playing && at < last) setTimeout(() => { if (!stopped && playing && line === at) show(at + 1, true); }, 350);
+        else playing = false;
+      });
+    }
+
     const questions = h('div');
     const showQuestions = () => {
-      stopped = true;
+      playing = false;
+      stopSpeaking();
+      stage.hidden = true;
       const random = rng(step.seed ?? 7);
-      let right = 0, answered = 0;
-      clear(questions).append(h('h3', null, 'Did you get it?'));
+      let right = 0;
+      let answered = 0;
+      clear(questions).append(scene(story.scene, story.time), h('h3', null, 'Did you get it?'));
       story.questions.forEach(([question, answer, wrong]) => {
         const grid = h('div', { class: 'options' });
         let locked = false;
@@ -438,34 +482,38 @@ const renderers = {
             locked = true;
             answered++;
             if (label === answer) right++;
+            chime(label === answer ? 'right' : 'wrong');
             b.classList.add(label === answer ? 'right' : 'wrong');
             [...grid.children].forEach(c => { c.disabled = true; if (c.textContent === answer) c.classList.add('right'); });
             if (answered === story.questions.length) {
-              lines.hidden = false;
-              const next = button('Continue', () => ctx.done({ correct: right === answered, counted: true, n: answered, ok: right }));
-              questions.append(h('p', null, `${right} of ${answered} right. Tap a line above to see what it means.`), next);
+              questions.append(
+                h('p', null, `${right} of ${answered} right. The scene, line by line:`),
+                h('ol', { class: 'story' }, story.lines.map(([who, text, en]) => {
+                  const translation = h('div', { class: 'en', hidden: true }, en);
+                  return h('li', null,
+                    h('button', { type: 'button', class: 'storyline', onclick: () => { translation.hidden = !translation.hidden; } },
+                      h('span', { class: 'who' }, who), jp(text)),
+                    sayButton(text) ?? '', translation);
+                })),
+                button('Continue', () => ctx.done({ correct: right === answered, counted: true, n: answered, ok: right })),
+              );
             }
           });
           grid.append(b);
         });
         questions.append(h('p', { class: 'q' }, question), grid);
       });
+      scrollTo(0, 0);
     };
-    host.append(h('h2', null, story.title));
-    if (listen) {
-      lines.hidden = true;
-      host.append(
-        h('p', null, 'Listen first, without reading. Then answer.'),
-        h('div', { class: 'row' },
-          button('🔊 Play', () => { stopped = false; playAll(); }),
-          button('Show the text', () => { lines.hidden = false; }, 'ghost')),
-        skipRow(ctx, "Can't listen now", 'listen'),
-      );
-    } else {
-      host.append(h('p', null, 'Read it. Tap a line for its meaning.'));
-    }
-    const ask = button('Questions', () => { ask.hidden = true; showQuestions(); }, 'primary');
-    host.append(lines, ask, questions, reportLink('story:' + unit.id));
+
+    const stage = h('div', null,
+      theatre, actor, bubble,
+      h('div', { class: 'controls' }, back, again, ahead), dots,
+      canSpeak() && !state.prefs().silent ? all : '',
+      listen ? skipRow(ctx, "Can't listen now", 'listen') : '',
+      ask);
+    host.append(h('h2', null, story.title), stage, questions, reportLink('story:' + unit.id));
+    show(0, true);
     return () => { stopped = true; };
   },
 
