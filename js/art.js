@@ -28,6 +28,7 @@ const ICONS = {
   sprint: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
   compose: '<path d="M4 6h6v5H4zM14 6h6v5h-6zM4 15h10v4H4zM17 17h3"/>',
   forms: '<path d="M4 8h12l-3-3M20 16H8l3 3"/>',
+  leap: '<path d="M4 18c2-8 10-10 15-7M19 11l-5-1M19 11l-2 5"/>',
   day: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1.5 1.5M16.500 16.500 18 18M18 6l-1.5 1.5M7.500 16.500 6 18"/>',
   ears: '<path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0M9.500 9.500a2.500 2.500 0 0 1 5 0c0 2-2 2-2 3.500"/>',
   life: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5"/>',
@@ -84,13 +85,51 @@ const PEOPLE = {
     back: '<path d="M21 46c0-23 13-33 29-33s29 10 29 33c0 20 4 30 6 40H66V44H34v42H15c2-10 6-20 6-40z"/>',
     front: '<path d="M27 43c1-16 10-24 23-24s22 8 23 24c-12-2-20-9-23-16-3 9-12 15-23 16z"/>',
     extra: '<g fill="#f7c9d2"><circle cx="31" cy="30" r="3.500"/><circle cx="36" cy="27" r="3"/><circle cx="31" cy="36" r="2.500"/></g><circle cx="33" cy="31" r="1.500" fill="#c8442c"/>' }),
+  Father: face({ hair: '#55504d', clothes: '#6d7a8c', skin: '#eabf9b',
+    front: '<path d="M27 43c-1-17 10-25 23-25s24 8 23 25c-7-10-13-12-23-12s-16 2-23 12z"/>',
+    collar: '<path d="M40 76l10 9 10-9" fill="none" stroke="#f3ede0" stroke-width="4"/>' }),
+  Mori: face({ hair: '#2b2a30', clothes: '#7a4b3a',
+    front: '<path d="M27 45c-3-20 9-29 23-29 16 0 26 10 23 27-12 0-24-6-29-15-3 8-9 14-17 17z"/>',
+    extra: '<g fill="none" stroke="#2a2a2a" stroke-width="1.600"><circle cx="41" cy="49" r="5.500"/><circle cx="59" cy="49" r="5.500"/><path d="M46.500 49h7"/></g>' }),
+  Aoki: face({ hair: '#5b3d2b', clothes: '#3f6f8f',
+    back: '<path d="M26 44c0-18 10-28 24-28s24 10 24 28l-3 14H29z"/>',
+    front: '<path d="M27 41c2-14 11-22 23-22 10 0 20 7 22 20-10-1-18-6-21-12-4 8-13 13-24 14z"/>' }),
+  Kobayashi: face({ hair: '#1f1b1d', clothes: '#8c8f4a',
+    back: '<circle cx="73" cy="38" r="9"/>',
+    front: '<path d="M27 42c0-16 10-25 23-25s23 9 23 25c-16-8-30-8-46 0z"/>' }),
+  Nomura: face({ hair: '#d8d4cc', clothes: '#5d6b52', skin: '#e8bd98',
+    front: '<path d="M29 40c1-14 10-21 21-21s20 7 21 21c-5-7-11-9-21-9s-16 2-21 9z"/>',
+    collar: '<path d="M38 77l12 16 12-16" fill="none" stroke="#f3ede0" stroke-width="3"/>' }),
 };
+
+/** Passing characters get one of these, the same one each time for the same name. */
+const PASSERS = [
+  face({ hair: '#3b2a24', clothes: '#6b8f71',
+    front: '<path d="M27 45c-2-18 8-28 23-28s25 10 23 28c-7-3-11-9-12-15-8 7-21 10-34 8z"/>',
+    collar: '<path d="M40 76c3 6 17 6 20 0" fill="none" stroke="#f3ede0" stroke-width="3"/>' }),
+  face({ hair: '#8d857c', clothes: '#8a5a7a', skin: '#eabf9b',
+    front: '<path d="M28 43c-1-17 9-25 22-25s23 8 22 25c-5-9-12-13-22-13s-17 4-22 13z"/>',
+    collar: '<path d="M39 76l11 14 11-14" fill="none" stroke="#f3ede0" stroke-width="4"/>' }),
+  face({ hair: '#20191c', clothes: '#4a7a9c',
+    back: '<path d="M24 44c0-20 12-29 26-29s26 9 26 29v22H68V44H32v22h-8z"/>',
+    front: '<path d="M28 40c2-13 11-21 22-21s20 8 22 21c-14-3-30-3-44 0z"/>' }),
+];
+
+// A voice that tells the story is a book, not a face.
+const BOOK = '<path d="M50 30c-8-6-20-8-32-6v46c12-2 24 0 32 6 8-6 20-8 32-6V24c-12-2-24 0-32 6z" fill="#efe4cd" stroke="#8a6a3f" stroke-width="3"/><path d="M50 30v46M26 36c6 0 11 1 16 3M26 47c6 0 11 1 16 3M74 36c-6 0-11 1-16 3M74 47c-6 0-11 1-16 3" fill="none" stroke="#8a6a3f" stroke-width="2"/>';
+const CAT = `<path d="M22 44 24 14l18 14M78 44 76 14 58 28" fill="#fdfbf6" stroke="#c9bfae" stroke-width="2"/>
+  <ellipse cx="50" cy="54" rx="32" ry="28" fill="#fdfbf6" stroke="#c9bfae" stroke-width="2"/>
+  <g class="eyes" fill="#2a2222"><ellipse cx="38" cy="50" rx="3" ry="4"/><ellipse cx="62" cy="50" rx="3" ry="4"/></g>
+  <path d="M46 60h8l-4 4z" fill="#e8927c"/><path d="M12 56l18 3M12 68l18-4M88 56l-18 3M88 68l-18-4" stroke="#c9bfae" stroke-width="1.500"/>
+  <path class="mouth shut" d="M44 69q3 3 6-1 3 4 6 1" fill="none" stroke="#9c4a3c" stroke-width="2" stroke-linecap="round"/>
+  <ellipse class="mouth open" cx="50" cy="71" rx="4" ry="4" fill="#8a3d33"/>`;
 
 export const speakers = () => Object.keys(PEOPLE);
 
 /** A portrait. The mouth moves while the class "speaking" is on it or on a parent. */
 export function portrait(name) {
-  const p = PEOPLE[name] ?? PEOPLE.Shop;
+  if (name === 'Narrator' || name === 'Mochi') return svg('0 0 100 100', name === 'Mochi' ? CAT : BOOK, { cls: 'portrait', label: name });
+  const p = PEOPLE[name] ?? PASSERS[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % PASSERS.length];
   return svg('0 0 100 100', `
     <g fill="${p.hair}">${p.back}</g>
     <path d="M16 100c2-18 16-26 34-26s32 8 34 26z" fill="${p.clothes}"/>

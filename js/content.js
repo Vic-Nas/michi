@@ -15,9 +15,12 @@ const json = async url => {
 export async function load(base = './content/') {
   const index = await json(base + 'course.json');
   // Early stages have one file per unit, later ones one file per stage.
-  const stages = await Promise.all(index.stages.map(async s => (s.file
-    ? (await json(base + s.file)).units
-    : Promise.all(s.units.map(id => json(`${base}units/${id}.json`))))));
+  // Their stories sit in a file of their own beside them.
+  const stages = await Promise.all(index.stages.map(async s => {
+    if (!s.file) return Promise.all(s.units.map(id => json(`${base}units/${id}.json`)));
+    const [{ units }, stories] = await Promise.all([json(base + s.file), json(`${base}stories/${s.file}`).catch(() => ({}))]);
+    return units.map(u => ({ ...u, story: stories[u.id] }));
+  }));
   course.classes = await json(base + 'classes.json').catch(() => ({}));
   build(index, stages);
   return course;

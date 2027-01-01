@@ -16,7 +16,7 @@ import * as ears from './ears.js';
 import * as life from './life.js';
 
 const STRAND = {
-  welcome: 'study', review: 'study', lesson: 'study', check: 'study', contrast: 'study',
+  welcome: 'study', review: 'study', lesson: 'study', check: 'study', contrast: 'study', leap: 'study',
   read: 'input', listen: 'input', story: 'input', day: 'input', ears: 'input', life: 'input',
   pattern: 'output', compose: 'output', forms: 'output', brush: 'output', talk: 'output', sprint: 'fluency',
 };
@@ -38,7 +38,14 @@ export const goalMinutes = (prefs, now = Date.now()) => prefs.minutes[new Date(n
 
 /** New things worth meeting in one day at the learner's pace. */
 export const dailyNew = (prefs, now = Date.now()) =>
-  Math.max(8, Math.round(goalMinutes(prefs, now) * (PACES[prefs.pace] ?? PACES.steady)[1]));
+  Math.max(8, Math.round(goalMinutes(prefs, now) * (PACES[prefs.pace] ?? PACES.steady)[1] * momentum()));
+
+/** More new things while nearly everything is landing, fewer while it is not. */
+function momentum() {
+  const { p, n } = model.accuracy();
+  if (n < 30) return 1;
+  return p >= 0.92 ? 1.4 : p < 0.7 ? 0.6 : 1;
+}
 
 const items = types => types.flatMap(t => course.byType[t]);
 const newTitle = lesson => `New: ${lesson.title}`;
@@ -115,6 +122,18 @@ const OFFERS = {
         state.see('check:' + unit.id);
         return steps.checkpointSteps(unit, prefs);
       },
+    };
+  },
+
+  leap({ history, random, now }) {
+    const unit = srs.currentUnit();
+    const { p, n } = model.accuracy();
+    // Never the opening activity, and not soon after finding the limit.
+    if (!history.length || !unit || state.checkpoint(unit.id) || n < 25 || p < 0.9) return null;
+    if (now - state.lastSeen('leap:fail') < 10 * DAY) return null;
+    return {
+      title: 'Skip ahead?', why: 'You are getting nearly everything right. Show what you already know', score: 1.1,
+      build: () => steps.leapSteps(unit.order, 1, random),
     };
   },
 

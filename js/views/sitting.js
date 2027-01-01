@@ -42,6 +42,8 @@ export function show(root, { go }) {
     confused: session.confused,
     elapsed: session.elapsed,
     checkScore: session.checkScore,
+    probeScore: session.probeScore,
+    leap: session.leap,
     done: result => after(session.done(result)),
     drop: reason => after(session.drop(reason), `No more ${DROP_NAMES[reason]} this sitting. It stays due for later.`),
   };

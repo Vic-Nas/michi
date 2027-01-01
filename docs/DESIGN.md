@@ -105,6 +105,11 @@ JLPT levels are unofficial estimates.
 - Sentences are also composed from checked patterns and the words you know, mixed with the real
   ones, so they do not run out. Wrong answers differ from the right one in a single thing
   (tense, person, place), so a sentence has to be read and not guessed.
+- Every unit has a story, written for Michi, so reading and listening go on at every level.
+- Later grammar is composed too, from tables of endings, joinings and set shapes (`js/patterns.js`).
+- The level is never fixed by one test. When answers are nearly all right, the app offers to
+  check further ahead and skips what is shown to be known. If skipped material is then forgotten,
+  it is taught again and its unit reopens. The pace of new material follows recent accuracy.
 - Numbers, times, prices, menus and timetables are generated.
 - Conjugation practice is generated from the verbs and adjectives you know.
 - Your own texts: paste lines from a show, a song or a message.

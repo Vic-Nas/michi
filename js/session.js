@@ -3,10 +3,11 @@
 
 import * as state from './state.js';
 import * as srs from './srs.js';
-import { formatFor, seconds } from './planner.js';
+import { formatFor, seconds, leapSteps } from './planner.js';
+import { skip } from './placement.js';
 import { suggest } from './director.js';
 import * as model from './model.js';
-import { item as itemById } from './content.js';
+import { item as itemById, unitById } from './content.js';
 import { dayKey, hash, rng, DAY } from './util.js';
 
 // Longest time one step can add to study time, so an abandoned screen counts for little.
@@ -41,7 +42,7 @@ export function pending(now = Date.now()) {
 
 const fresh = (minutes, now, more) => ({
   startedAt: now, day: dayKey(now), minutes, blocks: [], bi: 0, si: 0, history: [],
-  activeMs: 0, answered: 0, right: 0, learned: 0, check: { right: 0, total: 0 }, dropped: [], ...more,
+  activeMs: 0, answered: 0, right: 0, learned: 0, check: { right: 0, total: 0 }, probe: { right: 0, total: 0 }, dropped: [], ...more,
 });
 
 /** Begin a sitting of about this long. What to do is chosen as it goes. */
@@ -82,6 +83,7 @@ export function choose(option) {
     return false;
   }
   if (option.type === 'check') s.check = { right: 0, total: 0 };
+  s.probe = { right: 0, total: 0 };
   s.blocks = [...s.blocks, { kind: option.type, title: option.title, steps }];
   s.bi = s.blocks.length - 1;
   s.si = 0;
@@ -125,14 +127,18 @@ export const elapsed = () => (interrupted ? 0 : Date.now() - shownAt);
 
 export function grade(itemId, skill, value, format) {
   const s = pending();
+  const block = s?.blocks[s.bi];
+  const step = block?.steps[s.si];
+  // Probing what has not been taught must leave no trace in memory or accuracy.
+  if (step?.probe) return;
+  const it = itemById(itemId);
+  const skipped = !!srs.cardOf(it, skill)?.sk;
   srs.record(itemId, skill, value, format);
   model.noteAnswer(skill, value > 1);
+  if (skipped && value === 1) reopenIfShaky(it.unit);
   if (!s) return;
   // A forgotten card comes back a few questions later, once.
-  const block = s.blocks[s.bi];
-  const step = block?.steps[s.si];
   if (value === 1 && step && !step.retry && !step.check) {
-    const it = itemById(itemId);
     const random = rng(hash(itemId + s.si));
     const again = { f: formatFor(it, skill, state.prefs(), random), item: itemId, skill, retry: true, seed: hash(itemId + 'again' + s.si) };
     if (it.type === 'grammar') again.n = step.n;
@@ -141,8 +147,43 @@ export function grade(itemId, skill, value, format) {
     const at = Math.min(block.steps.length, s.si + 5);
     // Lesson and verdict steps close a block and must stay last.
     const last = block.steps.at(-1);
-    block.steps.splice(['done', 'verdict'].includes(last.f) ? Math.min(at, block.steps.length - 1) : at, 0, again);
+    const where = ['done', 'verdict'].includes(last.f) ? Math.min(at, block.steps.length - 1) : at;
+    // Something skipped and not known after all is taught before it is asked again.
+    block.steps.splice(where, 0, ...(skipped ? [{ f: 'intro', item: itemId, again: true }, again] : [again]));
+    state.setSession(s);
   }
+}
+
+/** When a quarter of a skipped unit turns out to be unknown, its lessons come back. */
+function reopenIfShaky(unitId) {
+  const unit = unitById(unitId);
+  if (!unit || !state.checkpoint(unitId)) return;
+  const failed = unit.items.filter(i => srs.skillsOf(i).some(k => {
+    const c = srs.cardOf(i, k);
+    return c?.sk && c.l > 0;
+  })).length;
+  if (failed >= Math.max(4, Math.ceil(unit.items.length / 4))) state.reopen(unitId);
+}
+
+export const probeScore = () => pending()?.probe ?? { right: 0, total: 0 };
+
+/** Act on a finished probe: skip what was known and look further, or narrow down. */
+export function leap(passed) {
+  const s = pending();
+  const step = s?.blocks[s.bi]?.steps[s.si];
+  if (step?.f !== 'leap') return;
+  s.probe = { right: 0, total: 0 };
+  let next = [];
+  if (passed) {
+    skip(step.units.map(unitById));
+    next = leapSteps(step.from + step.span, step.shrunk ? step.span : step.span * 2, Math.random, step.shrunk);
+  } else if (step.span > 1) {
+    next = leapSteps(step.from, Math.floor(step.span / 2), Math.random, true);
+  } else {
+    state.see('leap:fail');
+  }
+  s.blocks[s.bi].steps.splice(s.si + 1, 0, ...next);
+  state.setSession(s);
 }
 
 /** A sentence understood or not. Words in it that were due count as recalled. */
@@ -210,6 +251,10 @@ export function done(result = {}, now = Date.now()) {
     part.right = (part.right ?? 0) + ok;
   }
   s.learned += result.learned ? 1 : 0;
+  if (step.probe && result.counted) {
+    s.probe.total++;
+    if (result.correct) s.probe.right++;
+  }
   if (step.check && result.counted) {
     s.check.total++;
     if (result.correct) s.check.right++;

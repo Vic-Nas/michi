@@ -71,18 +71,35 @@ export function setProfile(patch) {
 export const setPrefs = patch => setProfile({ prefs: { ...prefs(), ...patch } });
 
 const lessonsDoc = () => docs.get('lessons') ?? { done: {}, checks: {} };
-export const lessonDone = id => !!lessonsDoc().done[id];
-export const checkpoint = unit => lessonsDoc().checks[unit] ?? null;
+// A unit that was skipped too soon is reopened: what was done before that moment no longer counts.
+const reopenedAt = (d, unit) => d.reopened?.[unit] ?? 0;
+const unitOfLesson = id => id.slice(0, id.lastIndexOf('.'));
+// Work done now must count even if the unit was reopened in the same instant.
+const countsFrom = (d, unit) => Math.max(Date.now(), reopenedAt(d, unit) + 1);
+export const lessonDone = id => {
+  const d = lessonsDoc();
+  return (d.done[id] ?? 0) > reopenedAt(d, unitOfLesson(id));
+};
+export const checkpoint = unit => {
+  const d = lessonsDoc();
+  const c = d.checks[unit];
+  return c && c.at > reopenedAt(d, unit) ? c : null;
+};
+
+export function reopen(unit) {
+  const d = lessonsDoc();
+  save('lessons', { ...d, reopened: { ...d.reopened, [unit]: Date.now() }, u: Date.now() });
+}
 
 export function markLesson(id) {
   const d = lessonsDoc();
-  if (d.done[id]) return;
-  save('lessons', { ...d, done: { ...d.done, [id]: Date.now() }, u: Date.now() });
+  if (lessonDone(id)) return;
+  save('lessons', { ...d, done: { ...d.done, [id]: countsFrom(d, unitOfLesson(id)) }, u: Date.now() });
 }
 
 export function markCheckpoint(unit, score, placed = false) {
   const d = lessonsDoc();
-  save('lessons', { ...d, checks: { ...d.checks, [unit]: { at: Date.now(), score, placed } }, u: Date.now() });
+  save('lessons', { ...d, checks: { ...d.checks, [unit]: { at: countsFrom(d, unit), score, placed } }, u: Date.now() });
 }
 
 /** Units skipped by the placement check, saved in one go. */
@@ -90,8 +107,9 @@ export function markPassed(units, lessons) {
   const d = lessonsDoc();
   const at = Date.now();
   save('lessons', {
-    done: { ...Object.fromEntries(lessons.map(id => [id, at])), ...d.done },
-    checks: { ...Object.fromEntries(units.map(id => [id, { at, score: 0, placed: true }])), ...d.checks },
+    ...d,
+    done: { ...d.done, ...Object.fromEntries(lessons.filter(id => !lessonDone(id)).map(id => [id, countsFrom(d, unitOfLesson(id))])) },
+    checks: { ...d.checks, ...Object.fromEntries(units.filter(id => !checkpoint(id)).map(id => [id, { at: countsFrom(d, id), score: 0, placed: true }])) },
     u: at,
   });
 }
@@ -169,8 +187,9 @@ export function merge(id, mine, theirs) {
   if (!theirs) return mine;
   if (id === 'lessons') {
     return {
-      done: union(mine.done, theirs.done, Math.min),
-      checks: union(mine.checks, theirs.checks, (x, y) => (y.score > x.score ? y : x)),
+      done: union(mine.done, theirs.done, Math.max),
+      checks: union(mine.checks, theirs.checks, (x, y) => (y.at > x.at ? y : x)),
+      reopened: union(mine.reopened, theirs.reopened, Math.max),
       u: Math.max(mine.u ?? 0, theirs.u ?? 0),
     };
   }

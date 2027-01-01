@@ -28,9 +28,10 @@ speaking and writing. Open the link, choose how much time you have, and start.
 
 Content runs from kana to about the top JLPT level: roughly 7,900 words, 2,400 kanji and 500
 grammar points, with about 7,900 tagged example sentences. Stages 0 to 2 are written for
-Michi. Stages 3 to 6 are built from open data, so they are less polished and have no stories
-yet. Composed sentences practise the grammar of stages 0 to 2 and the most used patterns of
-stage 3; verb drills cover the course's verbs, including the later endings. The reasoning behind the design is in [docs/DESIGN.md](docs/DESIGN.md).
+Michi. The lessons of stages 3 to 6 are built from open data, so they are less polished, and
+their stories are written for Michi, one per unit. Composed sentences practise the grammar of
+stages 0 to 2 and much of the later grammar; verb drills cover the course's verbs, including
+the later endings. The reasoning behind the design is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Run it locally
 

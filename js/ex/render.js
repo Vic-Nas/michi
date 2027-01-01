@@ -30,7 +30,9 @@ const CAST = {
   Hana: { pitch: 1.15, speaker: 0 }, Haru: { pitch: 1.3, speaker: 0 }, Midori: { pitch: 1, speaker: 0 },
   Mother: { pitch: 0.95, speaker: 0 }, Teacher: { pitch: 1.05, speaker: 0 }, Ken: { pitch: 0.85, speaker: 1 },
   Sato: { pitch: 0.65, speaker: 1 }, Tanaka: { pitch: 0.8, speaker: 1 }, Priest: { pitch: 0.7, speaker: 1 },
-  Shop: { pitch: 0.95, speaker: 2 },
+  Shop: { pitch: 0.95, speaker: 2 }, Father: { pitch: 0.75, speaker: 1 }, Mochi: { pitch: 1.5, speaker: 0 },
+  Narrator: { pitch: 1, speaker: 2 },
+  Mori: { pitch: 0.9, speaker: 1 }, Aoki: { pitch: 1.2, speaker: 0 }, Kobayashi: { pitch: 1.1, speaker: 2 }, Nomura: { pitch: 0.75, speaker: 2 },
 };
 const voiceOf = who => CAST[who] ?? {};
 
@@ -63,7 +65,7 @@ const renderers = {
 
   intro(host, step, ctx) {
     const it = itemById(step.item);
-    const card = h('div', { class: 'card intro' }, h('div', { class: 'tag' }, 'New'));
+    const card = h('div', { class: 'card intro' }, h('div', { class: 'tag' }, step.again ? 'Once more' : 'New'));
     if (it.type === 'kana') {
       card.append(h('div', { class: 'huge', lang: 'ja' }, it.jp), h('div', { class: 'reading' }, it.romaji), sayButton(it.jp) ?? '');
       if (it.hint) card.append(h('p', { class: 'hint' }, it.hint));
@@ -122,7 +124,7 @@ const renderers = {
         if (answered) return;
         answered = true;
         const ms = ctx.elapsed();
-        if (!opt.correct && opt.id) ctx.confused(data.item.id, opt.id);
+        if (!opt.correct && opt.id && !step.probe) ctx.confused(data.item.id, opt.id);
         btn.classList.add(opt.correct ? 'right' : 'wrong');
         [...grid.children].forEach((c, i) => { c.disabled = true; if (data.options[i].correct) c.classList.add('right'); });
         if (data.say) autoSpeak(data.say);
@@ -138,7 +140,29 @@ const renderers = {
       });
       grid.append(btn);
     }
-    host.append(prompt, grid, data.audio ? skipRow(ctx, "Can't listen now", 'listen') : '', after);
+    const dontKnow = step.probe ? button('I don’t know', () => {
+      if (answered) return;
+      answered = true;
+      ctx.done({ correct: false, counted: true });
+    }, 'ghost') : '';
+    host.append(prompt, grid, dontKnow, data.audio ? skipRow(ctx, "Can't listen now", 'listen') : '', after);
+  },
+
+  leap(host, step, ctx) {
+    const { right, total } = ctx.probeScore();
+    const passed = total > 0 && right / total >= 0.8;
+    const units = step.units.map(unitById);
+    const names = units.length > 3 ? `${units.length} units` : units.map(u => u.title).join(', ');
+    host.append(h('div', { class: 'card' },
+      h('h2', null, passed ? 'You know this' : step.span > 1 ? 'Looking a little closer' : 'This is your level'),
+      h('p', null, `${right} of ${total} right.`),
+      h('p', null, passed ? `Skipped: ${names}. It will be checked in your reviews, and taught if it does not hold.`
+        : step.span > 1 ? 'Some of that was new, so a smaller step is tried.' : `Lessons carry on from “${units[0].title}”.`),
+    ), button('Continue', () => {
+      ctx.leap(passed);
+      if (passed) sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
+      ctx.done({ counted: false });
+    }));
   },
 
   read(host, step, ctx) {
@@ -197,7 +221,7 @@ const renderers = {
         if (answered) return;
         answered = true;
         const ms = ctx.elapsed();
-        if (!opt.correct && opt.id) ctx.confused(data.item.id, opt.id);
+        if (!opt.correct && opt.id && !step.probe) ctx.confused(data.item.id, opt.id);
         btn.classList.add(opt.correct ? 'right' : 'wrong');
         [...grid.children].forEach((c, i) => { c.disabled = true; if (data.options[i].correct) c.classList.add('right'); });
         autoSpeak(plain(data.model));

@@ -9,7 +9,7 @@ import { shuffle, rng, DAY } from './util.js';
 
 const PASS = 0.75;
 
-function sample(items, count, random) {
+export function sample(items, count, random) {
   const steps = [];
   for (const it of shuffle(items.filter(i => i.type !== 'grammar' || srs.pickCount(i)), random).slice(0, count)) {
     const skill = it.type === 'grammar' ? 'pick' : it.type === 'kanji' && random() < 0.5 ? 'read' : srs.SKILLS[it.type][0];
@@ -94,9 +94,11 @@ export function createPlacement(seed = Date.now()) {
 }
 
 /** Mark the first n units as already known. */
-export function apply(n, now = Date.now()) {
-  const random = rng(n + 17);
-  const units = course.units.slice(0, n);
+export const apply = (n, now = Date.now()) => skip(course.units.slice(0, n), now);
+
+/** Mark units as known without teaching them. Their cards remember that, in case it was too soon. */
+export function skip(units, now = Date.now()) {
+  const random = rng(units.length + 17);
   // Spread the checks so that no more than about twenty fall due on one day.
   const span = Math.max(37, Math.ceil(units.reduce((sum, u) => sum + u.items.length * 2, 0) / 20));
   for (const unit of units) {
@@ -105,7 +107,7 @@ export function apply(n, now = Date.now()) {
       for (const skill of srs.skillsOf(it).slice(0, 2)) {
         const days = 1 + Math.floor(random() * span);
         if (state.card(unit.id, srs.cardId(it.id, skill))) continue;
-        cards[srs.cardId(it.id, skill)] = { s: Math.max(7, days), d: 5, t: now, due: now + days * DAY, n: 2, l: 0, u: now };
+        cards[srs.cardId(it.id, skill)] = { s: Math.max(7, days), d: 5, t: now, due: now + days * DAY, n: 2, l: 0, u: now, sk: 1 };
       }
     }
     state.putCards(unit.id, cards);

@@ -9,6 +9,7 @@ import * as srs from './srs.js';
 import * as model from './model.js';
 import * as sentences from './sentences.js';
 import * as maker from './maker.js';
+import { sample } from './placement.js';
 import { shuffle, rng, hash, DAY } from './util.js';
 import { canSpeak } from './audio.js';
 
@@ -133,6 +134,18 @@ export function studySteps(items, prefs = state.prefs()) {
   }
   if (!mute(prefs)) shuffle(items, random).slice(0, 5).forEach(it => steps.push({ f: 'choose', item: it.id, skill: 'hear', seed: hash(it.id + 'h') }));
   return steps;
+}
+
+/**
+ * A short probe of units not yet taught: span units from the given position. Passing skips them
+ * and probes further; failing narrows down to where the teaching should start.
+ */
+export function leapSteps(from, span, random = Math.random, shrunk = false) {
+  const units = course.units.slice(from, from + span).filter(u => !state.checkpoint(u.id));
+  if (!units.length) return [];
+  const count = Math.min(12, 6 + Math.floor(units.length / 4));
+  const probe = sample(units.flatMap(u => u.items), count, random).map(s => ({ ...s, probe: true }));
+  return [...probe, { f: 'leap', from, span, shrunk, units: units.map(u => u.id) }];
 }
 
 /** The test that opens the next unit. Only exactly checkable answers. */

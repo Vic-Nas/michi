@@ -89,6 +89,7 @@ export function record(itemId, skill, grade, format, now = Date.now()) {
   const before = state.card(it.unit, cardId(itemId, skill));
   const after = review(before, grade, now);
   after.f = format;
+  if (before?.sk) after.sk = 1;
   state.putCard(it.unit, cardId(itemId, skill), after);
   return after;
 }

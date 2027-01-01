@@ -9,6 +9,7 @@ import * as model from './model.js';
 import { plain } from './kana.js';
 import { conjugate, mistakes } from './conjugate.js';
 import * as L from './lexicon.js';
+import patterns from './patterns.js';
 import { shuffle, clamp } from './util.js';
 
 
@@ -611,11 +612,22 @@ const GRAMMAR_FRAMES = {
   'n4-eru-rareru-potential': ['can'], 'n4-koto-ga-dekiru': ['can'], 'n5-nakereba-naranai-nakute-wa-ikenai': ['must'], 'n5-nakute-mo-ii': ['must'],
   'n4-you-to-omou': ['plan'], 'n4-tara': ['when'],
 };
+// Later grammar is composed from tables (patterns.js): one pattern for each point.
+const later = patterns({ L, conjugate, met, classOf: it => classOf(it), NONE, known, verbsWith, subjects, subjectWeight, subjectChunk, timeChunk, mine, verbFor, indoors, join, NOTHING, taught });
+for (const [id, frame] of Object.entries(later)) {
+  FRAMES[id] = frame;
+  GRAMMAR_FRAMES[id] = [...(GRAMMAR_FRAMES[id] ?? []), id];
+}
 export const covers = grammarId => !!GRAMMAR_FRAMES[grammarId.slice(2)];
+export const patternIds = () => Object.keys(later);
+
+// The points each pattern practises, looked up once.
+const FRAME_GRAMMAR = {};
+for (const [grammar, frames] of Object.entries(GRAMMAR_FRAMES)) for (const f of frames) (FRAME_GRAMMAR[f] ??= []).push(grammar);
 
 // How much a pattern still needs work: new and shaky grammar comes up more.
 function frameWeight(id) {
-  const points = Object.entries(GRAMMAR_FRAMES).filter(([, f]) => f.includes(id)).map(([g]) => course.items.get('g:' + g)).filter(g => g && srs.introduced(g));
+  const points = (FRAME_GRAMMAR[id] ?? []).map(g => course.items.get('g:' + g)).filter(g => g && srs.introduced(g));
   const weak = points.length ? Math.max(...points.map(g => 1 - srs.mastery(g))) : 0.2;
   return clamp(0.4 + weak * 2, 0.4, 2.4) * (['this', 'order'].includes(id) && points.length && taught('masu') ? 0.3 : 1);
 }
@@ -638,16 +650,26 @@ export function compose(count, { random = Math.random, grammar = '', frames, ass
 }
 
 function make(count, random, grammar, frames) {
-  const pool = frames ?? (grammar ? GRAMMAR_FRAMES[grammar.slice(2)] ?? [] : Object.keys(FRAMES));
+  // A later pattern whose point is not taught yet is left out without being tried.
+  let pool = [...(frames ?? (grammar ? GRAMMAR_FRAMES[grammar.slice(2)] ?? [] : Object.keys(FRAMES)))].filter(id => !later[id] || taught(id));
+  const weights = new Map(pool.map(id => [id, frameWeight(id)]));
+  const fails = new Map();
   const out = [];
   const used = new Set();
-  const usable = pool.filter(id => run(id, random) || run(id, random) || run(id, random));
   let last = '';
-  for (let tries = 0; out.length < count && tries < count * 25 && usable.length; tries++) {
-    const id = weighted(usable, f => frameWeight(f) * (f === last && usable.length > 1 ? 0.1 : 1), random);
+  for (let tries = 0; out.length < count && tries < count * 25 && pool.length;) {
+    const id = weighted(pool, f => weights.get(f) * (f === last && pool.length > 1 ? 0.1 : 1), random);
     const s = run(id, random);
-    if (!s || used.has(s.en) || used.has(s.jp) || (model.seenOn(plain(s.jp)) && tries < count * 18)) continue;
-    const wrong = lookalikes(s, random);
+    if (!s) {
+      // A pattern that keeps coming up empty has nothing to say yet.
+      fails.set(id, (fails.get(id) ?? 0) + 1);
+      if (fails.get(id) >= 6) pool = pool.filter(f => f !== id);
+      continue;
+    }
+    tries++;
+    if (used.has(s.en) || used.has(s.jp) || (model.seenOn(plain(s.jp)) && tries < count * 18)) continue;
+    // A misread of the grammar (alt) comes first, then misread words.
+    const wrong = [...new Set([...(s.alt ?? []), ...lookalikes(s, random)])].filter(x => x !== s.en).slice(0, 3);
     if (wrong.length < 2) continue;
     used.add(s.en).add(s.jp);
     last = id;

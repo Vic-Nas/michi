@@ -27,5 +27,6 @@ from other people and keeps its own licence.
   sentences tagged with the words they use, and ordering exercises derived from examples. See
   `tools/import_openjlpt.py`.
 
-The lessons, explanations and stories of stages 0 to 2 (`content/units/`) were written for
-Michi and are covered by [LICENSE](LICENSE).
+The lessons, explanations and stories of stages 0 to 2 (`content/units/`), and the stories of
+stages 3 to 6 (`content/stories/`), were written for Michi and are covered by
+[LICENSE](LICENSE).

@@ -29,10 +29,11 @@ def reading(s):
 def main(only_existing=False):
     index = json.loads((ROOT / "course.json").read_text())
     taught, kanji, ids = set(), set(), {}
-    counts = {"kana": 0, "words": 0, "kanji": 0, "grammar": 0, "units": 0}
+    counts = {"kana": 0, "words": 0, "kanji": 0, "grammar": 0, "units": 0, "stories": 0}
     for stage in index["stages"]:
         if stage.get("file"):
             check_stage_file(stage["file"], ids, counts)
+            check_stories(stage["file"], counts)
             continue
         for uid in stage["units"]:
             path = ROOT / "units" / f"{uid}.json"
@@ -46,6 +47,7 @@ def main(only_existing=False):
                 errors.append(f"{uid}: {e}")
                 continue
             counts["units"] += 1
+            counts["stories"] += 1
             check_unit(uid, unit, taught, kanji, ids, counts)
     check_sentences(ids)
     for w in warnings:
@@ -99,6 +101,37 @@ def check_stage_file(name, ids, counts):
                 if i in ids:
                     errors.append(f"{uid}: {i} already taught in {ids[i]}")
                 ids[i] = uid
+
+
+# The drawn places a story can happen in (js/art.js).
+SCENES = {"attic", "cafe", "cherry", "classroom", "festival", "house", "library", "music", "park", "pond", "ramen", "room", "sea", "station", "street", "sushi", "tea", "temple"}
+
+
+def check_stories(name, counts):
+    stories = json.loads((ROOT / "stories" / name).read_text())
+    units = [u["id"] for u in json.loads((ROOT / name).read_text())["units"]]
+    for uid in units:
+        story = stories.get(uid)
+        if not story:
+            errors.append(f"{uid}: no story")
+            continue
+        counts["stories"] += 1
+        if story.get("scene") not in SCENES or story.get("time") not in ("day", "evening", "night", "rain") or not story.get("title"):
+            errors.append(f"{uid}: story has no title or an unknown scene")
+        for who, jp, en in story.get("lines", []):
+            check_marked(jp, f"{uid} story")
+            if not who or not en:
+                errors.append(f"{uid}: story line without speaker or translation: {jp}")
+        if len(story.get("lines", [])) < 6:
+            errors.append(f"{uid}: story too short")
+        for question, answer, wrong in story.get("questions", []):
+            if len(wrong) != 2 or answer in wrong:
+                errors.append(f"{uid}: bad choices for {question}")
+        if len(story.get("questions", [])) != 3:
+            errors.append(f"{uid}: needs three questions")
+    for uid in stories:
+        if uid not in units:
+            errors.append(f"{uid}: story for a unit that does not exist")
 
 
 def check_sentences(ids):

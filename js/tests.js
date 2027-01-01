@@ -280,7 +280,8 @@ export async function run() {
   const made = maker.compose(400, { random: rng(5) });
 
   test('every sentence pattern composes something', () => {
-    const silent = Object.keys(maker.FRAMES).filter(id => !maker.compose(1, { frames: [id], random: rng(3) }).length);
+    const later = new Set(maker.patternIds());
+    const silent = Object.keys(maker.FRAMES).filter(id => !later.has(id) && !maker.compose(1, { frames: [id], random: rng(3) }).length);
     equal(silent, []);
     const missing = early.flatMap(u => u.items).filter(i => i.type === 'grammar' && maker.covers(i.id) && !maker.compose(1, { grammar: i.id, random: rng(2) }).length);
     equal(missing.map(i => i.id), []);
@@ -323,6 +324,34 @@ export async function run() {
     ok(days.length > 35, 'days ' + days.length);
     ok(new Set(days.map(d => d.lines.map(l => l[0]).join(''))).size > 30, 'days differ');
     for (const d of days) ok(d.questions.length === 3 && d.questions.every(x => x.answer >= 0 && x.options.length >= 3 && new Set(x.options).size === x.options.length), 'questions');
+  });
+
+  // A learner who has met the whole course, for the patterns of the higher stages.
+  await state.wipe();
+  for (const it of content.course.items.values()) srs.record(it.id, srs.skillsOf(it)[0], 3, 'choose', Date.now() - 2 * DAY);
+
+  test('every later grammar pattern composes sentences that can be answered', () => {
+    const ids = maker.patternIds();
+    ok(ids.length > 250, 'patterns ' + ids.length);
+    equal(ids.filter(id => !content.course.items.get('g:' + id)), [], 'patterns for points that do not exist:');
+    const random = rng(17);
+    const silent = [];
+    for (const id of ids) {
+      const made = maker.compose(6, { frames: [id], random });
+      if (!made.length) silent.push(id);
+      for (const s of made) {
+        ok(!/undefined|null|NaN|\s\s|[{}+]|\.\.(?!\.)/.test(s.en), id + ': broken English: ' + s.en);
+        ok(!/undefined|null|NaN|[+ %]/.test(s.jp) && !/[{}|]/.test(s.jp.replace(/\{[^{}|]+\|[^{}|]+\}/g, '')), id + ': broken Japanese: ' + s.jp);
+        ok(!/[\u3400-\u9fff]/.test(s.jp.replace(/\{[^{}|]+\|[^{}|]+\}/g, '')), id + ': kanji without reading: ' + s.jp);
+        ok(s.wrong.length >= 2 && !s.wrong.includes(s.en) && new Set(s.wrong).size === s.wrong.length, id + ': wrong answers for ' + s.en);
+        const built = q.build({ f: 'build', gen: s, seed: 1, spare: 2 });
+        const right = s.clauses.flatMap(maker.chunksOf);
+        ok(q.checkOrder(built, right), id + ': order of ' + s.jp);
+        ok(q.checkTyped(q.build({ f: 'make', gen: s, seed: 1 }), kana.reading(s.jp).replace(/[。、]/g, '')), id + ': typing ' + s.jp);
+        if (s.spare.length) ok(!q.checkOrder(built, [...right.slice(0, -1), s.spare[0]]), id + ': a spare tile is accepted in ' + s.jp);
+      }
+    }
+    equal(silent, [], 'silent:');
   });
 
   await state.wipe();
@@ -453,6 +482,56 @@ export async function run() {
     state.putCards(unit.id, { [id]: { s: 99, d: 5, t: 1, due: 2, n: 7, l: 0, u: 1 } });
     apply(1);
     equal(state.card(unit.id, id).n, 7);
+  });
+
+  await state.wipe();
+
+  test('skipping ahead leaves no trace until passed, and what was skipped too soon comes back', () => {
+    const answer = right => {
+      let probes = 0;
+      while (session.current()?.step.probe) {
+        const { step } = session.current();
+        session.grade(step.item, step.skill, right ? 3 : 1, 'choose');
+        session.done({ correct: right, counted: true });
+        probes++;
+      }
+      return probes;
+    };
+    session.startWith([{ kind: 'leap', title: 'Skip ahead', steps: planner.leapSteps(0, 1, rng(4)) }]);
+    ok(answer(true) >= 5, 'asked some questions');
+    equal([...state.allCards()].length, 0, 'probing records nothing');
+    session.leap(true);
+    session.done({ counted: false });
+    const [first, second] = content.course.units;
+    ok(state.checkpoint(first.id) && first.lessonIds.every(state.lessonDone), 'first unit skipped');
+    equal(srs.currentUnit().id, second.id);
+    // The next probe looks twice as far, and failing it narrows down.
+    ok(answer(false) >= 5, 'second probe');
+    session.leap(false);
+    equal(session.pending().blocks[0].steps.at(-1).span, 1, 'smaller step');
+    session.done({ counted: false });
+    answer(false);
+    session.leap(false);
+    session.done({ counted: false });
+    ok(!session.pending() && !state.checkpoint(second.id), 'stops at the limit');
+
+    // Forgetting enough of a skipped unit brings its lessons back, and teaches before asking again.
+    session.startWith([{ kind: 'review', title: 'Review', steps: first.items.map(i => ({ f: 'choose', item: i.id, skill: srs.SKILLS[i.type][0] })) }]);
+    const { step } = session.current();
+    session.grade(step.item, step.skill, 1, 'choose');
+    ok(session.pending().blocks[0].steps.some(s => s.f === 'intro' && s.item === step.item && s.again), 'taught again');
+    for (const it of first.items.slice(1)) session.grade(it.id, srs.SKILLS[it.type][0], 1, 'choose');
+    ok(!state.checkpoint(first.id) && !state.lessonDone(first.lessonIds[0]), 'reopened');
+    equal(srs.currentUnit().id, first.id);
+    state.markLesson(first.lessonIds[0]);
+    ok(state.lessonDone(first.lessonIds[0]), 'can be done again');
+    session.abandon();
+  });
+
+  test('a reopened unit stays reopened when two devices are merged', () => {
+    const merged = state.merge('lessons', { done: { 'h1.1': 5 }, checks: { h1: { at: 5, score: 0 } }, reopened: { h1: 9 } },
+      { done: { 'h1.1': 5 }, checks: { h1: { at: 5, score: 0 } } });
+    equal([merged.reopened.h1, merged.done['h1.1'], merged.checks.h1.at], [9, 5, 5]);
   });
 
   return results;

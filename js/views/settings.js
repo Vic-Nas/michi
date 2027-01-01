@@ -3,6 +3,9 @@ import * as state from '../state.js';
 import * as cloud from '../cloud.js';
 import * as ai from '../ai.js';
 import * as db from '../db.js';
+import * as srs from '../srs.js';
+import * as session from '../session.js';
+import { leapSteps } from '../planner.js';
 import { voices, speak } from '../audio.js';
 import { button, goalChips } from '../ui.js';
 import { PACES } from '../director.js';
@@ -134,7 +137,12 @@ export function show(root, ctx) {
     }, 'ghost'),
     button('Restore from a copy', () => file.click(), 'ghost'),
     file,
-    button('Take the level test again', () => go('welcome', 'placement'), 'ghost'),
+    button('Check my level again', () => {
+      const at = srs.currentUnit();
+      session.abandon();
+      if (at && session.startWith([{ kind: 'leap', title: 'Skip ahead', steps: leapSteps(at.order, 4) }])) go('sitting');
+      else toast('Nothing left to skip');
+    }, 'ghost'),
     button('Delete everything', async () => {
       const where = user ? 'on this phone and on the server, including your account' : 'on this phone';
       if (!confirm(`Delete all your progress ${where}? This cannot be undone.`)) return;
@@ -173,8 +181,8 @@ export function showAbout(root, { go }) {
     h('h1', null, 'Credits'),
     h('p', null, 'Stroke order data: ', h('a', { href: 'https://kanjivg.tagaini.net', rel: 'noopener' }, 'KanjiVG'), ', © Ulrich Apel, CC BY-SA 3.0.'),
     h('p', null, 'Memory scheduling follows FSRS by Jarrett Ye and the open spaced repetition community.'),
-    h('p', null, 'Stages 0 to 2 and their stories were written for Michi.'),
-    h('p', null, 'Stages 3 to 6 contain data from ', h('a', { href: 'https://github.com/evanclan/OpenJLPT', rel: 'noopener' }, 'OpenJLPT'),
+    h('p', null, 'The lessons of stages 0 to 2 and the stories of every stage were written for Michi.'),
+    h('p', null, 'The words, kanji, grammar and example sentences of stages 3 to 6 are data from ', h('a', { href: 'https://github.com/evanclan/OpenJLPT', rel: 'noopener' }, 'OpenJLPT'),
       ' (CC BY-SA 4.0), which uses JMdict and KANJIDIC2 (EDRDG), Jonathan Waller’s JLPT lists, and ',
       h('a', { href: 'https://tatoeba.org', rel: 'noopener' }, 'Tatoeba'), ' sentences (CC BY 2.0 FR). It was filtered and rearranged.'),
   ));

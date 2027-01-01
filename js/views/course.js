@@ -3,7 +3,7 @@ import { course, unitById } from '../content.js';
 import * as state from '../state.js';
 import * as srs from '../srs.js';
 import * as session from '../session.js';
-import { checkpointSteps, lessonSteps } from '../planner.js';
+import { checkpointSteps, lessonSteps, leapSteps } from '../planner.js';
 import { jp, sayButton, button, prose } from '../ui.js';
 import { scene, stageScene } from '../art.js';
 import { shuffle, hash } from '../util.js';
@@ -59,6 +59,11 @@ export function showUnit(root, { go, param }) {
   }
   if (open && !passed && allDone) {
     actions.append(button('Take the checkpoint', () => run([{ kind: 'check', title: `Checkpoint: ${unit.title}`, steps: checkpointSteps(unit) }])));
+  }
+  const at = srs.currentUnit();
+  if (!passed && at && unit.order >= at.order) {
+    actions.append(button(unit === at ? 'I already know this' : 'I know everything up to here',
+      () => run([{ kind: 'leap', title: 'Skip ahead', steps: leapSteps(at.order, unit.order - at.order + 1) }]), 'ghost'));
   }
   main.append(actions);
   if (!open) main.append(h('p', { class: 'note' }, 'Opens after the unit before it. You can look around.'));

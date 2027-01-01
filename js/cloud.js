@@ -183,6 +183,7 @@ export function sync() {
     await pull();
     if (first) state.docIds().forEach(id => dirty.add(id));
     await flush();
+    if (first) await fb.F.setDoc(ref('users', user.uid), summary());
     status.lastSync = Date.now();
     status.error = '';
   })().finally(() => { syncing = null; });

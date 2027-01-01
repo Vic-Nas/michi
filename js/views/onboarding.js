@@ -111,7 +111,6 @@ export function show(root, { go, param }) {
     ask();
   }
 
-  if (param === 'placement') test();
-  else if (param === 'why') why();
+  if (param === 'why') why();
   else welcome();
 }
