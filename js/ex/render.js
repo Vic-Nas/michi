@@ -9,12 +9,13 @@ import { item as itemById, unitById, sentencesFor, course } from '../content.js'
 import { plain, reading, matchesJapanese, toRomaji, romajiToKana, withEnding } from '../kana.js';
 import { jp, romaji, sayButton, button, autoplay, feedback, prose } from '../ui.js';
 import { speak, stopSpeaking, canSpeak, canRecord, record, canRecognise, recognise } from '../audio.js';
-import { scene, portrait, icon } from '../art.js';
+import { scene, portrait, icon, maru, batsu } from '../art.js';
 import { chime } from '../sfx.js';
 import { strokes as loadStrokes } from '../strokes.js';
 import { grade as gradeStrokes, describe, samplePath } from '../grading/handwriting.js';
 import { createPad, model as strokeModel } from './pad.js';
 import * as q from './questions.js';
+import { GROUPS } from '../ears.js';
 import * as model from '../model.js';
 import * as sentences from '../sentences.js';
 import * as state from '../state.js';
@@ -606,6 +607,78 @@ const renderers = {
     return stop;
   },
 
+  ears(host, step, ctx) {
+    const group = GROUPS[step.group];
+    const pair = group.pairs[step.n];
+    const heard = pair[step.which][0];
+    const roman = state.prefs().romaji !== 'never';
+    const after = h('div');
+    let locked = false;
+    const options = h('div', { class: 'options two' }, pair.map(([kana, meaning], i) => {
+      const b = h('button', { type: 'button', class: 'option' },
+        h('span', { class: 'reading', lang: 'ja' }, kana), roman ? h('small', null, toRomaji(kana)) : '', h('small', { class: 'en' }, meaning));
+      b.addEventListener('click', () => {
+        if (locked) return;
+        locked = true;
+        const correct = i === step.which;
+        model.noteAnswer('ear:' + step.group, correct);
+        chime(correct ? 'right' : 'wrong');
+        b.classList.add(correct ? 'right' : 'wrong');
+        options.children[step.which].classList.add('right');
+        after.append(
+          h('div', { class: 'verdict-line' }, correct ? maru() : batsu(), h('span', null, 'Hear them side by side:')),
+          h('div', { class: 'row' }, pair.map(([k]) => button(k, () => speak(k, { rate: 0.75 }), 'ghost'))),
+          button('Continue', () => ctx.done({ correct, counted: true })));
+      });
+      return b;
+    }));
+    host.append(
+      h('p', { class: 'ask center' }, 'Which did you hear?'),
+      step.first ? h('p', { class: 'hint' }, group.tip) : '',
+      button('🔊 Play again', () => speak(heard), 'ghost'),
+      options, after,
+      skipRow(ctx, "Can't listen now", 'listen'));
+    speak(heard);
+  },
+
+  quiz(host, step, ctx) {
+    const after = h('div');
+    let locked = false;
+    const options = h('div', { class: 'options two' }, step.options.map((label, i) => {
+      const b = h('button', { type: 'button', class: 'option' }, label);
+      b.addEventListener('click', () => {
+        if (locked) return;
+        locked = true;
+        const correct = i === step.answer;
+        model.noteAnswer(step.skill, correct);
+        b.classList.add(correct ? 'right' : 'wrong');
+        options.children[step.answer].classList.add('right');
+        feedback(after, { correct, model: step.note, say: step.note, onContinue: () => ctx.done({ correct, counted: true }) });
+      });
+      return b;
+    }));
+    host.append(h('p', { class: 'ask center' }, step.ask), ...prompt(step), options, after);
+    if (step.say) { speak(step.say); host.append(skipRow(ctx, "Can't listen now", 'listen')); }
+  },
+
+  number(host, step, ctx) {
+    const after = h('div');
+    const box = input({ inputmode: 'numeric', lang: 'en', placeholder: '¥', 'aria-label': 'Number of yen' });
+    let locked = false;
+    const form = h('form', { class: 'typing' }, box, h('button', { type: 'submit', class: 'btn primary' }, 'Check'));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const given = Number(box.value.normalize('NFKC').replace(/[^0-9]/g, ''));
+      if (locked || !box.value.trim()) return;
+      locked = true;
+      const correct = given === step.answer;
+      model.noteAnswer(step.skill, correct);
+      feedback(after, { correct, model: step.note, say: step.note, note: `¥${step.answer.toLocaleString('en-US')}`, onContinue: () => ctx.done({ correct, counted: true }) });
+    });
+    host.append(h('p', { class: 'ask center' }, step.ask), ...prompt(step), form, after);
+    if (step.say) { speak(step.say); host.append(skipRow(ctx, "Can't listen now", 'listen')); }
+  },
+
   done(host, step, ctx) {
     const lesson = course.lessons.get(step.lesson);
     state.markLesson(step.lesson);
@@ -634,6 +707,17 @@ const renderers = {
     ), button('Continue', () => ctx.done({ counted: false })));
   },
 };
+
+/** What a real-life task shows: something to hear, a line, a sign or a board. */
+function prompt(step) {
+  return [
+    step.say ? button('🔊 Play again', () => speak(step.say), 'ghost') : '',
+    step.big ? h('div', { class: 'big center' }, jp(step.big, { ruby: 'always' })) : '',
+    step.sign ? h('div', { class: 'signboard' }, h('span', { lang: 'ja' }, plain(step.sign))) : '',
+    step.board ? h('table', { class: 'board' }, h('tbody', null, step.board.map(([left, right]) => h('tr', null,
+      h('td', null, jp(left)), h('td', null, jp(right)))))) : '',
+  ];
+}
 
 // Record, compare, self-rate. Timing is measured; correctness of sounds is only ever a hint.
 function speakingScreen(host, ctx, { ask, shown, target, before, reveal }) {

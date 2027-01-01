@@ -11,10 +11,12 @@ import * as steps from './planner.js';
 import { shuffle, rng, clamp, DAY, dayKey } from './util.js';
 import { plain } from './kana.js';
 import { canSpeak } from './audio.js';
+import * as ears from './ears.js';
+import * as life from './life.js';
 
 const STRAND = {
   welcome: 'study', review: 'study', lesson: 'study', check: 'study', contrast: 'study',
-  read: 'input', listen: 'input', story: 'input',
+  read: 'input', listen: 'input', story: 'input', ears: 'input', life: 'input',
   pattern: 'output', brush: 'output', talk: 'output', sprint: 'fluency',
 };
 // Share of activities each strand should get over a sitting.
@@ -22,10 +24,10 @@ const TARGET = { study: 0.45, input: 0.3, output: 0.2, fluency: 0.05 };
 const HEAVY = new Set(['lesson', 'pattern', 'talk', 'check']);
 
 export const GOALS = {
-  anime: ['Shows and anime', { listen: 1.5, story: 1.4, read: 1.1, talk: 1.1 }],
+  anime: ['Shows and anime', { listen: 1.5, story: 1.4, read: 1.1, talk: 1.1, ears: 1.3 }],
   reading: ['Reading', { read: 1.6, story: 1.3, brush: 1.2 }],
-  travel: ['Travel', { talk: 1.5, listen: 1.4 }],
-  talking: ['Talking with people', { talk: 1.8, listen: 1.3 }],
+  travel: ['Travel', { talk: 1.5, listen: 1.4, life: 2 }],
+  talking: ['Talking with people', { talk: 1.8, listen: 1.3, ears: 1.3 }],
   writing: ['Writing by hand', { brush: 1.9, pattern: 1.3 }],
 };
 
@@ -190,6 +192,17 @@ const OFFERS = {
     const list = steps.speakingSteps(chunk * 60, prefs, random);
     if (list.length < 3) return null;
     return { title: 'Say it out loud', why: 'Make your mouth used to it', score: 0.55, build: () => list };
+  },
+
+  ears({ prefs, random }) {
+    if (prefs.silent || !canSpeak() || course.byType.kana.filter(srs.introduced).length < 10) return null;
+    const group = ears.chooseGroup(prefs, random);
+    return { title: 'Ear gym', why: ears.GROUPS[group].title, score: 0.65, build: () => ears.round(prefs, random, group) };
+  },
+
+  life({ prefs, random }) {
+    if (!life.ready()) return null;
+    return { title: 'Real life', why: 'Prices, times, menus and signs', score: 0.7, build: () => life.round(prefs, random) };
   },
 
   sprint({ random }) {

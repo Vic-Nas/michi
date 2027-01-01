@@ -26,6 +26,8 @@ const ICONS = {
   check: '<path d="M6 21V4h11l-2 4 2 4H6"/>',
   contrast: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',
   sprint: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+  ears: '<path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0M9.500 9.500a2.500 2.500 0 0 1 5 0c0 2-2 2-2 3.500"/>',
+  life: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5"/>',
   welcome: '<path d="M12 3v3M5 6l2 2M19 6l-2 2M4 20a8 8 0 0 1 16 0z"/>',
   play: '<path d="M8 5l11 7-11 7z"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',

@@ -12,6 +12,9 @@ speaking and writing. Open the link, choose how much time you have, and start.
 - Brings things back just before you would forget them (FSRS scheduling). Mastery is your
   chance of recalling something today, so it falls without practice and is never "finished".
 - Fits the time you have. Set minutes for each weekday, stop at any point and resume later.
+- Trains your ear on the sounds that are easy to mix up, and practises prices, times, menus,
+  signs and departure boards.
+- Reads your own Japanese: paste a line, tap any word, and learn the new ones.
 - Shows progress as understanding: how many real sentences are now within your reach.
 - Checks handwriting on the phone: number of strokes, order, direction and shape.
 - Records your voice so you can compare it with a model, and measures pace and pauses.

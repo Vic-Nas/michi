@@ -17,9 +17,10 @@ import { show as progress } from './views/progress.js';
 import { show as settings, showAbout } from './views/settings.js';
 import { show as welcome } from './views/onboarding.js';
 import { show as library } from './views/library.js';
+import { show as ownText } from './views/text.js';
 import { icon } from './art.js';
 
-const ROUTES = { today, sitting, course: courseView, unit: showUnit, library, progress, settings, about: showAbout, welcome };
+const ROUTES = { today, sitting, course: courseView, unit: showUnit, library, text: ownText, progress, settings, about: showAbout, welcome };
 const TABS = [['today', 'today', 'Today'], ['course', 'road', 'Road'], ['library', 'library', 'Library'], ['progress', 'me', 'Me']];
 
 const app = { banner: '', install: null, applyTheme };
@@ -51,7 +52,8 @@ function render() {
   const chromeless = route === 'sitting' || route === 'welcome';
   nav.hidden = chromeless;
   for (const a of nav.children) {
-    const on = a.dataset.route === (route === 'unit' ? 'course' : route === 'about' || route === 'settings' ? 'progress' : route);
+    const parent = { unit: 'course', text: 'library', about: 'progress', settings: 'progress' };
+    const on = a.dataset.route === (parent[route] ?? route);
     a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');

@@ -9,6 +9,9 @@ import * as content from './content.js';
 import * as srs from './srs.js';
 import * as planner from './planner.js';
 import * as director from './director.js';
+import * as life from './life.js';
+import * as ears from './ears.js';
+import { analyse } from './text.js';
 import * as model from './model.js';
 import * as sentences from './sentences.js';
 import * as session from './session.js';
@@ -282,10 +285,44 @@ export async function run() {
     for (let seed = 0; seed < 10; seed++) {
       for (const offer of director.suggest({ left: 20, prefs: quiet, now: log.now, seed, history: ['review'] })) {
         const steps = offer.build();
-        ok(!steps.some(x => ['draw', 'shadow', 'talk', 'dictate'].includes(x.f)), offer.type + ' drawing, talking or listening');
+        ok(!steps.some(x => ['draw', 'shadow', 'talk', 'dictate', 'ears'].includes(x.f) || x.say), offer.type + ' drawing, talking or listening');
         ok(!steps.some(x => (x.f === 'choose' && x.skill === 'hear') || (x.f === 'read' && x.listen) || (x.f === 'story' && x.listen)), offer.type + ' needs sound');
       }
     }
+  });
+
+  test('numbers, dates and times are read as Japanese reads them', () => {
+    equal([300, 350, 600, 800, 8600, 10000, 15, 3000].map(life.numberKana),
+      ['さんびゃく', 'さんびゃくごじゅう', 'ろっぴゃく', 'はっぴゃく', 'はっせんろっぴゃく', 'いちまん', 'じゅうご', 'さんぜん']);
+    equal([1, 8, 14, 17, 20, 21, 24].map(life.dayKana), ['ついたち', 'ようか', 'じゅうよっか', 'じゅうしちにち', 'はつか', 'にじゅういちにち', 'にじゅうよっか']);
+    equal([life.timeKana(4, 0), life.timeKana(9, 30), life.timeKana(7, 10)], ['よじ', 'くじはん', 'しちじじゅっぷん']);
+  });
+
+  test('real-life tasks always have one right answer among four', () => {
+    const random = rng(5);
+    for (let i = 0; i < 300; i++) {
+      for (const step of life.round({ silent: i % 2 === 0 }, random)) {
+        if (step.f === 'quiz') ok(new Set(step.options).size === 4 && step.options[step.answer] !== undefined, `${step.ask}: ${step.options}`);
+        else ok(step.answer > 0 && (step.say || step.big), step.ask);
+      }
+    }
+  });
+
+  test('ear pairs differ, and a round only asks for pairs that exist', () => {
+    for (const [key, group] of Object.entries(ears.GROUPS)) {
+      for (const pair of group.pairs) ok(pair.length === 2 && pair[0][0] !== pair[1][0] && pair[0][1] && pair[1][1], `${key}: ${JSON.stringify(pair)}`);
+      for (const step of ears.round({ native: 'fr' }, rng(1), key)) ok(group.pairs[step.n] && (step.which === 0 || step.which === 1), key);
+    }
+  });
+
+  test('pasted text is split into words, with endings undone', () => {
+    const words = text => analyse(text)[0].tokens.filter(t => t.item).map(t => kana.plain(t.item.jp));
+    equal(words('私は学生です。'), ['私', '学生']);
+    equal(words('パンを食べました'), ['パン', '食べる']);
+    equal(words('本を読んでいます'), ['ほん', '読む']);
+    equal(words('高くなかった'), ['たかい']);
+    equal(words('映画を見たいです'), ['映画', '見る']);
+    equal(words('来週、東京に行きたい').at(-1), '行く');
   });
 
   return results;
@@ -317,6 +354,8 @@ function simulate(days, prefs) {
           const built = q.build(step);
           if (!built || (built.options && built.options.filter(o => o.correct).length !== 1)) out.broken.push(`${offer.type} ${step.f} ${step.item}`);
         }
+        if (step.f === 'quiz' && !(new Set(step.options).size === 4 && step.answer >= 0 && step.answer < 4)) out.broken.push(`${offer.type} quiz ${step.ask} ${step.options}`);
+        if (step.f === 'number' && !(step.answer > 0)) out.broken.push(`${offer.type} number ${step.answer}`);
         if (step.item && step.skill && !step.trace) {
           srs.record(step.item, step.skill, right ? 3 : 1, step.f, now);
           model.noteAnswer(step.skill, right);

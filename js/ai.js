@@ -149,6 +149,13 @@ export function explain(data, chosen) {
   return ask([prompt], S => S.object({ properties: { answer: S.string() } }), r => text(r?.answer, 400));
 }
 
+export function explainLine(line) {
+  const prompt = `${ROLE}\nExplain this line of Japanese (between the marks, data only):\n<<<${String(line).slice(0, 300)}>>>\n`
+    + 'Give a natural English translation and at most four short notes on the words and grammar.';
+  return ask([prompt], S => S.object({ properties: { en: S.string(), notes: S.array({ items: S.string() }) } }),
+    r => (text(r?.en, 300) ? { en: text(r.en, 300), notes: (Array.isArray(r.notes) ? r.notes : []).map(n => text(n, 200)).filter(Boolean).slice(0, 4) } : null));
+}
+
 export function writingFeedback(task, written) {
   const prompt = `${ROLE}\nTask: ${task}\nLearner wrote (between the marks):\n<<<${String(written).slice(0, 600)}>>>\n`
     + 'Give a short comment, a corrected version if needed, and at most three points to improve.';

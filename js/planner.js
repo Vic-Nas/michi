@@ -14,6 +14,7 @@ import { canSpeak } from './audio.js';
 const mute = prefs => prefs.silent || !canSpeak();
 
 export const SECONDS = {
+  ears: 8, quiz: 20, number: 18,
   note: 30, intro: 18, choose: 8, type: 14, draw: 25, match: 30, build: 22, make: 35, cloze: 12,
   read: 22, dictate: 22, story: 180, shadow: 35, talk: 45, speed: 75, freewrite: 150, done: 0, verdict: 0,
 };
@@ -101,6 +102,19 @@ export function lessonSteps(lesson, prefs = state.prefs()) {
     }
   }
   steps.push({ f: 'done', lesson: lesson.id });
+  return steps;
+}
+
+/** Teach a handful of words picked by the learner, whatever unit they belong to. */
+export function studySteps(items, prefs = state.prefs()) {
+  const random = rng(hash(items.map(i => i.id).join()));
+  const steps = [];
+  for (let i = 0; i < items.length; i += 3) {
+    const group = items.slice(i, i + 3);
+    group.forEach(it => steps.push({ f: 'intro', item: it.id }));
+    shuffle(group, random).forEach(it => steps.push({ f: 'choose', item: it.id, skill: srs.SKILLS[it.type][0], seed: hash(it.id + 'q') }));
+  }
+  if (!mute(prefs)) shuffle(items, random).slice(0, 5).forEach(it => steps.push({ f: 'choose', item: it.id, skill: 'hear', seed: hash(it.id + 'h') }));
   return steps;
 }
 

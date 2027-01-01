@@ -37,6 +37,10 @@ export function show(root, { go }) {
       button('Read some', () => practise(false)),
       listening ? button('Listen', () => practise(true), 'ghost') : '')));
 
+  main.append(h('button', { type: 'button', class: 'card', onclick: () => go('text') },
+    h('h2', null, 'Your own text'),
+    h('p', null, 'Paste a line from a show, a song or a message, and read it word by word.')));
+
   // Stories, in order. The ones ahead stay closed.
   const stories = course.units.filter(u => u.story);
   const open = stories.filter(ready);

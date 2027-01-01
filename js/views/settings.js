@@ -56,6 +56,16 @@ export function show(root, ctx) {
   );
 
   const voiceList = voices();
+  section('Your first language',
+    h('p', { class: 'note' }, 'Decides which sounds the ear gym works on first.'),
+    (() => {
+      const select = h('select', { 'aria-label': 'Your first language' },
+        [['', 'Detect from my phone'], ['fr', 'French'], ['en', 'English'], ['other', 'Another language']].map(([value, label]) => h('option', { value }, label)));
+      select.value = prefs.native;
+      select.addEventListener('change', () => set({ native: select.value }));
+      return select;
+    })(),
+  );
   section('Feel',
     toggle('Answer sounds', prefs.sounds, v => set({ sounds: v })),
     toggle('Vibration', prefs.vibrate, v => set({ vibrate: v }), 'On phones that allow it.'),
