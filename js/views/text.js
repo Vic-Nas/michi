@@ -66,6 +66,7 @@ function render(out, text, go) {
         it ? h('div', null, h('div', { class: 'big' }, jp(it.jp, { ruby: 'always' }), sayButton(it.jp) ?? ''),
           h('div', { class: 'meaning' }, it.en),
           token.notes?.length ? h('p', { class: 'note' }, `Here: ${token.text} (${token.notes.join(', ')})`) : '',
+          token.guess ? h('p', { class: 'note' }, 'A best guess: written in kana, this could be another word.') : '',
           h('p', { class: 'note' }, srs.introduced(it) ? 'One of your words.' : 'New to you.'))
           : token.small ? h('div', null, h('div', { class: 'big', lang: 'ja' }, token.text), h('p', null, token.small))
             : token.kanji ? h('div', null, h('div', { class: 'big', lang: 'ja' }, token.text), h('p', null, `Kanji: ${token.kanji.en}`))

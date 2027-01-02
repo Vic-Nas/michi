@@ -1,0 +1,149 @@
+{
+ "id": "spoken9",
+ "title": "Spoken Japanese: character voices",
+ "cando": ["Place a character by their speech: old sage, young lady, tough, samurai", "Understand わし and じゃ, ですわ and でござる", "Decode rough sounds: ねえ, すげえ, やがる"],
+ "lessons": [
+  {"t": "The sage and the young lady", "notes": [
+   "Stories give each type of character a stock way of speaking, so that you know who they are before they move. Real people hardly ever talk like this.",
+   "Understand it. Copy it only for fun."
+  ], "words": [
+   ["わし", "I (old man, in stories)"], ["ふむ", "hmm (an old man thinking)"], ["わたくし", "I (very formal)"], ["ごきげんよう", "good day (refined, old-fashioned)"], ["お{嬢様|じょうさま}", "young lady of a rich family"], ["{姫|ひめ}", "princess"]
+  ]},
+  {"t": "Fighters and samurai", "words": [
+   ["てめえ", "you (very rude)"], ["{貴様|きさま}", "you (hostile, in battle)"], ["くそ", "damn"], ["{野郎|やろう}", "that guy, you swine (rough)"], ["{拙者|せっしゃ}", "I (samurai, ninja)"], ["{覚|おぼ}えてろ", "you'll pay for this"]
+  ]},
+  {"t": "The fantasy shelf", "words": [
+   ["{魔法|まほう}", "magic"], ["{呪文|じゅもん}", "a spell"], ["{勇者|ゆうしゃ}", "the hero of a fantasy"], ["{必殺技|ひっさつわざ}", "a special finishing move"], ["{変身|へんしん}する", "to transform"], ["{合言葉|あいことば}", "password"]
+  ]},
+  {"t": "Gentle old voices", "grammar": [
+   {
+    "id": "sp-washi", "title": "The old sage: わし, じゃ and のう", "pattern": "わし…じゃ／のう",
+    "explain": [
+     "The wise old man says わし for I, じゃ where others say だ, and のう where others say ね.",
+     "He says おる for いる, and often ん for ない: {知|し}らん, I don't know.",
+     "This じゃ is not the じゃ of じゃない. It is an old and western way of saying だ."
+    ],
+    "examples": [["わしは　{知|し}らんのじゃ。", "I know nothing about it."], ["よく{来|き}たのう。", "How good of you to come."], ["ずっと　{待|ま}っておったぞ。", "I have been waiting all this time."]],
+    "pick": [
+     ["わしも　もう　{年|とし}__のう。", "じゃ", ["な", "く", "ます"], "Ah, I am getting old. (an old wizard)"],
+     ["__は　{百年|ひゃくねん}、この{山|やま}に　おる。", "わし", ["あたし", "てめえ", "お{嬢様|じょうさま}"], "I have lived on this mountain a hundred years. (an old wizard)"],
+     ["よく　{来|き}た__。", "のう", ["のを", "のに", "のへ"], "So you have come. Good, good. (an old wizard)"]
+    ],
+    "build": [
+     [["よく", "{聞|き}くの", "じゃ"], "Listen well. (an old sage)"],
+     [["わしは", "{何|なに}も", "{知|し}らん"], "I know nothing. (an old man)"]
+    ],
+    "make": [
+     ["I know nothing. (as an old sage)", ["わしは{何|なに}も{知|し}らん", "わしは{知|し}らん", "わしは{何|なに}も{知|し}らんのじゃ", "わしは{知|し}らんのじゃ"]],
+     ["How good of you to come. (an old man)", ["よく{来|き}たのう", "よう{来|き}たのう"]]
+    ]
+   },
+   {
+    "id": "sp-ojou", "title": "The young lady: ですわ and ますわ", "pattern": "…ですわ／ますわ",
+    "explain": [
+     "The rich young lady of anime keeps polite forms and adds a light rising わ: そうですわ, {行|い}きますわ.",
+     "She says わたくし for I, {皆様|みなさま} for everyone, ごきげんよう for hello and goodbye, and laughs おほほ.",
+     "かしら, I wonder, suits her too."
+    ],
+    "examples": [["{皆様|みなさま}、ごきげんよう。", "Good day, everyone."], ["おいしい{紅茶|こうちゃ}ですわ。", "This tea is delicious."], ["あら、{何|なに}かしら。", "Oh my, whatever can it be?"]],
+    "pick": [
+     ["わたくし、{紅茶|こうちゃ}が　{好|す}き__。", "ですわ", ["じゃのう", "でござる", "だぜ"], "I am fond of black tea. (the young lady)"],
+     ["あしたは　パーティーがあり__。", "ますわ", ["ますぜ", "やがる", "ますのう"], "There is a party tomorrow. (the young lady)"],
+     ["__、ごきげんよう。", "{皆様|みなさま}", ["てめえら", "お{前|まえ}ら", "こいつら"], "Good day, everyone. (the young lady)"]
+    ],
+    "build": [
+     [["わたくし", "、", "{知|し}りません", "わ"], "I am sure I do not know."],
+     [["{皆様|みなさま}", "、", "ごきげんよう"], "Good day to you all."]
+    ],
+    "make": [
+     ["Good day, everyone. (the young lady)", ["ごきげんよう、{皆様|みなさま}", "{皆様|みなさま}、ごきげんよう", "ごきげんよう、みなさま"]],
+     ["I shall go. (the young lady)", ["{行|い}きますわ", "わたくしが{行|い}きますわ", "わたくしも{行|い}きますわ"]]
+    ]
+   }
+  ]},
+  {"t": "Loud voices", "grammar": [
+   {
+    "id": "sp-rough", "title": "Rough talk: ねえ, すげえ, やがる", "pattern": "ない → ねえ",
+    "explain": [
+     "Tough characters flatten あい and おい into a long え: {知|し}らない becomes {知|し}らねえ, すごい becomes すげえ, うるさい becomes うるせえ, {危|あぶ}ない becomes {危|あぶ}ねえ. Manga often writes the last sound small.",
+     "やがる after a verb shows contempt for what someone else is doing: {逃|に}げやがった, the rat ran off.",
+     "てめえ and {貴様|きさま} are fighting words. Never use them on a real person."
+    ],
+    "examples": [["そんなの　{知|し}らねえよ。", "How should I know!"], ["すげえ！", "Wow, awesome!"], ["あいつ、{逃|に}げやがった。", "That rat has run off."]],
+    "pick": [
+     ["そんなの　{知|し}ら__よ！", "ねえ", ["にい", "のう", "ぬう"], "I don't know anything about that! (rough)"],
+     ["これ、まじで　__！", "やべえ", ["やばえ", "やびい", "やぼう"], "This is seriously crazy! (rough)"],
+     ["てめえ、{何|なに}し__！", "やがる", ["てがる", "やがり", "よがる"], "What the hell do you think you're doing!"]
+    ],
+    "build": [
+     [["うるせえ", "、", "{黙|だま}ってろ"], "Shut up and keep quiet!"],
+     [["おれは", "{絶対|ぜったい}", "{負|ま}けねえ"], "I am never going to lose."]
+    ],
+    "make": [
+     ["I don't know. (rough)", ["{知|し}らねえ", "{知|し}らねえよ"]],
+     ["Awesome! (rough)", ["すげえ", "すげえな", "やべえ"]]
+    ]
+   },
+   {
+    "id": "sp-gozaru", "title": "The samurai and the ninja: 拙者, でござる", "pattern": "…でござる",
+    "explain": [
+     "The screen samurai says {拙者|せっしゃ} for I, ござる for ある or いる, and でござる for です.",
+     "He calls you お{主|ぬし}, or to an enemy {貴様|きさま}, and calls his lord {殿|との}.",
+     "かたじけない is his thank you."
+    ],
+    "examples": [["{拙者|せっしゃ}は　{旅|たび}の{者|もの}でござる。", "I am but a traveller."], ["かたじけないでござる。", "I am much obliged."], ["お{主|ぬし}、{何者|なにもの}だ。", "You there, who are you?"]],
+    "pick": [
+     ["{拙者|せっしゃ}は　{旅|たび}の{者|もの}__。", "でござる", ["ですわ", "だぜ", "じゃん"], "I am but a traveller. (a samurai)"],
+     ["__は　{忍者|にんじゃ}でござる。", "{拙者|せっしゃ}", ["あたし", "てめえ", "お{嬢様|じょうさま}"], "I am a ninja. (said the old warrior way)"],
+     ["かたじけない、__。", "{殿|との}", ["てめえ", "こいつ", "あんた"], "I am most grateful, my lord. (a samurai)"]
+    ],
+    "build": [
+     [["{拙者|せっしゃ}は", "{何|なに}も", "{知|し}らぬ", "でござる"], "I know nothing. (a samurai)"],
+     [["かたじけない", "、", "{殿|との}"], "I am grateful, my lord."]
+    ],
+    "make": [
+     ["I am a traveller. (as a samurai)", ["{拙者|せっしゃ}は{旅|たび}の{者|もの}でござる", "{旅|たび}の{者|もの}でござる"]],
+     ["You there, who are you? (a samurai)", ["お{主|ぬし}、{何者|なにもの}だ", "{何者|なにもの}だ", "お{主|ぬし}は{何者|なにもの}だ"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"scene": "festival", "time": "evening", "title": "The festival play", "lines": [
+  ["Narrator", "{祭|まつ}りの{舞台|ぶたい}で、みんなの{劇|げき}が{始|はじ}まりました。", "On the festival stage, their play began."],
+  ["Yui", "{皆様|みなさま}、ごきげんよう。わたくしは　この{城|しろ}の{姫|ひめ}ですわ。", "Good day, everyone. I am the princess of this castle."],
+  ["Yui", "あら、{大切|たいせつ}な{指輪|ゆびわ}がありませんわ。どこかしら。", "Oh my, my precious ring is gone. Where can it be?"],
+  ["Riku", "へっ、{指輪|ゆびわ}なら、ここにあるぜ。", "Heh, if it's a ring you want, it's right here."],
+  ["Yui", "まあ！　{返|かえ}してくださいませ。", "Goodness! Kindly give it back."],
+  ["Riku", "うるせえ！　{欲|ほ}しかったら、{取|と}ってみろ。", "Shut it! If you want it, come and take it."],
+  ["Ken", "そこまででござる！", "That is enough!"],
+  ["Riku", "{誰|だれ}だ、てめえ。", "Who the hell are you?"],
+  ["Ken", "{拙者|せっしゃ}は{旅|たび}の{者|もの}でござる。その{指輪|ゆびわ}を{返|かえ}すでござる。", "I am but a traveller. Return that ring."],
+  ["Riku", "{知|し}らねえな。やるか、この{野郎|やろう}！", "Never heard of you. Want a fight, you swine?"],
+  ["Narrator", "その{時|とき}、{長|なが}いひげのおじいさんが{出|で}てきました。", "Just then, an old man with a long beard came out."],
+  ["Sato", "これこれ、けんかはいかんのう。", "Now, now. Fighting will not do."],
+  ["Riku", "{何|なん}だ、じいさん。{邪魔|じゃま}すんな！", "What is it, grandad? Stay out of the way!"],
+  ["Sato", "ふむ。わしは{百年|ひゃくねん}この{山|やま}におる{魔法使|まほうつか}いじゃ。", "Hmm. I am a wizard who has lived a hundred years on this mountain."],
+  ["Yui", "{魔法使|まほうつか}い{様|さま}！　どうか、お{助|たす}けくださいませ。", "Great wizard! I beg you, help us."],
+  ["Sato", "よいか。まず、{合言葉|あいことば}を{言|い}うのじゃ。", "Attend. First, say the password."],
+  ["Ken", "{合言葉|あいことば}……でござるか。", "The password... you say?"],
+  ["Riku", "{知|し}らねえよ、そんなもん！", "How would I know a thing like that!"],
+  ["Sato", "では、{呪文|じゅもん}じゃ。ちちんぷいぷい！", "Then, a spell. Abracadabra!"],
+  ["Mochi", "ニャー。", "Meow."],
+  ["Narrator", "{呪文|じゅもん}を{聞|き}いて、{白|しろ}い{猫|ねこ}が{舞台|ぶたい}に{上|あ}がってきました。", "At the sound of the spell, a white cat climbed onto the stage."],
+  ["Riku", "うわっ、{指輪|ゆびわ}を{取|と}りやがった！", "Whoa, the little pest has taken the ring!"],
+  ["Sato", "……これは、{台本|だいほん}にないのう。", "...That is not in the script."],
+  ["Ken", "{姫|ひめ}、{追|お}いかけるでござる！", "Princess, after it!"],
+  ["Yui", "よろしくってよ。{皆様|みなさま}、{走|はし}りますわ！", "Very well. Everyone, we shall run!"],
+  ["Narrator", "お{客|きゃく}さんは{大笑|おおわら}いでした。{劇|げき}は{大成功|だいせいこう}です。", "The audience roared with laughter. The play was a great success."]
+ ], "questions": [
+  ["Who does Yui play?", "A princess who has lost a ring", ["A wizard", "A ninja"]],
+  ["How can you tell that Sato plays an old sage?", "Sato says わし and じゃ", ["Sato says でござる", "Sato says ですわ"]],
+  ["What was not in the script?", "The cat taking the ring", ["Ken's entrance", "The spell"]]
+ ]},
+ "talk": [
+  ["I am a traveller. (as a samurai)", ["{拙者|せっしゃ}は{旅|たび}の{者|もの}でござる", "{旅|たび}の{者|もの}でござる"]],
+  ["Good day, everyone. (as a young lady)", ["ごきげんよう、{皆様|みなさま}", "{皆様|みなさま}、ごきげんよう"]],
+  ["Who are you? (rough)", ["{誰|だれ}だ、てめえ", "てめえ、{誰|だれ}だ", "{誰|だれ}だ"]]
+ ],
+ "prompt": ["Write one line each for an old sage, a young lady and a rough rival.", "わしは　{知|し}らんのじゃ。{皆様|みなさま}、ごきげんよう。そんなの　{知|し}らねえよ！", ["The sage uses わし or じゃ", "The three voices are easy to tell apart"]]
+}

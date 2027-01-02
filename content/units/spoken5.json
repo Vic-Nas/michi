@@ -1,0 +1,113 @@
+{
+ "id": "spoken5",
+ "title": "Spoken Japanese: requests, orders and trouble",
+ "cando": ["Understand requests without ください", "Recognise shouted orders such as 逃げろ and 行くな", "React to trouble and cheer someone on"],
+ "lessons": [
+  {"t": "When things go wrong", "words": [
+   ["{大変|たいへん}", "terrible, a real problem; very hard"], ["{最悪|さいあく}", "the worst"], ["どうしよう", "what do I do?"], ["めんどくさい", "what a pain, too much bother"], ["{邪魔|じゃま}", "in the way, a nuisance"], ["うざい", "annoying (rude slang)"]
+  ]},
+  {"t": "Cheering people on", "words": [
+   ["がんばれ", "go on! you can do it!"], ["どんまい", "never mind, shake it off"], ["よっしゃ", "yes! all right!"], ["{任|まか}せて", "leave it to me"], ["{気|き}にしないで", "don't worry about it"], ["{落|お}ち{着|つ}いて", "calm down"]
+  ]},
+  {"t": "Asking and ordering", "grammar": [
+   {
+    "id": "sp-te-tanomu", "title": "て and ないで: asking a friend", "pattern": "…て／ないで",
+    "explain": [
+     "Drop ください, and the て form alone asks a friend for something: {待|ま}って！ wait! {見|み}せて, let me see.",
+     "ないで alone asks someone not to: {笑|わら}わないで, don't laugh.",
+     "Add よ to insist and ね to ask warmly: {来|き}てよ, oh do come. {来|き}てね, be sure to come."
+    ],
+    "examples": [["ちょっと　{待|ま}って！", "Wait a second!"], ["それ、{見|み}せて。", "Show me that."], ["{笑|わら}わないでよ。", "Hey, don't laugh."]],
+    "pick": [
+     ["ちょっと　{待|ま}っ__！", "て", ["つ", "ち", "ないで"], "Wait a second!"],
+     ["ここに　{入|はい}ら__。", "ないで", ["ないに", "ないを", "ないへ"], "Don't come in here."],
+     ["また　{来|き}て__。", "ね", ["を", "が", "へ"], "Come again, won't you?"]
+    ],
+    "build": [
+     [["それ", "、", "{見|み}せて"], "Show me that."],
+     [["{笑|わら}わないで", "よ"], "Hey, don't laugh!"]
+    ],
+    "make": [
+     ["Wait! (to a friend)", ["{待|ま}って", "ちょっと{待|ま}って", "{待|ま}ってよ"]],
+     ["Don't look! (casual)", ["{見|み}ないで", "{見|み}ないでよ"]]
+    ]
+   },
+   {
+    "id": "sp-meirei", "title": "Shouted orders: 待て, 逃げろ, 行くな", "pattern": "…え／…ろ／…な",
+    "explain": [
+     "Anime is full of the blunt order form. For う verbs the last sound moves to え: {待|ま}つ gives {待|ま}て, {行|い}く gives {行|い}け. For る verbs, swap る for ろ: {見|み}ろ, {逃|に}げろ.",
+     "Two are irregular: する gives しろ, {来|く}る gives {来|こ}い.",
+     "The dictionary form plus な forbids: {行|い}くな, don't go. All of these sound harsh in daily life. They belong to coaches, fights and emergencies."
+    ],
+    "examples": [["{逃|に}げろ！", "Run for it!"], ["そこで　{待|ま}て！", "Wait right there!"], ["もう　{泣|な}くな。", "Don't cry any more."]],
+    "pick": [
+     ["{早|はや}く　{逃|に}げ__！", "ろ", ["ら", "り", "く"], "Get away, quick!"],
+     ["そこで　{待|ま}__！", "て", ["ちろ", "ち", "つろ"], "Wait right there!"],
+     ["{行|い}く__！", "な", ["ないで", "ろ", "え"], "Don't go!"]
+    ],
+    "build": [
+     [["こっちを", "{見|み}ろ"], "Look this way!"],
+     [["{絶対|ぜったい}に", "{忘|わす}れるな"], "Never forget it!"]
+    ],
+    "make": [
+     ["Run away! (a shouted order)", ["{逃|に}げろ"]],
+     ["Don't cry. (blunt)", ["{泣|な}くな", "{泣|な}くなよ"]]
+    ]
+   },
+   {
+    "id": "sp-tekure", "title": "てくれ: a rough please", "pattern": "…てくれ",
+    "explain": [
+     "てくれ asks for something with no polish at all, mostly in men's speech: {助|たす}けてくれ, help me.",
+     "やめてくれ means please, just stop it.",
+     "To be polite, use てください instead."
+    ],
+    "examples": [["{助|たす}けてくれ！", "Help me!"], ["ちょっと　{静|しず}かにしてくれ。", "Keep it down a bit, will you?"], ["{頼|たの}む、{聞|き}いてくれ。", "Please, hear me out."]],
+    "pick": [
+     ["{誰|だれ}か、{助|たす}けて__！", "くれ", ["くる", "くり", "くろ"], "Somebody help me!"],
+     ["{少|すこ}し　{静|しず}かに　して__。", "くれ", ["くり", "くろ", "くら"], "Quiet down a bit, will you?"],
+     ["{頼|たの}む、{聞|き}い__くれ。", "て", ["た", "で", "と"], "Please, just listen to me."]
+    ],
+    "build": [
+     [["ちょっと", "{手伝|てつだ}って", "くれ"], "Give me a hand, will you?"],
+     [["おれの", "{話|はなし}を", "{聞|き}いてくれ"], "Listen to what I have to say."]
+    ],
+    "make": [
+     ["Help me! (rough)", ["{助|たす}けてくれ", "{手伝|てつだ}ってくれ"]],
+     ["Listen to me. (rough)", ["{聞|き}いてくれ", "{話|はなし}を{聞|き}いてくれ", "おれの{話|はなし}を{聞|き}いてくれ"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"scene": "cherry", "time": "day", "title": "Mochi up the tree", "lines": [
+  ["Hana", "けん、{大変|たいへん}！　もちが　{木|き}の　{上|うえ}に　いる。", "Ken, trouble! Mochi is up the tree."],
+  ["Ken", "えっ？　うわ、ほんとだ。", "What? Whoa, so he is."],
+  ["Hana", "もち、{動|うご}かないで！", "Mochi, don't move!"],
+  ["Ken", "どうしよう。ぼく、{高|たか}い　ところは　むり。", "What do we do? I can't do heights."],
+  ["Hana", "じゃ、さとうさんを　{呼|よ}んでくる。ここで　{見|み}てて。", "Then I'll go and get Mr Sato. Stay here and watch."],
+  ["Ken", "{早|はや}くしてね！", "Be quick, please!"],
+  ["Sato", "どうした。", "What's up?"],
+  ["Ken", "もちが　{降|お}りないんです。", "Mochi won't come down."],
+  ["Sato", "{落|お}ち{着|つ}け。はしごを　{持|も}ってこい。", "Calm down. Bring a ladder."],
+  ["Hana", "はい！", "Yes!"],
+  ["Sato", "けん、{下|した}を　{持|も}て。{絶対|ぜったい}に　{離|はな}すな。", "Ken, hold the bottom. Whatever you do, don't let go."],
+  ["Ken", "{離|はな}しません！", "I won't!"],
+  ["Hana", "さとうさん、がんばれ！", "Go on, Mr Sato!"],
+  ["Sato", "こら、{暴|あば}れるな。いたっ！　ひっかくな！", "Hey, stop thrashing. Ow! Don't scratch!"],
+  ["Ken", "あ、もちが　{自分|じぶん}で　{降|お}りた。", "Oh, Mochi got down by himself."],
+  ["Hana", "……どんまい、さとうさん。", "...Never mind, Mr Sato."],
+  ["Sato", "{笑|わら}うな！　はしごを　{倒|たお}すなよ！", "Don't laugh! And don't knock the ladder over!"],
+  ["Ken", "あ。{倒|たお}れました。", "Oh. It fell."],
+  ["Sato", "おい、{誰|だれ}か、{助|たす}けてくれ！", "Hey, somebody, help me!"],
+  ["Hana", "{任|まか}せて！　……けん、{早|はや}く　{手伝|てつだ}って！", "Leave it to me! ...Ken, quick, help!"]
+ ], "questions": [
+  ["Where is Mochi at the start?", "Up a tree", ["Under the house", "In a box"]],
+  ["What does Sato tell Ken never to do?", "Let go of the ladder", ["Look down", "Call Hana"]],
+  ["Who needs help at the end?", "Sato, stuck in the tree", ["Mochi, who cannot get down", "Ken, who fell over"]]
+ ]},
+ "talk": [
+  ["Help me! (shouting)", ["{助|たす}けてくれ", "{助|たす}けて"]],
+  ["Don't worry about it. (casual)", ["{気|き}にしないで", "どんまい", "{気|き}にするな"]],
+  ["Wait right there! (a blunt order)", ["そこで{待|ま}て", "そこで{待|ま}ってろ"]]
+ ],
+ "prompt": ["Your friend is struggling with something heavy. Tell them to hold on, and cheer them on.", "ちょっと　{待|ま}って！　{手伝|てつだ}うよ。がんばれ！", ["I asked with the て form alone", "I used a word that cheers someone on"]]
+}

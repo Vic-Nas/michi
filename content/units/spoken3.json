@@ -1,0 +1,114 @@
+{
+ "id": "spoken3",
+ "title": "Spoken Japanese: I, you and that guy",
+ "cando": ["Picture a speaker from the word they use for I", "Call people by names with さん, くん and ちゃん", "Catch あんた, お前, こいつ and やつ, and know they can be rude"],
+ "lessons": [
+  {"t": "I, you and the others", "notes": [
+   "English has one I and one you. Japanese has many, and each tells you something: the speaker's manner, the mood and how close two people are.",
+   "Understanding them all is useful. Saying the rough ones is not: when in doubt, use the name and さん."
+  ], "words": [
+   ["おれ", "I (casual and rough, mostly men)"], ["あんた", "you (blunt, from あなた)"], ["やつ", "guy, fellow (rough or fond)"], ["こいつ", "this guy (near the speaker)"], ["そいつ", "that guy (near you, or just mentioned)"], ["あいつ", "that guy (over there, or one we both know)"]
+  ]},
+  {"t": "Family and friendly names", "words": [
+   ["おじいちゃん", "grandpa"], ["おばあちゃん", "grandma"], ["お{兄|にい}ちゃん", "big brother (affectionate)"], ["お{姉|ねえ}ちゃん", "big sister (affectionate)"], ["パパ", "dad, papa"], ["くん", "after the name of a boy or a junior"]
+  ]},
+  {"t": "Who is who", "grammar": [
+   {
+    "id": "sp-ore", "title": "Many words for I", "pattern": "わたし・ぼく・おれ・あたし",
+    "explain": [
+     "わたし is safe for everyone in polite talk. わたくし is very formal.",
+     "ぼく is soft and boyish. おれ is rough and sure of itself, used by men among friends. あたし is a relaxed, feminine わたし.",
+     "Small children and some cute characters use their own name instead."
+    ],
+    "examples": [["ぼくは　{猫|ねこ}が　{好|す}きです。", "I like cats. (a boy, gently)"], ["おれ、ラーメンが　{大好|だいす}きだ。", "I love ramen. (a young man, among friends)"], ["あたしは　これが　いい。", "I'd like this one. (a young woman, casually)"]],
+    "pick": [
+     ["__は　{学生|がくせい}です。", "わたし", ["おれ", "あんた", "こいつ"], "I am a student. (politely, at a job interview)"],
+     ["__の　{歌|うた}を　{聞|き}け！", "おれ", ["あんた", "わたくし", "そいつ"], "Listen to MY song! (a cocky young singer)"],
+     ["__は　{何|なに}が　{好|す}き？", "あんた", ["おれ", "ぼく", "わたくし"], "What do YOU like? (blunt)"]
+    ],
+    "build": [
+     [["おれは", "ラーメンが", "{大好|だいす}き", "だ"], "I love ramen. (rough, casual)"],
+     [["ぼくも", "{音楽|おんがく}が", "{好|す}き", "です"], "I like music too. (a boy, politely)"]
+    ],
+    "make": [
+     ["I like it too. (a boy, casual)", ["ぼくも{好|す}き", "ぼくも{好|す}きだ", "ぼくも{好|す}きだよ", "{僕|ぼく}も{好|す}きだ", "おれも{好|す}き", "おれも{好|す}きだ", "{俺|おれ}も{好|す}きだ"]],
+     ["I am a student. (polite)", ["わたしは{学生|がくせい}です", "{私|わたし}は{学生|がくせい}です", "ぼくは{学生|がくせい}です", "{学生|がくせい}です"]]
+    ]
+   },
+   {
+    "id": "sp-names", "title": "Names where English says you", "pattern": "…さん／くん／ちゃん／様",
+    "explain": [
+     "あなた is correct but distant. Most of the time Japanese uses the name: はるさんは？ means what about you, Haru?",
+     "さん is the safe, polite ending. くん goes to boys and juniors, ちゃん to children and close friends, {様|さま} to customers. No ending at all means very close, or very rude.",
+     "A {先生|せんせい} is called by the title, and so is a {先輩|せんぱい}, someone senior at school or work."
+    ],
+    "examples": [["ハナちゃんは　{何|なに}が　{好|す}き？", "What do you like, Hana?"], ["{先生|せんせい}の　かさですか。", "Is this your umbrella, teacher?"], ["お{客様|きゃくさま}、こちらです。", "This way, please. (to a customer)"]],
+    "pick": [
+     ["__、おはようございます。", "{先生|せんせい}", ["あんた", "こいつ", "おれ"], "Good morning, teacher."],
+     ["{田中|たなか}__、お{待|ま}たせしました。", "{様|さま}", ["ちゃん", "くん", "やつ"], "Sorry for the wait, Mr Tanaka. (a clerk to a customer)"],
+     ["ゆい__、あそぼう！", "ちゃん", ["{様|さま}", "{先生|せんせい}", "{先輩|せんぱい}"], "Yui, let's play! (one small child to another)"]
+    ],
+    "build": [
+     [["{先輩|せんぱい}は", "{何|なに}が", "{好|す}き", "ですか"], "What do you like? (to someone senior)"],
+     [["けんくんは", "{歌|うた}が", "{上手|じょうず}", "だね"], "You're good at singing, Ken."]
+    ],
+    "make": [
+     ["What do you like, Haru? (politely)", ["はるさんは{何|なに}が{好|す}きですか", "はるさん、{何|なに}が{好|す}きですか"]],
+     ["Teacher, what do you like?", ["{先生|せんせい}は{何|なに}が{好|す}きですか", "{先生|せんせい}、{何|なに}が{好|す}きですか"]]
+    ]
+   },
+   {
+    "id": "sp-koitsu", "title": "こいつ, そいつ, あいつ: this guy, that guy", "pattern": "こいつ・そいつ・あいつ",
+    "explain": [
+     "やつ is a person or thing with no politeness at all. With こ, そ and あ it becomes こいつ (this one, by me), そいつ (that one, by you or just mentioned) and あいつ (that one over there, or someone we both know).",
+     "Said about a pet or a best friend, it is fond. Said about a stranger, it is insulting.",
+     "いい　やつ means a good guy. Rough speakers also use お{前|まえ} for you, and こいつら for these guys."
+    ],
+    "examples": [["こいつは　もち。うちの　{猫|ねこ}だ。", "This fella is Mochi. Our cat."], ["あいつは　{歌|うた}が　{下手|へた}だ。", "That guy is bad at singing."], ["けんは　いい　やつです。", "Ken is a good guy."]],
+    "pick": [
+     ["__は　もちです。ぼくの　{猫|ねこ}です。", "こいつ", ["あいつ", "どこ", "なに"], "This little guy is Mochi. He's my cat. (holding him)"],
+     ["ほら、あそこに__が　います。", "あいつ", ["こいつ", "おれ", "ここ"], "Look, there's that guy, over there."],
+     ["けんは　いい__だ。", "やつ", ["どこ", "なに", "だれ"], "Ken's a good guy."]
+    ],
+    "build": [
+     [["あいつは", "{歌|うた}が", "{上手|じょうず}", "だ"], "That guy's good at singing."],
+     [["こいつ", "は", "だれ", "？"], "Who's this guy?"]
+    ],
+    "make": [
+     ["Who is that guy? (over there, rough)", ["あいつはだれ", "あいつはだれだ", "あいつ、だれ", "あいつはだれだよ"]],
+     ["That guy is a good guy.", ["あいつはいいやつだ", "あいつはいいやつです", "あいつはいいやつだよ"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"scene": "park", "time": "day", "title": "Whose lunch is it?", "lines": [
+  ["Riku", "おい、この　お{弁当|べんとう}、だれの？", "Hey, whose lunch box is this?"],
+  ["Yui", "あたしのじゃない。", "It's not mine."],
+  ["Ken", "ぼくのでもないよ。", "It's not mine either."],
+  ["Riku", "じゃ、あんたの？", "So is it yours, then?"],
+  ["Hana", "「あんた」？　わたしですか。", "\"Anta\"? Do you mean me?"],
+  ["Yui", "りく、「あんた」は　だめ。「ハナさん」でしょ。", "Riku, no \"anta\". It's \"Hana\", isn't it?"],
+  ["Riku", "ごめん、ごめん。ハナさんの？", "Sorry, sorry. Is it yours, Hana?"],
+  ["Hana", "いいえ。でも、{大|おお}きいですね。", "No. It's big, though."],
+  ["Ken", "{中|なか}は　{何|なに}？", "What's inside?"],
+  ["Riku", "おにぎりが　{五|いつ}つ。", "Five rice balls."],
+  ["Yui", "{五|いつ}つ！　それ、たけしだ。あいつ、おにぎりが　{大好|だいす}き。", "Five! That's Takeshi's. That guy loves rice balls."],
+  ["Ken", "ほら、あそこ。あいつが　{来|き}ました。", "Look, over there. Here he comes."],
+  ["Takeshi", "おれの　お{弁当|べんとう}！", "My lunch!"],
+  ["Riku", "お{前|まえ}のか。", "So it's yours."],
+  ["Takeshi", "そうだよ。お{前|まえ}ら、いい　やつだな。", "Yeah. You guys are all right."],
+  ["Yui", "「お{前|まえ}ら」も　だめ。", "No \"omaera\" either."],
+  ["Takeshi", "ええ……。じゃ、「みなさま」。", "Huh... Then, \"ladies and gentlemen\"."],
+  ["Riku", "それは　へん！", "Now that's weird!"]
+ ], "questions": [
+  ["Why does Yui correct Riku the first time?", "Riku called Hana あんた", ["Riku opened the box", "Riku called Hana ちゃん"]],
+  ["Why does Yui think the box is Takeshi's?", "It holds five rice balls, which Takeshi loves", ["His name is on it", "She saw him leave it"]],
+  ["What word does Takeshi use for I?", "おれ", ["ぼく", "わたくし"]]
+ ]},
+ "talk": [
+  ["Whose is this? (casual)", ["これ、だれの", "これはだれの", "だれの、これ"]],
+  ["It isn't mine. (a boy, casual)", ["ぼくのじゃない", "ぼくのじゃないよ", "おれのじゃない", "{僕|ぼく}のじゃない"]],
+  ["That guy is a good guy.", ["あいつはいいやつだ", "あいつはいいやつです"]]
+ ],
+ "prompt": ["Introduce one friend to another, casually. Choose your word for I and use やつ.", "おれ、けん。こいつは　ゆうくん。いい　やつだよ。", ["I chose a word for I on purpose", "I used a name, not あなた"]]
+}

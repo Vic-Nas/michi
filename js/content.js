@@ -18,8 +18,12 @@ export async function load(base = './content/') {
   // Their stories sit in a file of their own beside them.
   const stages = await Promise.all(index.stages.map(async s => {
     if (!s.file) return Promise.all(s.units.map(id => json(`${base}units/${id}.json`)));
-    const [{ units }, stories] = await Promise.all([json(base + s.file), json(`${base}stories/${s.file}`).catch(() => ({}))]);
-    return units.map(u => ({ ...u, story: stories[u.id] }));
+    const [{ units }, stories, drills] = await Promise.all([
+      json(base + s.file), json(`${base}stories/${s.file}`).catch(() => ({})), json(`${base}drills/${s.file}`).catch(() => ({})),
+    ]);
+    // Gap-fill questions for the grammar of these stages are kept beside the units too.
+    const drilled = lesson => (lesson.grammar ? { ...lesson, grammar: lesson.grammar.map(g => ({ ...drills[g.id], ...g })) } : lesson);
+    return units.map(u => ({ ...u, story: stories[u.id], lessons: u.lessons.map(drilled) }));
   }));
   course.classes = await json(base + 'classes.json').catch(() => ({}));
   build(index, stages);
@@ -46,6 +50,7 @@ export function build(index, stages) {
       course.lessons.set(id, { id, unit, title: lesson.t, notes: lesson.notes ?? [], items });
       unit.lessonIds.push(id);
     });
+    unit.prompt ??= writingTask(unit);
     course.units.push(unit);
   });
 }
@@ -69,6 +74,22 @@ function expand(lesson, unit) {
     out.push({ ...base, ...point, id: `g:${point.id}`, type: 'grammar', jp: point.pattern, en: point.title });
   }
   return out;
+}
+
+/** A writing task made from what a unit teaches, in the shape of the written ones. */
+function writingTask(unit) {
+  const point = unit.items.find(i => i.type === 'grammar' && i.examples?.length);
+  if (point) {
+    return [`Write two sentences of your own with ${point.pattern} (${point.en}).`, point.examples[0][0],
+      [`I used ${point.pattern}`, 'My sentences are about me or something real', 'Each particle has a job I can name']];
+  }
+  const words = unit.items.filter(i => i.type === 'word');
+  const line = unit.story?.lines?.find(l => words.some(w => plain(l[1]).includes(plain(w.jp))));
+  if (words.length >= 3 && line) {
+    const three = words.filter((_, i) => i % Math.floor(words.length / 3) === 0).slice(0, 3).map(w => plain(w.jp));
+    return [`Write three sentences, using ${three.join('、')}.`, line[1], ['I used all three words', 'Each particle has a job I can name']];
+  }
+  return undefined;
 }
 
 export const item = id => course.items.get(id);

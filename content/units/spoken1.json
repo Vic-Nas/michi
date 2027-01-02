@@ -1,0 +1,96 @@
+{
+ "id": "spoken1",
+ "title": "Spoken Japanese: first reactions",
+ "cando": ["React the way friends do: surprise, praise, doubt", "Tell casual talk from polite talk", "Follow a short, excited exchange"],
+ "lessons": [
+  {"t": "Big reactions", "notes": [
+   "Friends rarely answer in full polite sentences. One word and a tone of voice do the job.",
+   "These words are casual. Use them with friends, listen for them in anime, and keep them out of a job interview."
+  ], "words": [
+   ["やばい", "wow, or oh no: anything extreme (casual)"], ["まじ", "seriously? for real (casual)"], ["めっちゃ", "very, super (casual)"], ["かっこいい", "cool, good-looking"], ["やった", "yes! I did it!"], ["うわ", "whoa, or ew"]
+  ]},
+  {"t": "Listening noises", "notes": [
+   "Japanese listeners answer all the time, even while the other person is still talking. It means I am with you, not always I agree."
+  ], "words": [
+   ["ほんと", "really? truly (casual)"], ["へえ", "oh, is that so? (interested)"], ["そうそう", "yes, that's it"], ["たしかに", "true, good point"], ["ふうん", "hmm, I see (not very interested)"], ["えっ", "what? huh? (surprise)"]
+  ]},
+  {"t": "Before you say something", "words": [
+   ["えっと", "um, let me see"], ["あのね", "hey, listen"], ["ねえ", "hey (to get attention)"], ["ほら", "look, see"], ["なんか", "like, sort of"], ["もしもし", "hello (on the phone)"]
+  ]},
+  {"t": "Casual sentences", "grammar": [
+   {
+    "id": "sp-drop-desu", "title": "Friends drop です and か", "pattern": "…？／…だ",
+    "explain": [
+     "Between friends, です and か often just go away: これは　なんですか becomes これ、なに？ and the voice goes up at the end.",
+     "To state something, stop at the noun or add だ: ギターだ. Adding よ means I'm telling you: ギターだよ.",
+     "は is often dropped too, leaving a short pause: これ、いくら？"
+    ],
+    "examples": [["これ、なに？", "What's this?"], ["それ、ギター？　うん、ギター。", "Is that a guitar? Yeah, it is."], ["これ、ぼくの　カメラだよ。", "This is my camera, you know."]],
+    "pick": [
+     ["それ、なに？　ギター__。", "だよ", ["ですか", "だか", "をよ"], "What's that? It's a guitar."],
+     ["これ、ぼくの　カメラ__。", "だ", ["を", "の", "へ"], "This is my camera. (casual)"],
+     ["__、いくら？", "これ", ["これを", "この", "これの"], "How much is this? (casual)"]
+    ],
+    "build": [
+     [["これ", "、", "ほんと", "？"], "Is this for real?"],
+     [["それ", "、", "だれの", "カメラ", "？"], "Whose camera is that?"],
+     [["これ", "、", "めっちゃ", "かっこいい", "ね"], "This is really cool, isn't it?"]
+    ],
+    "make": [
+     ["What's this? (to a friend)", ["これ、なに", "なに、これ"]],
+     ["It's a cake. (casual)", ["ケーキだ", "ケーキだよ", "ケーキ"]],
+     ["How much? (casual)", ["いくら", "これ、いくら"]]
+    ]
+   },
+   {
+    "id": "sp-janai", "title": "じゃない: is not, or isn't it?", "pattern": "…じゃない",
+    "explain": [
+     "じゃありません shrinks to じゃない among friends: コーヒーじゃない, it's not coffee.",
+     "With a rising voice, じゃない？ means the opposite: isn't it? あれ、ケンじゃない？ Isn't that Ken?",
+     "For no, that's wrong, friends say ちがう instead of ちがいます."
+    ],
+    "examples": [["これ、コーヒーじゃない。", "This isn't coffee."], ["あれ、ケンさんじゃない？", "Isn't that Ken over there?"], ["ううん、ちがう。", "No, that's wrong."]],
+    "pick": [
+     ["これは　コーヒー__。ココアだよ。", "じゃない", ["ください", "をない", "にない"], "This isn't coffee. It's cocoa."],
+     ["それ、ジュース？　ううん、__。", "ちがう", ["そう", "ください", "いくら"], "Is that juice? No, it isn't."],
+     ["あれ、もち__？", "じゃない", ["ください", "をない", "いくら"], "Isn't that Mochi?"]
+    ],
+    "build": [
+     [["それ", "、", "ぼくの", "じゃない"], "That isn't mine."],
+     [["これ", "、", "チョコレート", "じゃない", "？"], "Isn't this chocolate?"]
+    ],
+    "make": [
+     ["It's not a pen. (casual)", ["ペンじゃない", "ペンじゃないよ", "これ、ペンじゃない", "それ、ペンじゃない"]],
+     ["No, that's wrong. (casual)", ["ちがう", "ちがうよ", "ううん、ちがう"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"scene": "music", "time": "day", "title": "The cool guitar", "lines": [
+  ["Ken", "ねえねえ、ハナ。ほら、あれ。", "Hey, hey, Hana. Look, over there."],
+  ["Hana", "えっ、なに？", "Huh? What?"],
+  ["Ken", "りくの　ギター。めっちゃ　かっこいい。", "Riku's guitar. It's really cool."],
+  ["Hana", "うわ、ほんとだ。それ、りくの？", "Whoa, it really is. Is that yours, Riku?"],
+  ["Riku", "そうそう。ぼくの。", "Yep. Mine."],
+  ["Hana", "へえ。いくら？", "Oh, wow. How much was it?"],
+  ["Riku", "えっと……ごひゃくえん。", "Um... five hundred yen."],
+  ["Ken", "ごひゃくえん？！　まじ？", "Five hundred yen?! Seriously?"],
+  ["Riku", "まじ。なんか、ふるい　ギターなんだよ。", "Seriously. It's, like, an old guitar."],
+  ["Hana", "やった！　わたしも　ほしい！", "Yes! I want one too!"],
+  ["Ken", "あのね、りく。これ、ギターじゃないよ。ベースだよ。", "Listen, Riku. This isn't a guitar. It's a bass."],
+  ["Riku", "えっ？！　まじで？", "What?! For real?"],
+  ["Hana", "やばいね。", "Uh-oh."],
+  ["Riku", "……でも、かっこいい。", "...But it's cool."],
+  ["Ken", "たしかに。", "True."]
+ ], "questions": [
+  ["What is Riku showing off?", "An instrument that turns out to be a bass", ["A new camera", "A cake for Hana"]],
+  ["How much did it cost?", "Five hundred yen", ["Five thousand yen", "One hundred yen"]],
+  ["What does Ken point out?", "It is not a guitar", ["It is broken", "It belongs to Ken"]]
+ ]},
+ "talk": [
+  ["Really? Seriously? (to a friend)", ["ほんと", "まじ", "ほんとに", "まじで"]],
+  ["That's cool!", ["かっこいい", "それ、かっこいい", "かっこいいね"]],
+  ["Isn't this a cake?", ["これ、ケーキじゃない"]]
+ ],
+ "prompt": ["A friend shows you something new. React in three short lines.", "うわ、まじ？　めっちゃ　かっこいい！　いくら？", ["I used a reaction word", "I left out です and か"]]
+}

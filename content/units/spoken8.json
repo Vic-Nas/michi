@@ -1,0 +1,140 @@
+{
+ "id": "spoken8",
+ "title": "Spoken Japanese: なきゃ, ちゃ and dropped sounds",
+ "cando": ["Understand なきゃ and なくちゃ: got to", "Hear ちゃ and じゃ for ては and では", "Recognise 食べれる, 見れる and 分かんない"],
+ "lessons": [
+  {"t": "Busy days", "words": [
+   ["{締|し}め{切|き}り", "deadline"], ["{部活|ぶかつ}", "club activity at school"], ["{放課後|ほうかご}", "after school"], ["{残業|ざんぎょう}", "overtime work"], ["{起|お}こす", "to wake someone up"], ["{赤点|あかてん}", "a failing mark"]
+  ]},
+  {"t": "Quick replies", "words": [
+   ["そっか", "oh, I see (casual)"], ["まあね", "well, I suppose"], ["てか", "or rather; by the way (slang)"], ["それな", "exactly! (slang)"], ["ガチ", "for real, dead serious (slang)"], ["ぶっちゃけ", "to be honest, frankly (slang)"]
+  ]},
+  {"t": "Got to, mustn't", "grammar": [
+   {
+    "id": "sp-nakya", "title": "なきゃ and なくちゃ: got to", "pattern": "…なきゃ／なくちゃ",
+    "explain": [
+     "To say must, Japanese says if not, it won't do: {行|い}かなければならない. Speech often keeps only the first half.",
+     "なければ becomes なきゃ, and なくては becomes なくちゃ: {行|い}かなきゃ, {行|い}かなくちゃ, I've got to go.",
+     "Build it from the ない form: drop the い, then add きゃ or くちゃ. ないと does the same job: {早|はや}く{寝|ね}ないと."
+    ],
+    "examples": [["もう　{帰|かえ}らなきゃ。", "I've got to go home now."], ["{宿題|しゅくだい}、しなくちゃ。", "I have to do my homework."], ["あしたは　{早|はや}く　{起|お}きないと。", "I need to get up early tomorrow."]],
+    "pick": [
+     ["もう　{九時|くじ}だ。{行|い}か__。", "なきゃ", ["なちゃ", "きゃ", "ないきゃ"], "It's nine already. I've got to go."],
+     ["あしたは　テストだから、{勉強|べんきょう}し__。", "なくちゃ", ["なくきゃ", "ないちゃ", "なちゃ"], "There's a test tomorrow, so I have to study."],
+     ["もう　{八時|はちじ}！　{起|お}き__。", "なきゃ", ["なちゃ", "ないきゃ", "きゃ"], "It's eight already! I've got to get up."]
+    ],
+    "build": [
+     [["{早|はや}く", "{寝|ね}なきゃ"], "I have to get to bed early."],
+     [["{薬|くすり}を", "{飲|の}まなくちゃ"], "I have to take my medicine."]
+    ],
+    "make": [
+     ["I've got to go. (casual)", ["{行|い}かなきゃ", "{行|い}かなくちゃ", "もう{行|い}かなきゃ", "{行|い}かないと"]],
+     ["I have to study. (casual)", ["{勉強|べんきょう}しなきゃ", "{勉強|べんきょう}しなくちゃ", "{勉強|べんきょう}しないと"]]
+    ]
+   },
+   {
+    "id": "sp-cha-ja", "title": "ちゃ and じゃ: ては and では squeezed", "pattern": "…ちゃ／じゃ",
+    "explain": [
+     "ては becomes ちゃ, and では becomes じゃ. You have met one already: じゃありません is ではありません.",
+     "So {食|た}べてはいけない becomes {食|た}べちゃいけない, and among friends {食|た}べちゃだめ.",
+     "{飲|の}んではだめ becomes {飲|の}んじゃだめ. Do not confuse this with じゃう, which comes from でしまう."
+    ],
+    "examples": [["ここで　{寝|ね}ちゃだめだよ。", "You mustn't sleep here."], ["まだ　{飲|の}んじゃだめ。", "You can't drink it yet."], ["それじゃ、また。", "Well then, see you."]],
+    "pick": [
+     ["それ、{食|た}べ__だめ！", "ちゃ", ["じゃ", "ちょ", "きゃ"], "Don't eat that!"],
+     ["ここで　{泳|およ}い__だめだよ。", "じゃ", ["ちゃ", "きゃ", "ちょ"], "You mustn't swim here."],
+     ["そこに　{座|すわ}っ__いけない。", "ちゃ", ["じゃ", "ちゅ", "るちゃ"], "You mustn't sit there."]
+    ],
+    "build": [
+     [["ここに", "{入|はい}っちゃ", "だめ"], "You can't go in here."],
+     [["{笑|わら}っちゃ", "いけない"], "I mustn't laugh."]
+    ],
+    "make": [
+     ["Don't look! (use ちゃだめ)", ["{見|み}ちゃだめ", "{見|み}ちゃだめだよ"]],
+     ["You mustn't drink it. (use じゃだめ)", ["{飲|の}んじゃだめ", "{飲|の}んじゃだめだよ"]]
+    ]
+   }
+  ]},
+  {"t": "Can, and don't", "grammar": [
+   {
+    "id": "sp-ranuki", "title": "ら-dropping: 食べれる, 見れる", "pattern": "…れる（can）",
+    "explain": [
+     "Can eat is {食|た}べられる and can see is {見|み}られる. In everyday speech the ら often falls out: {食|た}べれる, {見|み}れる, {来|こ}れる. This is called ら{抜|ぬ}き, ra removal.",
+     "It only happens to る verbs and to {来|く}る. Other verbs already have a short can form: {読|よ}める, {行|い}ける, {話|はな}せる.",
+     "Formal writing keeps the ら. Write it that way yourself, and simply recognise the short one."
+    ],
+    "examples": [["わさび、{食|た}べれる？", "Can you eat wasabi?"], ["あしたは　{来|こ}れないんだ。", "I can't make it tomorrow."], ["ここから　{海|うみ}が　{見|み}れるよ。", "You can see the sea from here."]],
+    "pick": [
+     ["{朝|あさ}{五時|ごじ}に　{起|お}き__？", "れる", ["りる", "るる", "れい"], "Can you get up at five in the morning?"],
+     ["この{漢字|かんじ}、{読|よ}__？", "める", ["みる", "むる", "めれ"], "Can you read this kanji?"],
+     ["この{服|ふく}、まだ　{着|き}__ね。", "れる", ["りる", "るる", "れい"], "You can still wear these clothes."]
+    ],
+    "build": [
+     [["{全部|ぜんぶ}は", "{食|た}べれない"], "I can't eat it all."],
+     [["{日本語|にほんご}の", "{本|ほん}が", "{読|よ}める"], "I can read Japanese books."]
+    ],
+    "make": [
+     ["Can you eat this? (casual)", ["これ、{食|た}べれる", "これ、{食|た}べられる", "これが{食|た}べれる"]],
+     ["I can't see it. (casual)", ["{見|み}れない", "{見|み}えない", "{見|み}られない"]]
+    ]
+   },
+   {
+    "id": "sp-nnai", "title": "んない and てんの: sounds that melt into ん", "pattern": "…んない／てんの",
+    "explain": [
+     "Before な and の, the sounds ら, り, る and れ often melt into ん. {分|わ}からない becomes {分|わ}かんない, and {知|し}らない becomes {知|し}んない.",
+     "てるの becomes てんの: {何|なに}してんの？ what are you up to?",
+     "In the same way いるの becomes いんの, and あるの becomes あんの."
+    ],
+    "examples": [["ごめん、{分|わ}かんない。", "Sorry, I don't get it."], ["{何|なに}してんの？", "What are you doing?"], ["まだ　いたの？　{何|なに}してんだよ。", "Still here? What are you playing at?"]],
+    "pick": [
+     ["ごめん、{全然|ぜんぜん}　{分|わ}か__。", "んない", ["んいな", "っない", "んなく"], "Sorry, I don't understand at all."],
+     ["こんな{時間|じかん}に　{何|なに}し__？", "てんの", ["てんを", "てんに", "てろの"], "What are you doing at this hour?"],
+     ["{本当|ほんと}かどうか、{知|し}__けど。", "んない", ["っない", "んいな", "んなく"], "I don't know if it's true, though."]
+    ],
+    "build": [
+     [["もう", "{分|わ}かんない", "よ"], "I just don't get it any more!"],
+     [["{何|なに}", "{言|い}ってんの", "？"], "What are you on about?"]
+    ],
+    "make": [
+     ["I don't understand. (casual)", ["{分|わ}かんない", "{分|わ}かんないよ", "{分|わ}からない"]],
+     ["What are you doing? (casual, with てんの)", ["{何|なに}してんの"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"scene": "library", "time": "evening", "title": "The night before", "lines": [
+  ["Yui", "りく、{放課後|ほうかご}だよ。{部活|ぶかつ}、{行|い}かなきゃ。", "Riku, school's out. We've got to get to club."],
+  ["Riku", "{今日|きょう}は　むり。レポートの　{締|し}め{切|き}り、あしたなんだ。", "Can't today. My report's due tomorrow."],
+  ["Yui", "あした！？　{何枚|なんまい}　{書|か}かなきゃいけないの？", "Tomorrow!? How many pages do you have to write?"],
+  ["Riku", "{五枚|ごまい}。まだ　{一枚|いちまい}も　{書|か}いてない。", "Five. I haven't written a single one."],
+  ["Yui", "ゼロじゃん！", "So that's zero!"],
+  ["Riku", "{手伝|てつだ}って。ユイのレポート、{見|み}れる？", "Help me. Can I see yours?"],
+  ["Yui", "{見|み}ちゃだめ！　{自分|じぶん}で{書|か}かなきゃ。", "No looking! You have to write your own."],
+  ["Riku", "ええ……。", "Aww..."],
+  ["Yui", "でも、{本|ほん}なら{貸|か}せるよ。はい。", "I can lend you a book, though. Here."],
+  ["Riku", "うわ、{厚|あつ}い！　こんなに{読|よ}めないよ。", "Whoa, it's thick! I can't read all this."],
+  ["Yui", "{全部|ぜんぶ}{読|よ}まなくていいの。ここだけ。", "You don't need to read it all. Just this part."],
+  ["Riku", "……{分|わ}かんない。{何|なに}{言|い}ってんの、この{本|ほん}。", "...I don't get it. What is this book on about?"],
+  ["Yui", "ちゃんと{読|よ}んでる？", "Are you reading it properly?"],
+  ["Riku", "{読|よ}んでる。{読|よ}んでるけど、{眠|ねむ}くて……。", "I am. I am, but I'm so sleepy..."],
+  ["Yui", "{寝|ね}ちゃだめ！　{起|お}きて！", "Don't you sleep! Wake up!"],
+  ["Riku", "できた！　{五枚|ごまい}！", "Done! Five pages!"],
+  ["Yui", "すごいじゃん。{見|み}せて。", "Nice one. Let me see."],
+  ["Yui", "……りく、これ、{名前|なまえ}が　{書|か}いてないよ。", "...Riku, your name's not on it."],
+  ["Riku", "あ、{書|か}かなきゃ。", "Oh, I'd better put it on."],
+  ["Yui", "それと、{締|し}め{切|き}り、{来週|らいしゅう}だよ。ほら、ここ。", "Also, the deadline is next week. Look, here."],
+  ["Riku", "えっ。ガチで？", "Huh. Seriously?"],
+  ["Yui", "ガチで。", "Seriously."],
+  ["Riku", "……{部活|ぶかつ}、{行|い}けたじゃん！", "...I could've gone to club!"]
+ ], "questions": [
+  ["Why does Riku stay away from the club?", "Riku believes a report is due the next day", ["Riku has to do overtime", "Riku has a cold"]],
+  ["What will Yui not let Riku do?", "Look at her report", ["Borrow a book", "Go home"]],
+  ["What does Riku find out at the end?", "The deadline is next week", ["The report must be ten pages", "The report is lost"]]
+ ]},
+ "talk": [
+  ["I've got to go. (casual)", ["{行|い}かなきゃ", "もう{行|い}かなきゃ", "{行|い}かなくちゃ"]],
+  ["You mustn't look! (casual)", ["{見|み}ちゃだめ", "{見|み}ちゃだめだよ"]],
+  ["I don't get it. (casual)", ["{分|わ}かんない", "{分|わ}かんないよ"]]
+ ],
+ "prompt": ["Tell a friend why you cannot come: something you have to do.", "ごめん、{行|い}けない。{宿題|しゅくだい}しなきゃ。", ["I used なきゃ or なくちゃ", "I kept it casual"]]
+}

@@ -53,6 +53,7 @@ export function show(root, ctx) {
     goalChips(() => state.prefs().goals, goals => { set({ goals }); again(); }),
     select('Pace of new things', prefs.pace, Object.entries(PACES).map(([k, [label]]) => [k, label]), v => set({ pace: v })),
     toggle('I can’t speak aloud', prefs.quiet, v => set({ quiet: v }), 'Leaves out speaking.'),
+    toggle('Let my phone try to understand me', prefs.recognise, v => set({ recognise: v }), 'Your phone’s speech recognition, which sends your voice to Apple or Google.'),
     toggle('I can’t play sound', prefs.silent, v => set({ silent: v }), 'Leaves out listening.'),
     toggle('No handwriting', prefs.noDraw, v => set({ noDraw: v }), 'Leaves out drawing characters.'),
     select('Handwriting check', prefs.strict, [['lenient', 'Gentle: shape only'], ['normal', 'Normal: shape, order, direction'], ['strict', 'Strict']], v => set({ strict: v })),
@@ -80,6 +81,7 @@ export function show(root, ctx) {
     voiceList.length > 1 ? select('Voice', prefs.voice, [['', 'Default'], ...voiceList.map(v => [v.name, v.name])], v => { set({ voice: v }); speak('こんにちは。'); }) : null,
     voiceList.length ? button('Test the voice', () => speak('日本語の勉強を始めましょう。'), 'ghost')
       : h('p', { class: 'note' }, 'This device has no Japanese voice yet. On Android, add Japanese under the system’s text-to-speech settings.'),
+    h('p', { class: 'note' }, 'No sound on an iPhone? Check the silent switch on its side.'),
     select('Appearance', prefs.theme, [['auto', 'Like the phone'], ['light', 'Light'], ['dark', 'Dark']], v => set({ theme: v })),
     select('Text size', String(prefs.textScale), [['0.9', 'Smaller'], ['1', 'Normal'], ['1.15', 'Larger'], ['1.3', 'Largest']], v => set({ textScale: Number(v) })),
   );
@@ -88,7 +90,9 @@ export function show(root, ctx) {
   if (cloud.configured()) {
     section('Account',
       user
-        ? h('p', null, `Signed in as ${user.email ?? user.displayName}. `, cloud.status.error ? 'Sync is not working right now. Your progress is safe on this phone.' : 'Your progress syncs on its own.')
+        ? h('p', null, `Signed in as ${user.email ?? user.displayName}. `, cloud.status.error ? 'Sync is not working right now. Your progress is safe on this phone.' : 'Your progress syncs on its own.',
+          cloud.status.lastSync ? ` Last saved online at ${new Date(cloud.status.lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.` : '',
+          cloud.waiting() ? ' Some changes are still to be sent.' : '')
         : h('p', null, 'Sign in to keep your progress safe and continue on any phone.'),
       user ? button('Sign out', () => cloud.signOut().then(again), 'ghost')
         : button('Sign in with Google', () => cloud.signIn().catch(err => toast(err.message))),
@@ -96,15 +100,15 @@ export function show(root, ctx) {
 
     const r = prefs.reminder;
     section('Email reminder',
-      user ? toggle('Email me when I have not practised', r.on, on => { set({ reminder: { ...state.prefs().reminder, on } }); again(); })
+      user ? toggle('Email me when I have not practised', r.on, on => { cloud.setReminder({ on }); again(); })
         : h('p', { class: 'note' }, 'Sign in to get reminders.'),
       user && r.on ? h('div', null,
-        select('Around', String(r.hour), Array.from({ length: 24 }, (_, i) => [String(i), `${String(i).padStart(2, '0')}:00`]), v => set({ reminder: { ...state.prefs().reminder, hour: Number(v) } })),
+        select('Around', String(r.hour), Array.from({ length: 24 }, (_, i) => [String(i), `${String(i).padStart(2, '0')}:00`]), v => cloud.setReminder({ hour: Number(v) })),
         h('div', { class: 'chips days' }, DAYS.map((d, i) => h('button', {
           type: 'button', class: 'chip' + (r.days.includes(i) ? ' on' : ''), 'aria-pressed': String(r.days.includes(i)),
           onclick: () => {
             const now = state.prefs().reminder;
-            set({ reminder: { ...now, days: now.days.includes(i) ? now.days.filter(x => x !== i) : [...now.days, i] } });
+            cloud.setReminder({ days: now.days.includes(i) ? now.days.filter(x => x !== i) : [...now.days, i] });
             again();
           },
         }, d.slice(0, 2))))) : null,
@@ -149,7 +153,7 @@ export function show(root, ctx) {
       try {
         if (user) await cloud.deleteAccount();
         await state.wipe();
-        await db.del('outbox');
+        for (const key of await db.keys()) if (String(key).startsWith('aside:') || key === 'outbox') await db.del(key);
         location.hash = '';
         location.reload();
       } catch {
@@ -168,22 +172,38 @@ export function show(root, ctx) {
   clear(root).append(main);
 }
 
+/** Where the "stop these emails" link of a reminder lands. */
+export function showOff(root, { go, param }) {
+  const text = h('p', null, 'Switching reminder emails off…');
+  clear(root).append(h('div', { class: 'onboarding' }, h('h1', null, 'Reminder emails'), text, button('Open Michi', () => go('today'))));
+  cloud.stopEmails(param).then(done => {
+    text.textContent = done ? 'Done. No more reminder emails. You can switch them back on in Settings.'
+      : 'That did not work. Check your connection and tap the link again, or switch reminders off in Settings.';
+  });
+}
+
 export function showAbout(root, { go }) {
   clear(root).append(h('div', null,
     h('button', { type: 'button', class: 'link', onclick: () => go('settings') }, '← Settings'),
     h('h1', null, 'Privacy'),
-    h('p', null, 'Without signing in, everything stays on your phone.'),
-    h('p', null, 'If you sign in with Google, these are stored on Google’s Firebase service: your name and email address, your settings, your progress and study time, error reports from the app and mistakes you report in the course. The person running this copy of the app can see your name, email, study time, place in the course and reports, and could read stored progress in the database.'),
-    h('p', null, 'Recordings stay on your phone. They leave it only when you press the button asking AI to listen, and are not stored by this app.'),
-    h('p', null, 'Reminder emails are sent only if you switch them on.'),
-    h('p', null, 'You can save a copy of your data or delete all of it in Settings.'),
-    h('p', null, 'Some phones do speech recognition and reading aloud through their maker’s servers.'),
+    h('p', null, 'Without an account, your progress stays on your phone and nothing about you is sent to us or to Google. The app itself comes from GitHub, and stroke-order drawings from the jsDelivr network, which see your address as any website does.'),
+    h('p', null, 'If you sign in with Google, these are stored on Google’s Firebase service: your name and email address, your settings, your progress and study time, the memory hooks you write and texts you paste in, error reports from the app and mistakes you report in the course. The person running this copy of the app can see your name, email, study time, place in the course and reports, and could read stored progress and texts in the database.'),
+    h('p', null, 'Recordings stay on your phone unless you ask for them to be checked: by your phone’s own speech recognition (a switch on the speaking screen, which sends your voice to Apple or Google), or by the button asking AI to listen. This app does not store them.'),
+    h('p', null, 'Reading aloud uses your phone’s voices, and some of those work through their maker’s servers.'),
+    h('p', null, 'Reminder emails are sent only if you switch them on, and each one has a link that stops them.'),
+    h('p', null, 'When you sign in, the site is protected by reCAPTCHA: Google’s ',
+      h('a', { href: 'https://policies.google.com/privacy', rel: 'noopener' }, 'Privacy Policy'), ' and ',
+      h('a', { href: 'https://policies.google.com/terms', rel: 'noopener' }, 'Terms of Service'), ' apply.'),
+    h('p', null, 'You can save a copy of your data or delete all of it in Settings. Questions: open an issue on ',
+      h('a', { href: 'https://github.com/Vic-Nas/michi', rel: 'noopener' }, 'the project page'), '.'),
     h('h1', null, 'Credits'),
-    h('p', null, 'Stroke order data: ', h('a', { href: 'https://kanjivg.tagaini.net', rel: 'noopener' }, 'KanjiVG'), ', © Ulrich Apel, CC BY-SA 3.0.'),
+    h('p', null, 'Stroke order data: ', h('a', { href: 'https://kanjivg.tagaini.net', rel: 'noopener' }, 'KanjiVG'), ', © Ulrich Apel, ',
+      h('a', { href: 'https://creativecommons.org/licenses/by-sa/3.0/', rel: 'noopener' }, 'CC BY-SA 3.0'), '.'),
     h('p', null, 'Memory scheduling follows FSRS by Jarrett Ye and the open spaced repetition community.'),
     h('p', null, 'The lessons of stages 0 to 2 and the stories of every stage were written for Michi.'),
     h('p', null, 'The words, kanji, grammar and example sentences of stages 3 to 6 are data from ', h('a', { href: 'https://github.com/evanclan/OpenJLPT', rel: 'noopener' }, 'OpenJLPT'),
-      ' (CC BY-SA 4.0), which uses JMdict and KANJIDIC2 (EDRDG), Jonathan Waller’s JLPT lists, and ',
+      ' (', h('a', { href: 'https://creativecommons.org/licenses/by-sa/4.0/', rel: 'noopener' }, 'CC BY-SA 4.0'), '), which uses JMdict and KANJIDIC2 (',
+      h('a', { href: 'https://www.edrdg.org/edrdg/licence.html', rel: 'noopener' }, 'EDRDG'), '), Jonathan Waller’s JLPT lists, and ',
       h('a', { href: 'https://tatoeba.org', rel: 'noopener' }, 'Tatoeba'), ' sentences (CC BY 2.0 FR). It was filtered and rearranged.'),
   ));
 }

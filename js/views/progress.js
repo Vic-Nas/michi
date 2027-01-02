@@ -2,6 +2,7 @@ import { h, clear, dayKey, fmtMinutes, DAY } from '../util.js';
 import { course } from '../content.js';
 import * as state from '../state.js';
 import * as srs from '../srs.js';
+import * as fluency from '../fluency.js';
 import { plain } from '../kana.js';
 import { toast } from '../util.js';
 import { hanko } from '../art.js';
@@ -11,6 +12,22 @@ const bar = (label, value, detail) => h('div', { class: 'barrow' },
   h('span', { class: 'label' }, label),
   h('meter', { min: 0, max: 1, low: 0.6, high: 0.85, optimum: 1, value }),
   h('span', { class: 'detail' }, detail));
+
+/** Speed and flow, these two weeks against the two before. */
+function fluencySection() {
+  const span = from => Array.from({ length: 14 }, (_, i) => state.day(dayKey(Date.now() - (from + i) * DAY)));
+  const now = fluency.summary(span(0)), before = fluency.summary(span(14));
+  const was = (a, b, digits = 1) => (b === undefined ? '' : ` (was ${b.toFixed(digits)})`);
+  const s = now.speaking, r = now.reading;
+  return h('div', null, h('h2', null, 'Fluency'),
+    s ? h('div', null,
+      h('p', null, 'Speaking: ', h('strong', null, s.level)),
+      h('p', { class: 'note' }, `${s.rate.toFixed(1)} sounds a second${was(s.rate, before.speaking?.rate)}, everyday speech is about ${fluency.NATIVE}. `
+        + `You start after ${s.start.toFixed(1)} s${was(s.start, before.speaking?.start)}. `
+        + `You judged ${Math.round(s.close * 100)}% of ${s.tries} sentences close.`))
+      : h('p', { class: 'note' }, 'Record a few spoken sentences and your speed and flow show here.'),
+    r ? h('p', { class: 'note' }, `Reading and answering: ${r.perMinute} sounds a minute${was(r.perMinute, before.reading?.perMinute, 0)}.`) : '');
+}
 
 export function show(root, { go }) {
   const days = state.days();
@@ -49,6 +66,8 @@ export function show(root, { go }) {
   main.append(h('h2', null, 'Last two weeks'), h('div', { class: 'chart', role: 'img', 'aria-label': 'Minutes studied per day' },
     recent.map(([key, m]) => h('div', { class: 'col', title: `${key}: ${m} min` },
       h('span', null, m || ''), h('i', { style: `height:${Math.round(100 * m / top)}%` }), h('b', null, key.slice(8))))));
+
+  main.append(fluencySection());
 
   main.append(h('h2', null, 'What you would remember today'),
     h('p', { class: 'note' }, 'The chance of recalling what you have met. It falls without review, so it is never finished.'));

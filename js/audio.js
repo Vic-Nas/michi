@@ -16,6 +16,14 @@ if (synth) {
   readVoices();
   synth.addEventListener?.('voiceschanged', readVoices);
 }
+// iPhones stay silent until speech has been started once by a tap.
+if (synth) {
+  globalThis.document?.addEventListener('click', () => {
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    synth.speak(u);
+  }, { once: true, capture: true });
+}
 
 export const voices = () => voiceList;
 // Some browsers never list voices yet still speak, so only a list without Japanese counts.
@@ -27,7 +35,8 @@ export function speak(text, { rate, voice, pitch, speaker = 0 } = {}) {
   const prefs = state.prefs();
   return new Promise(resolve => {
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    // A lone は or へ would be read as the particle (wa, e); katakana keeps the plain sound.
+    const u = new SpeechSynthesisUtterance({ は: 'ハ', へ: 'ヘ' }[text] ?? text);
     u.lang = 'ja-JP';
     u.rate = rate ?? prefs.rate;
     u.pitch = pitch ?? 1;
@@ -63,8 +72,10 @@ const STEP = 50;
 /** Timing measures from a loudness trace sampled every 50 ms. */
 export function measure(levels) {
   if (!levels.length) return { latencyMs: 0, speakingMs: 0, pauses: 0, totalMs: 0, heard: false };
-  const floor = [...levels].sort((a, b) => a - b)[Math.floor(levels.length * 0.1)];
-  const threshold = Math.max(0.012, floor * 3);
+  const sorted = [...levels].sort((a, b) => a - b);
+  const floor = sorted[Math.floor(levels.length * 0.1)];
+  // A clip with hardly any silence has a high floor, which must not swallow the speech itself.
+  const threshold = Math.max(0.012, Math.min(floor * 3, sorted[Math.floor(levels.length * 0.95)] * 0.25));
   const voiced = levels.map(l => l > threshold);
   const first = voiced.indexOf(true);
   if (first < 0) return { latencyMs: 0, speakingMs: 0, pauses: 0, totalMs: levels.length * STEP, heard: false };
@@ -89,44 +100,46 @@ export function measure(levels) {
 /** Start recording. Call stop() on the result to get the audio and the measures. */
 export async function record() {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const recorder = new MediaRecorder(stream);
-  const parts = [];
-  recorder.ondataavailable = e => parts.push(e.data);
-  const Ctx = globalThis.AudioContext ?? globalThis.webkitAudioContext;
-  const ctx = new Ctx();
-  await ctx.resume?.();
-  const analyser = ctx.createAnalyser();
-  analyser.fftSize = 1024;
-  ctx.createMediaStreamSource(stream).connect(analyser);
-  const buf = new Float32Array(analyser.fftSize);
-  const levels = [];
-  const timer = setInterval(() => {
-    analyser.getFloatTimeDomainData(buf);
-    let sum = 0;
-    for (const x of buf) sum += x * x;
-    levels.push(Math.sqrt(sum / buf.length));
-  }, STEP);
-  recorder.start();
-  const release = () => {
-    clearInterval(timer);
-    stream.getTracks().forEach(t => t.stop());
-    ctx.close();
-  };
-  return {
-    stop: () => new Promise(resolve => {
-      recorder.onstop = () => {
-        release();
+  const release = [() => stream.getTracks().forEach(t => t.stop())];
+  const free = () => release.splice(0).forEach(fn => fn());
+  try {
+    const recorder = new MediaRecorder(stream);
+    const parts = [];
+    recorder.ondataavailable = e => parts.push(e.data);
+    // Listen for the end from the start: a call or another app can stop a recording by itself.
+    const stopped = new Promise(resolve => { recorder.onstop = resolve; });
+    const Ctx = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+    const ctx = new Ctx();
+    release.push(() => ctx.close());
+    ctx.resume?.()?.catch?.(() => {});
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    const buf = new Float32Array(analyser.fftSize);
+    const levels = [];
+    const timer = setInterval(() => {
+      analyser.getFloatTimeDomainData(buf);
+      let sum = 0;
+      for (const x of buf) sum += x * x;
+      levels.push(Math.sqrt(sum / buf.length));
+    }, STEP);
+    release.push(() => clearInterval(timer));
+    recorder.start();
+    const end = () => { if (recorder.state !== 'inactive') recorder.stop(); };
+    return {
+      stop: async () => {
+        end();
+        await Promise.race([stopped, new Promise(resolve => setTimeout(resolve, 3000))]);
+        free();
         const blob = new Blob(parts, { type: recorder.mimeType });
-        resolve({ blob, url: URL.createObjectURL(blob), ...measure(levels) });
-      };
-      recorder.stop();
-    }),
-    cancel: () => {
-      recorder.onstop = null;
-      if (recorder.state !== 'inactive') recorder.stop();
-      release();
-    },
-  };
+        return { blob, url: URL.createObjectURL(blob), ...measure(levels) };
+      },
+      cancel: () => { end(); free(); },
+    };
+  } catch (err) {
+    free();
+    throw err;
+  }
 }
 
 const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition;

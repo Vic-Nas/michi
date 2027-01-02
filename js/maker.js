@@ -56,10 +56,17 @@ function weighted(list, weight, random) {
   return list.at(-1);
 }
 
-// Weak and freshly met words come up more often.
+// How far into the course the learner is: the order of the last unit with a word they have met.
+let frontier = 0;
+const findFrontier = () => {
+  frontier = course.byType.word.reduce((far, w) => (w.order > far && srs.introduced(w) ? w.order : far), 0);
+};
+
+// Weak words come up more often, and so do those from the last couple of dozen units, so that
+// what is composed keeps moving with the learner.
 const wordWeight = entry => {
   const it = entry.ids.length ? met(entry) : null;
-  return it ? 1.35 - srs.mastery(it) : 1;
+  return it ? (1.35 - srs.mastery(it)) * (1 + 3 * Math.max(0, 1 - (frontier - it.order) / 25)) : 1;
 };
 const formWeight = f => {
   const a = model.accuracy('form:' + f);
@@ -106,6 +113,10 @@ const timeChunk = (t, time) => (time.none ? null : t.w(time) + (time.topic ? '�
 const subjectChunk = (t, subj) => (subj.me ? null : t.w(subj) + 'は');
 const subjectEn = subj => (subj.me ? 'I' : cap(subj.en));
 const mine = (en, whose = 'my') => en.replace('{my}', whose);
+/** "I don't read books", but "I didn't read a book yesterday". */
+const named = (obj, general) => (general && obj.gen) || obj.en;
+/** Clothes "put on" in Japanese are, in the ている form, being worn. */
+const doing = (verb, obj) => (verb.worn ? 'wearing' : verbFor(verb, obj)[3]);
 /** Photos and pictures are looked at, not watched. */
 const verbFor = (verb, obj) => (verb === L.VERBS.watch && obj.look ? L.LOOK : verb.en);
 /** Nobody plays football indoors at home. */
@@ -152,10 +163,11 @@ export const FRAMES = {
     const place = t.pick('place', [NOTHING, ...placesFor(verb.at)], x => (x.none ? 2 : 1));
     if (clash(obj, time) || indoors(obj, place) || (obj.own && !subj.me)) throw NONE;
     const verbEn = predicate(subj, verbFor(verb, obj), { past, neg: isNeg(form), future: !past && time.when === 'future' });
+    const general = !past && time.when !== 'future' && (isNeg(form) || time.when === 'habit');
     return one(
       [subjectChunk(t, subj), timeChunk(t, time), place.none ? null : t.w(place) + 'で', t.w(obj) + 'を'],
       verbIn(t, verb, form),
-      join([subjectEn(subj), verbEn, mine(obj.en), place.none ? '' : place.at, time.en]) + '.',
+      join([subjectEn(subj), verbEn, mine(named(obj, general)), place.none ? '' : place.at, time.en]) + '.',
       [past ? 'mashita' : 'masu', 'wodeni'],
       [otherForm(t, verb, form), t.w(obj) + 'に'],
     );
@@ -169,8 +181,11 @@ export const FRAMES = {
     if (form === 'tai' && !subj.me) throw NONE;
     const dest = t.pick('dest', verb === L.MOTION.go ? placesFor(Object.keys(L.PLACES).filter(k => k !== 'home' && k !== 'room')) : placesFor(['home']));
     const past = isPast(form);
-    const time = t.pick('time', [NOTHING, ...timesFor(past, dest.abroad)], x => (x.none ? 2 : 1));
-    const how = verb === L.MOTION.come ? NOTHING : t.pick('how', [NOTHING, ...known(L.TRANSPORT.filter(x => (dest.abroad ? x.far : dest.far ? !x.near : !x.far)))], x => (x.none ? 2 : 1));
+    // Nobody goes abroad every morning.
+    const times = timesFor(past, dest.abroad).filter(x => !(dest.far && x.when === 'habit'));
+    const time = t.pick('time', [NOTHING, ...times], x => (x.none ? 2 : 1));
+    const rides = L.TRANSPORT.filter(x => (dest.abroad ? x.far : dest.far ? !x.near && (!x.far) : !x.far && !x.long));
+    const how = verb === L.MOTION.come || dest.walk ? NOTHING : t.pick('how', [NOTHING, ...known(rides)], x => (x.none ? 2 : 1));
     const companion = subj.me && verb === L.MOTION.go && taught('deto') ? t.pick('with', [NOTHING, ...known(L.PEOPLE)], x => (x.none ? 5 : 1)) : NOTHING;
     const ni = t.pick('ni', ['に', 'へ'], () => 1);
     const neg = isNeg(form);
@@ -183,13 +198,13 @@ export const FRAMES = {
       ['heni', past ? 'mashita' : 'masu'],
       [otherForm(t, verb, form), t.w(dest) + 'を'],
     );
-    out.also = [['に', 'へ']];
+    out.also = [[t.w(dest) + 'に', t.w(dest) + 'へ']];
     return out;
   },
 
   want(t) {
     const form = t.pick('form', forms(['tai', 'takunai', 'takatta']), formWeight);
-    const verb = t.pick('verb', verbsWith(v => v.obj));
+    const verb = t.pick('verb', verbsWith(v => v.obj && v !== L.VERBS.forget));
     const obj = t.pick('obj', known(L.NOUNS[verb.obj]).filter(o => !o.meal));
     const past = isPast(form);
     const time = t.pick('time', [NOTHING, ...timesFor(past).filter(x => x.when !== 'habit')], x => (x.none ? 3 : 1));
@@ -207,7 +222,7 @@ export const FRAMES = {
 
   invite(t) {
     const form = t.pick('form', forms(['masenka', 'mashou']), formWeight);
-    const verb = t.pick('verb', verbsWith(v => ['food', 'drink', 'watching', 'sound', 'language', 'sport', 'song'].includes(v.obj)));
+    const verb = t.pick('verb', verbsWith(v => ['food', 'drink', 'watching', 'sound', 'language', 'study', 'sport', 'song', 'dish', 'enjoyable'].includes(v.obj) && v !== L.VERBS.teach));
     const obj = t.pick('obj', known(L.NOUNS[verb.obj]).filter(o => !o.meal));
     const time = t.pick('time', [NOTHING, ...timesFor(false).filter(x => x.when === 'future')], x => (x.none ? 2 : 1));
     const place = t.pick('place', [NOTHING, ...placesFor(verb.at)], x => (x.none ? 2 : 1));
@@ -226,8 +241,9 @@ export const FRAMES = {
   request(t) {
     const form = t.pick('form', forms(['tekudasai', 'naidekudasai']), formWeight);
     const no = form === 'naidekudasai';
-    const usable = ['open', 'close', 'show', 'wait', 'write', 'read', 'speak', 'use', 'photo', 'call', 'help', 'sit', ...(no ? ['forget', 'sleep'] : ['memorise'])];
-    const verb = t.pick('verb', verbsWith(v => usable.some(k => L.VERBS[k] === v)));
+    const usable = ['open', 'close', 'show', 'wait', 'write', 'read', 'speak', 'use', 'photo', 'call', 'help', 'sit',
+      ...(no ? ['forget', 'sleep', 'throwaway'] : ['memorise', 'wash', 'tidy', 'fix', 'lookup', 'choose', 'carry', 'deliver', 'send', 'lend', 'giveback', 'buy', 'make', 'hand', 'arrange', 'wrap'])];
+    const verb = t.pick('verb', verbsWith(v => L.suits(v, usable)));
     const obj = verb.obj ? t.pick('obj', known(L.NOUNS[verb.obj])) : NOTHING;
     const here = verb === L.VERBS.sit ? 'ここに' : verb === L.VERBS.sleep ? null : '';
     const chunk = obj.none ? here : t.w(obj) + 'を';
@@ -239,7 +255,7 @@ export const FRAMES = {
 
   may(t) {
     if (!taught('temoii')) throw NONE;
-    const verb = t.pick('verb', verbsWith(v => ['eat', 'drink', 'photo', 'use', 'open', 'close', 'sit', 'read'].some(k => L.VERBS[k] === v)));
+    const verb = t.pick('verb', verbsWith(v => L.suits(v, ['eat', 'drink', 'photo', 'use', 'open', 'close', 'sit', 'read', 'borrow'])));
     const obj = verb.obj ? t.pick('obj', known(L.NOUNS[verb.obj]).filter(o => !o.meal)) : NOTHING;
     const sit = verb === L.VERBS.sit;
     const en = join(['May I', verbFor(verb, obj)[0], obj.none ? '' : mine(obj.en), 'here']) + '?';
@@ -248,7 +264,7 @@ export const FRAMES = {
 
   now(t) {
     if (!taught('teiru')) throw NONE;
-    const verb = t.pick('verb', verbsWith(v => v.obj && !['forget', 'memorise', 'call', 'open', 'close'].some(k => L.VERBS[k] === v)));
+    const verb = t.pick('verb', verbsWith(v => v.obj && !L.suits(v, ['forget', 'memorise', 'call', 'open', 'close', 'takeoff', 'borrow', 'lend', 'collect'])));
     const obj = t.pick('obj', known(L.NOUNS[verb.obj]));
     const subj = t.pick('subj', subjects(), subjectWeight);
     const place = t.pick('place', [NOTHING, ...placesFor(verb.at)], x => (x.none ? 2 : 1));
@@ -257,7 +273,7 @@ export const FRAMES = {
     return one(
       [subjectChunk(t, subj), now, place.none ? null : t.w(place) + 'で', t.w(obj) + 'を'],
       [verbIn(t, verb, 'te'), 'います'],
-      join([subjectEn(subj), subj.me ? 'am' : 'is', verbFor(verb, obj)[3], mine(obj.en), place.none ? '' : place.at, 'right now']) + '.',
+      join([subjectEn(subj), subj.me ? 'am' : 'is', doing(verb, obj), mine(obj.en), place.none ? '' : place.at, 'right now']) + '.',
       ['teiru'],
       [verbIn(t, verb, 'masu')],
     );
@@ -272,14 +288,15 @@ export const FRAMES = {
     const end = never ? 'ありません' : 'あります';
     const done = v => [verbIn(t, v, 'ta'), 'ことが', end];
     if (kind === 'go') {
-      const dest = t.pick('dest', placesFor(Object.keys(L.PLACES).filter(k => L.PLACES[k].city || ['temple', 'museum', 'sea', 'mountain'].includes(k))));
+      const sights = ['temple', 'museum', 'sea', 'mountain', 'shrine', 'zoo', 'lake', 'forest', 'inn', 'history', 'spa', 'harbour'];
+      const dest = t.pick('dest', placesFor(Object.keys(L.PLACES).filter(k => L.PLACES[k].city || sights.includes(k))));
       return one(
         [subjectChunk(t, subj), t.w(dest) + 'に'], done(L.MOTION.go),
         join([subjectEn(subj), have, never ? 'never' : '', 'been', dest.to]) + '.',
         ['takotoga'], [verbIn(t, L.MOTION.go, 'te')],
       );
     }
-    const verb = t.pick('verb', verbsWith(v => ['eat', 'drink', 'read', 'watch'].some(k => L.VERBS[k] === v)));
+    const verb = t.pick('verb', verbsWith(v => L.suits(v, ['eat', 'drink', 'read', 'watch', 'make', 'bake'])));
     const obj = t.pick('obj', known(L.NOUNS[verb.obj]).filter(o => !o.meal && !o.own));
     return one(
       [subjectChunk(t, subj), t.w(obj) + 'を'], done(verb),
@@ -293,7 +310,7 @@ export const FRAMES = {
     const kind = t.pick('kind', kinds, () => 1);
     const form = t.pick('form', forms(['masu', 'mashita']), formWeight);
     const past = form === 'mashita';
-    const able = verbsWith(v => ['food', 'drink', 'reading', 'watching', 'language', 'sound'].includes(v.obj) || ['getup', 'sleep'].some(k => L.VERBS[k] === v));
+    const able = verbsWith(v => ['food', 'drink', 'reading', 'watching', 'language', 'study', 'sound', 'dish', 'washable', 'tidyable'].includes(v.obj) || L.suits(v, ['getup', 'sleep']));
     const first = t.pick('first', able.filter(v => (kind === 'after' ? v !== L.VERBS.sleep : v !== L.VERBS.getup)));
     const firstObj = first.obj ? t.pick('firstObj', known(L.NOUNS[first.obj])) : NOTHING;
     const second = t.pick('second', able.filter(v => v !== first && v.obj && v.obj !== first.obj));
@@ -412,14 +429,17 @@ export const FRAMES = {
   compare(t) {
     if (!taught('yori')) throw NONE;
     const set = t.pick('set', L.COMPARE.map((s, i) => ({ ...s, key: String(i) })).filter(s => known(s.things).length > 1), () => 1);
-    const a = t.pick('a', known(set.things));
-    const b = t.pick('b', known(set.things).filter(x => x.key !== a.key));
-    const adj = t.pick('adj', known(set.adj.map(x => L.ADJ[x])));
+    const things = known(set.things);
+    const more = t.pick('way', ['more', 'less'], () => 1) === 'more';
+    const a = t.pick('a', more ? things.slice(0, -1) : things.slice(1));
+    const at = things.indexOf(a);
+    const b = t.pick('b', more ? things.slice(at + 1) : things.slice(0, at));
+    const adj = t.pick('adj', known((more ? set.more : set.less).map(x => L.ADJ[x])), () => 1);
     const word = t.w(adj);
     const cls = classOf(met(adj));
     return one(
       [t.w(b) + 'より', t.w(a) + 'のほうが'], conjugate(word, cls ?? 'i', 'pres'),
-      `${cap(a.en)} ${a.en.endsWith('s') ? 'are' : 'is'} ${adj.er} than ${b.en}.`, ['yori'], [t.w(a) + 'より', t.w(b) + 'のほうが'],
+      `${cap(a.en)} are ${adj.er} than ${b.en}.`, ['yori'], [t.w(a) + 'より', t.w(b) + 'のほうが'],
     );
   },
 
@@ -442,10 +462,11 @@ export const FRAMES = {
     const ways = [...(taught('n4-eru-rareru-potential') ? ['potential'] : []), ...(taught('n4-koto-ga-dekiru') ? ['koto'] : [])];
     const way = t.pick('way', ways, () => 1);
     const no = t.pick('no', ['no', 'yes'], () => 1) === 'yes';
-    const verb = t.pick('verb', verbsWith(v => ['eat', 'drink', 'read', 'write', 'speak', 'use', 'sing', 'instrument', 'sport'].some(k => L.VERBS[k] === v)));
+    const verb = t.pick('verb', verbsWith(v => L.suits(v, ['eat', 'drink', 'read', 'write', 'speak', 'use', 'sing', 'instrument', 'sport', 'make', 'bake', 'fix'])));
     const obj = t.pick('obj', known(L.NOUNS[verb.obj]).filter(o => !o.meal));
     const subj = t.pick('subj', subjects(), subjectWeight);
-    const en = join([subjectEn(subj), no ? 'can’t' : 'can', verbFor(verb, obj)[0], mine(obj.en)]) + '.';
+    if (obj.own && !subj.me) throw NONE;
+    const en = join([subjectEn(subj), no ? 'can’t' : 'can', verbFor(verb, obj)[0], mine(named(obj, true))]) + '.';
     const end = no ? 'ません' : 'ます';
     if (way === 'koto') {
       return one(
@@ -455,14 +476,14 @@ export const FRAMES = {
     }
     const able = verbIn(t, verb, 'potential').slice(0, -2);
     const out = one([subjectChunk(t, subj), t.w(obj) + 'が'], able + end, en, ['n4-eru-rareru-potential'], [verbIn(t, verb, no ? 'masen' : 'masu'), t.w(obj) + 'に']);
-    out.also = [['が', 'を']];
+    out.also = [[t.w(obj) + 'が', t.w(obj) + 'を']];
     return out;
   },
 
   must(t) {
     const kinds = [...(taught('n5-nakereba-naranai-nakute-wa-ikenai') ? ['must'] : []), ...(taught('n5-nakute-mo-ii') ? ['neednt'] : [])];
     const kind = t.pick('kind', kinds, () => 1);
-    const verb = t.pick('verb', verbsWith(v => v.obj && ['food', 'drink', 'reading', 'writing', 'language', 'words'].includes(v.obj)));
+    const verb = t.pick('verb', verbsWith(v => v.obj && ['food', 'drink', 'reading', 'writing', 'language', 'study', 'words', 'tidyable', 'washable', 'lookup', 'borrowable', 'deliverable'].includes(v.obj) && !L.suits(v, ['borrow', 'lend'])));
     const obj = t.pick('obj', known(L.NOUNS[verb.obj]).filter(o => !o.meal));
     const subj = t.pick('subj', subjects(), subjectWeight);
     const time = t.pick('time', [NOTHING, ...timesFor(false).filter(x => x.when === 'future')], x => (x.none ? 2 : 1));
@@ -480,7 +501,7 @@ export const FRAMES = {
 
   plan(t) {
     if (!taught('n4-you-to-omou')) throw NONE;
-    const verb = t.pick('verb', verbsWith(v => v.obj && ['food', 'reading', 'writing', 'watching', 'language', 'sport', 'instrument'].includes(v.obj)));
+    const verb = t.pick('verb', verbsWith(v => v.obj && ['food', 'reading', 'writing', 'watching', 'language', 'study', 'sport', 'instrument', 'dish', 'shopping', 'lesson'].includes(v.obj)));
     const obj = t.pick('obj', known(L.NOUNS[verb.obj]).filter(o => !o.meal));
     const time = t.pick('time', [NOTHING, ...timesFor(false).filter(x => x.when === 'future')], x => (x.none ? 2 : 1));
     const place = t.pick('place', [NOTHING, ...placesFor(verb.at)], x => (x.none ? 2 : 1));
@@ -589,8 +610,11 @@ export function answersOf(clauses) {
 
 /** Everything a learner might rightly type for a composed sentence. */
 export function acceptedFor(s) {
-  let list = answersOf(s.clauses).map(a => a.join(''));
-  if (s.mine) list = [...list, ...list.map(x => 'わたしは' + x), ...list.map(x => '{私|わたし}は' + x)];
+  // Clause by clause, because "I" may also be said at the head of a later one.
+  let list = s.clauses.reduce((heads, c) => heads.flatMap(head => answersOf([c]).map(a => [...head, a.join('')])), [[]]);
+  if (s.mine) list = list.flatMap(parts => [parts, ...parts.map((_, i) => parts.map((p, j) => (i === j ? '{私|わたし}は' + p : p)))]);
+  list = list.map(parts => parts.join(''));
+  // Each pair is one whole tile said two ways (に or へ, が or を).
   for (const [a, b] of s.also ?? []) list = [...list, ...list.map(x => x.replace(a, b)), ...list.map(x => x.replace(b, a))];
   return [...new Set([s.jp, ...list])];
 }
@@ -650,6 +674,7 @@ export function compose(count, { random = Math.random, grammar = '', frames, ass
 }
 
 function make(count, random, grammar, frames) {
+  findFrontier();
   // A later pattern whose point is not taught yet is left out without being tried.
   let pool = [...(frames ?? (grammar ? GRAMMAR_FRAMES[grammar.slice(2)] ?? [] : Object.keys(FRAMES)))].filter(id => !later[id] || taught(id));
   const weights = new Map(pool.map(id => [id, frameWeight(id)]));
@@ -717,62 +742,154 @@ export function drills(count, { random = Math.random } = {}) {
 
 // ---------- a made-up day ----------
 
+const DRINKS = () => known(L.NOUNS.drink).filter(x => !x.adult);
+const SNACKS = () => known(L.NOUNS.food).filter(x => !x.meal);
+const EVENINGS = () => [{ verb: 'watch', obj: 'watching' }, { verb: 'listen', obj: 'sound' }, { verb: 'read', obj: 'reading' }]
+  .filter(o => met(L.VERBS[o.verb]) && known(L.NOUNS[o.obj]).length);
+const need = x => {
+  if (!x) throw NONE;
+};
+/** Nearby places are reached without a plane or a boat. */
+const nearby = () => known(L.TRANSPORT.filter(x => !x.far && !x.long));
+const by = (t, how) => `${t.w(how)}${how.bare ? '' : 'で'}`;
+
+/** Home again, and something done there: the last line of most days. */
+function evening(d, skip) {
+  const { t, who, Who, home, line, ask } = d;
+  const what = t.pick('evening', EVENINGS().filter(h => h.verb !== skip).map(h => ({ ...h, key: h.verb })), () => 1);
+  const verb = L.VERBS[what.verb];
+  const list = known(L.NOUNS[what.obj]);
+  const thing = t.pick('thing', list);
+  const back = taught('teconnect') ? `${home}に${verbIn(t, L.MOTION.back, 'te')}、` : `${home}に${verbIn(t, L.MOTION.back, 'mashita')}。`;
+  line(`${back}${t.w(thing)}を${verbIn(t, verb, 'mashita')}。`, `${Who} went home and ${verbFor(verb, thing)[2]} ${thing.en}.`);
+  ask(`What did ${who.en} ${verbFor(verb, thing)[0]} in the evening?`, thing.en, list.map(x => x.en));
+}
+
+// Each is a differently shaped day. One that needs words not yet met is passed over.
+const DAYS = [
+  // Breakfast, somewhere to go, something done there, home.
+  d => {
+    const { t, who, name, home, they, line, ask } = d;
+    const OUT = [
+      { place: 'library', verb: 'read', obj: 'reading' }, { place: 'cafe', verb: 'drink', obj: 'drink' },
+      { place: 'park', verb: 'sport', obj: 'sport' }, { place: 'restaurant', verb: 'eat', obj: 'food' }, { place: 'school', verb: 'study', obj: 'study' },
+    ].filter(o => met(L.PLACES[o.place]) && met(L.VERBS[o.verb]) && known(L.NOUNS[o.obj]).length);
+    const first = t.pick('breakfast', [{ key: 'eat', verb: 'eat', list: SNACKS() }, { key: 'drink', verb: 'drink', list: DRINKS() }].filter(x => x.list.length > 2), () => 1);
+    const had = t.pick('had', first.list);
+    const verb = L.VERBS[first.verb];
+    line(`${t.w({ ids: ['昨日'] })}、${name}は${home}で${t.w(had)}を${verbIn(t, verb, 'mashita')}。`, `Yesterday ${who.en} ${verb.en[2]} ${had.en} at home.`);
+    ask(`What did ${who.en} ${verb.en[0]} at home?`, had.en, first.list.map(x => x.en));
+    const out = t.pick('out', OUT.map(o => ({ ...o, key: o.place })), () => 1);
+    const place = L.PLACES[out.place];
+    const how = t.pick('how', nearby(), () => 1);
+    line(`${by(t, how)}${t.w(place)}へ${verbIn(t, L.MOTION.go, 'mashita')}。`, `Then ${they} went ${place.to} ${how.en}.`);
+    ask(`Where did ${who.en} go?`, cap(place.en), OUT.map(o => cap(L.PLACES[o.place].en)));
+    ask(`How did ${who.en} get there?`, cap(how.en), nearby().map(x => cap(x.en)));
+    const doingIt = L.VERBS[out.verb];
+    const list = known(L.NOUNS[out.obj]).filter(x => !x.meal && !x.adult);
+    const done = t.pick('done', list);
+    line(`${t.w(place)}で${t.w(done)}を${verbIn(t, doingIt, 'mashita')}。`, `There ${they} ${verbFor(doingIt, done)[2]} ${done.en}.`);
+    ask(`What did ${who.en} ${doingIt.en[0]} ${place.at}?`, done.en, list.map(x => x.en));
+    evening(d, out.verb);
+  },
+
+  // A trip to the shops.
+  d => {
+    const { t, who, name, they, line, ask } = d;
+    need(met(L.VERBS.buy));
+    const shops = placesFor(['store', 'market']);
+    const shop = t.pick('shop', shops, () => 1);
+    const how = t.pick('how', nearby(), () => 1);
+    line(`${t.w({ ids: ['昨日'] })}、${name}は${by(t, how)}${t.w(shop)}へ${verbIn(t, L.MOTION.go, 'mashita')}。`, `Yesterday ${who.en} went ${shop.to} ${how.en}.`);
+    ask(`How did ${who.en} get there?`, cap(how.en), nearby().map(x => cap(x.en)));
+    const goods = known(L.NOUNS.shopping);
+    const bought = t.pick('bought', goods);
+    line(`そこで${t.w(bought)}を${verbIn(t, L.VERBS.buy, 'mashita')}。`, `There ${they} bought ${bought.en}.`);
+    ask(`What did ${who.en} buy?`, bought.en, goods.map(x => x.en));
+    need(met(L.PLACES.cafe));
+    const drink = t.pick('drink', DRINKS());
+    line(`それから、${t.w(L.PLACES.cafe)}で${t.w(drink)}を${verbIn(t, L.VERBS.drink, 'mashita')}。`, `After that ${they} drank ${drink.en} at a café.`);
+    ask(`What did ${who.en} drink?`, drink.en, DRINKS().map(x => x.en));
+    evening(d, 'drink');
+  },
+
+  // Cooking for a visitor.
+  d => {
+    const { t, who, name, home, line, ask } = d;
+    need(met(L.VERBS.make) && met(L.MOTION.come));
+    const dishes = known(L.NOUNS.dish).filter(x => !x.meal);
+    const dish = t.pick('dish', dishes);
+    line(`${t.w({ ids: ['昨日'] })}、${name}は${home}で${t.w(dish)}を${verbIn(t, L.VERBS.make, 'mashita')}。`, `Yesterday ${who.en} made ${dish.en} at home.`);
+    ask(`What did ${who.en} make?`, dish.en, dishes.map(x => x.en));
+    const others = known(L.PEOPLE).filter(x => x.en !== who.en);
+    const guest = t.pick('guest', others, () => 1);
+    const how = t.pick('how', nearby(), () => 1);
+    line(`${t.w(guest)}が${by(t, how)}${verbIn(t, L.MOTION.come, 'mashita')}。`, `${cap(guest.en)} came round ${how.en}.`);
+    ask(`Who came round?`, cap(guest.en), others.map(x => cap(x.en)));
+    ask(`How did the visitor get there?`, cap(how.en), nearby().map(x => cap(x.en)));
+    const drink = t.pick('drink', DRINKS());
+    line(`${t.w({ ids: ['一緒に', 'いっしょに'] })}${t.w(drink)}を${verbIn(t, L.VERBS.drink, 'mashita')}。`, `They drank ${drink.en} together.`);
+    ask('What did they drink together?', drink.en, DRINKS().map(x => x.en));
+  },
+
+  // A day out.
+  d => {
+    const { t, who, name, they, line, ask } = d;
+    const spots = placesFor(['park', 'sea', 'mountain', 'temple', 'shrine', 'lake', 'zoo', 'forest']);
+    const spot = t.pick('spot', spots, () => 1);
+    const how = t.pick('how', nearby(), () => 1);
+    line(`${t.w({ ids: ['日曜日'] })}に${name}は${by(t, how)}${t.w(spot)}へ${verbIn(t, L.MOTION.go, 'mashita')}。`, `On Sunday ${who.en} went ${spot.to} ${how.en}.`);
+    ask(`Where did ${who.en} go?`, cap(spot.en), spots.map(x => cap(x.en)));
+    const things = [
+      { key: 'photos', obj: { ids: ['写真', 'しゃしん'] }, verb: L.VERBS.photo, en: 'took photos' },
+      { key: 'book', obj: { ids: ['ほん'] }, verb: L.VERBS.read, en: 'read a book' },
+      { key: 'song', obj: { ids: ['歌', 'うた'] }, verb: L.VERBS.sing, en: 'sang songs' },
+      { key: 'letter', obj: { ids: ['てがみ'] }, verb: L.VERBS.write, en: 'wrote a letter' },
+      { key: 'music', obj: { ids: ['音楽'] }, verb: L.VERBS.listen, en: 'listened to music' },
+    ].filter(x => met(x.obj) && met(x.verb));
+    const did = t.pick('did', things, () => 1);
+    line(`そこで${t.w(did.obj)}を${verbIn(t, did.verb, 'mashita')}。`, `There ${they} ${did.en}.`);
+    ask(`What did ${who.en} do there?`, cap(did.en), things.map(x => cap(x.en)));
+    const food = t.pick('food', SNACKS());
+    line(`それから、${t.w(food)}を${verbIn(t, L.VERBS.eat, 'mashita')}。`, `Then ${they} ate ${food.en}.`);
+    ask(`What did ${who.en} eat?`, food.en, SNACKS().map(x => x.en));
+    evening(d, did.verb === L.VERBS.read ? 'read' : did.verb === L.VERBS.listen ? 'listen' : '');
+  },
+];
+
+function aDay(shape, random) {
+  const t = tools(random, {});
+  const who = t.pick('who', known(L.PEOPLE));
+  const lines = [];
+  const asked = [];
+  const line = (jp, en) => lines.push([jp, en]);
+  // A question is about the line just told.
+  const ask = (question, answer, others) => {
+    const wrong = shuffle([...new Set(others.filter(x => x !== answer))], random).slice(0, 3);
+    if (wrong.length >= 2) {
+      const options = shuffle([answer, ...wrong], random);
+      asked.push({ line: lines.length - 1, ask: question, options, answer: options.indexOf(answer) });
+    }
+  };
+  shape({ t, who, name: t.w(who), home: t.w(L.PLACES.home), they: who.they ?? 'they', Who: cap(who.en), line, ask });
+  if (asked.length < 3) return null;
+  return { lines, questions: shuffle(asked, random).slice(0, 3).sort((a, b) => a.line - b.line), words: [...t.uses.keys()].map(id => id.slice(2)) };
+}
+
 /**
  * A few sentences about somebody's day, with questions on them: connected reading or listening
  * that is new every time.
  */
 export function day(random = Math.random) {
   if (!['mashita', 'wodeni', 'heni', 'deto'].every(taught)) return null;
-  const t = tools(random, {});
-  try {
-    const who = t.pick('who', known(L.PEOPLE));
-    const name = t.w(who);
-    const home = t.w(L.PLACES.home);
-    const food = known(L.NOUNS.food).filter(x => !x.meal);
-    const drink = known(L.NOUNS.drink);
-    const OUT = [
-      { place: 'library', verb: 'read', obj: 'reading' }, { place: 'cafe', verb: 'drink', obj: 'drink' },
-      { place: 'park', verb: 'sport', obj: 'sport' }, { place: 'restaurant', verb: 'eat', obj: 'food' }, { place: 'school', verb: 'study', obj: 'language' },
-    ].filter(o => met(L.PLACES[o.place]) && met(L.VERBS[o.verb]) && known(L.NOUNS[o.obj]).length);
-    const HOME = [{ verb: 'watch', obj: 'watching' }, { verb: 'listen', obj: 'sound' }, { verb: 'read', obj: 'reading' }].filter(o => met(L.VERBS[o.verb]) && known(L.NOUNS[o.obj]).length);
-    const go = L.MOTION.go;
-    const lines = [];
-    const asked = [];
-    const ask = (line, question, answer, others) => {
-      const wrong = shuffle([...new Set(others.filter(x => x !== answer))], random).slice(0, 3);
-      if (wrong.length >= 2) {
-        const options = shuffle([answer, ...wrong], random);
-        asked.push({ line, ask: question, options, answer: options.indexOf(answer) });
-      }
-    };
-    const Who = cap(who.en);
-    const first = t.pick('breakfast', [{ key: 'eat', verb: 'eat', list: food }, { key: 'drink', verb: 'drink', list: drink }].filter(x => x.list.length > 2), () => 1);
-    const had = t.pick('had', first.list, () => 1);
-    const verb = L.VERBS[first.verb];
-    lines.push([`${t.w({ ids: ['昨日'] })}、${name}は${home}で${t.w(had)}を${verbIn(t, verb, 'mashita')}。`, `Yesterday ${who.en} ${verb.en[2]} ${had.en} at home.`]);
-    ask(0, `What did ${who.en} ${verb.en[0]} at home?`, had.en, first.list.map(x => x.en));
-    const out = t.pick('out', OUT.map(o => ({ ...o, key: o.place })), () => 1);
-    const place = L.PLACES[out.place];
-    const ways = known(L.TRANSPORT.filter(x => !x.far));
-    const how = t.pick('how', ways, () => 1);
-    const they = who.they ?? 'they';
-    lines.push([`${t.w(how)}${how.bare ? '' : 'で'}${t.w(place)}へ${verbIn(t, go, 'mashita')}。`, `Then ${they} went ${place.to} ${how.en}.`]);
-    ask(1, `Where did ${who.en} go?`, cap(place.en), OUT.map(o => cap(L.PLACES[o.place].en)));
-    ask(1, `How did ${who.en} get there?`, cap(how.en), ways.map(x => cap(x.en)));
-    const doing = L.VERBS[out.verb];
-    const done = t.pick('done', known(L.NOUNS[out.obj]).filter(x => !x.meal), () => 1);
-    lines.push([`${t.w(place)}で${t.w(done)}を${verbIn(t, doing, 'mashita')}。`, `There ${they} ${verbFor(doing, done)[2]} ${done.en}.`]);
-    ask(2, `What did ${who.en} ${doing.en[0]} ${place.at}?`, done.en, known(L.NOUNS[out.obj]).map(x => x.en));
-    const evening = t.pick('evening', HOME.filter(h => h.verb !== out.verb).map(h => ({ ...h, key: h.verb })), () => 1);
-    const last = L.VERBS[evening.verb];
-    const thing = t.pick('thing', known(L.NOUNS[evening.obj]), () => 1);
-    const back = taught('teconnect') ? `${home}に${verbIn(t, L.MOTION.back, 'te')}、` : `${home}に${verbIn(t, L.MOTION.back, 'mashita')}。`;
-    lines.push([`${back}${t.w(thing)}を${verbIn(t, last, 'mashita')}。`, `${Who} went home and ${verbFor(last, thing)[2]} ${thing.en}.`]);
-    ask(3, `What did ${who.en} ${verbFor(last, thing)[0]} in the evening?`, thing.en, known(L.NOUNS[evening.obj]).map(x => x.en));
-    if (asked.length < 3) return null;
-    return { lines, questions: shuffle(asked, random).slice(0, 3).sort((a, b) => a.line - b.line), words: [...t.uses.keys()].map(id => id.slice(2)) };
-  } catch (err) {
-    if (err === NONE) return null;
-    throw err;
+  findFrontier();
+  for (const shape of shuffle(DAYS, random)) {
+    try {
+      const made = aDay(shape, random);
+      if (made) return made;
+    } catch (err) {
+      if (err !== NONE) throw err;
+    }
   }
+  return null;
 }

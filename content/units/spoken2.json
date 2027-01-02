@@ -1,0 +1,111 @@
+{
+ "id": "spoken2",
+ "title": "Spoken Japanese: set phrases",
+ "cando": ["Greet colleagues and club mates with お疲れ様", "Excuse yourself when you come in or leave", "Say sorry and goodbye the casual way"],
+ "lessons": [
+  {"t": "At work and at the club", "notes": [
+   "Japanese has fixed phrases for moments where English just smiles and says hi. Learn each one whole, with the moment it belongs to."
+  ], "words": [
+   ["お{疲|つか}れ{様|さま}", "good work: hello or goodbye between colleagues"], ["お{疲|つか}れ", "hey, or bye (casual, short for お疲れ様)"], ["{失礼|しつれい}します", "excuse me (coming in, leaving, hanging up)"], ["お{先|さき}に", "ahead of you (said when leaving first)"], ["お{願|ねが}いします", "please (I'm asking you, I'm counting on you)"], ["お{待|ま}たせ", "sorry to keep you waiting"]
+  ]},
+  {"t": "Coming, going and making up", "words": [
+   ["{行|い}ってきます", "I'm off (leaving home)"], ["いらっしゃいませ", "welcome (shop staff to a customer)"], ["じゃあね", "bye (casual)"], ["またね", "see you (casual)"], ["ごめんね", "sorry (casual)"], ["がんばって", "good luck, do your best"]
+  ]},
+  {"t": "Phrases that do a lot", "grammar": [
+   {
+    "id": "sp-otsukare", "title": "お疲れ様: the greeting that fits all day", "pattern": "お疲れ様です／でした",
+    "explain": [
+     "People who work or practise together greet each other with お{疲|つか}れ{様|さま}です. Word for word it says you must be tired. It works as hello, thanks and good job.",
+     "When the work is over, it often becomes お{疲|つか}れ{様|さま}でした. Friends cut it down to お{疲|つか}れ.",
+     "Use it with people on your side, not with customers."
+    ],
+    "examples": [["あ、お{疲|つか}れ{様|さま}です。", "Oh, hello. (to a colleague)"], ["{今日|きょう}も　お{疲|つか}れ{様|さま}でした。", "Thank you for your hard work today."], ["お{疲|つか}れ！　じゃあね。", "Good work! Bye."]],
+    "pick": [
+     ["{一日|いちにち}、お{疲|つか}れ{様|さま}__。", "でした", ["ます", "しました", "ください"], "Good work today. (now that the day is over)"],
+     ["{練習|れんしゅう}、お__！", "{疲|つか}れ", ["{願|ねが}い", "{先|さき}", "{待|ま}たせ"], "Good work at practice! (to a friend)"],
+     ["お{仕事|しごと}、お{疲|つか}れ__です。", "{様|さま}", ["{君|くん}", "ちゃん", "{人|ひと}"], "Good work on the job."]
+    ],
+    "build": [
+     [["{今日|きょう}も", "お{疲|つか}れ{様|さま}", "でした"], "Thank you for your work today."],
+     [["みなさん", "、", "お{疲|つか}れ{様|さま}", "です"], "Hello, everyone. (at work)"]
+    ],
+    "make": [
+     ["Good work! (to a colleague, as the day ends)", ["お{疲|つか}れ{様|さま}でした", "お{疲|つか}れ{様|さま}です", "お{疲|つか}れさまでした", "お{疲|つか}れさまです"]],
+     ["Good work! (to a friend, casual)", ["お{疲|つか}れ"]]
+    ]
+   },
+   {
+    "id": "sp-shitsurei", "title": "失礼します: coming in and going out", "pattern": "失礼します",
+    "explain": [
+     "{失礼|しつれい}します means roughly I am about to be rude. You say it as you enter an office, as you leave, and before you hang up a work call.",
+     "Leaving before others: お{先|さき}に{失礼|しつれい}します. They answer お{疲|つか}れ{様|さま}でした.",
+     "After a small slip, {失礼|しつれい}しました is a polite sorry."
+    ],
+    "examples": [["{失礼|しつれい}します。", "Excuse me. (entering a room)"], ["お{先|さき}に　{失礼|しつれい}します。", "Excuse me for leaving before you."], ["あ、{失礼|しつれい}しました。", "Oh, sorry about that."]],
+    "pick": [
+     ["お{先|さき}に__。", "{失礼|しつれい}します", ["いらっしゃいませ", "お{待|ま}たせ", "{行|い}ってきます"], "I'm heading home. Excuse me for going first."],
+     ["__。{先生|せんせい}、いますか。", "{失礼|しつれい}します", ["{失礼|しつれい}しました", "お{疲|つか}れ", "{行|い}ってきます"], "Excuse me. (opening the door) Are you there, teacher?"],
+     ["あ、{失礼|しつれい}__。", "しました", ["ください", "でしょう", "ますか"], "Oh, sorry about that. (just bumped into someone)"]
+    ],
+    "build": [
+     [["お{先|さき}に", "{失礼|しつれい}", "します"], "Excuse me, I'm leaving first."],
+     [["{先生|せんせい}", "、", "{失礼|しつれい}", "します"], "Excuse me, teacher."]
+    ],
+    "make": [
+     ["Excuse me for leaving first.", ["お{先|さき}に{失礼|しつれい}します", "お{先|さき}に{失礼|しつれい}いたします"]],
+     ["Sorry about that. (polite)", ["{失礼|しつれい}しました", "{失礼|しつれい}いたしました"]]
+    ]
+   },
+   {
+    "id": "sp-ja-ne", "title": "じゃあね and またね: saying bye", "pattern": "じゃあ／また…",
+    "explain": [
+     "さようなら sounds like a long goodbye. Friends say じゃあね, またね or また　あした, see you tomorrow.",
+     "じゃ or じゃあ alone means right then: じゃ、{行|い}ってきます.",
+     "The one leaving home says {行|い}ってきます, and the one staying answers いってらっしゃい."
+    ],
+    "examples": [["じゃあね、また　あした。", "Bye, see you tomorrow."], ["また　{来週|らいしゅう}！", "See you next week!"], ["じゃ、{行|い}ってきます。", "Right, I'm off."]],
+    "pick": [
+     ["また　__ね。", "{来週|らいしゅう}", ["{先週|せんしゅう}", "{昨日|きのう}", "{去年|きょねん}"], "See you next week!"],
+     ["じゃあ__。", "ね", ["を", "が", "に"], "Bye then. (casual)"],
+     ["{行|い}ってきます。　__。", "いってらっしゃい", ["おかえり", "ただいま", "いらっしゃいませ"], "I'm off. Have a good day."]
+    ],
+    "build": [
+     [["じゃあね", "、", "また", "あした"], "Bye, see you tomorrow."],
+     [["また", "{金曜日|きんようび}に", "ね"], "See you on Friday."]
+    ],
+    "make": [
+     ["See you tomorrow! (casual)", ["またあした", "じゃあ、またあした", "じゃあね、またあした", "また{明日|あした}", "また{明日|あした}ね"]],
+     ["I'm off. (leaving home)", ["{行|い}ってきます"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"scene": "ramen", "time": "evening", "title": "A first shift", "lines": [
+  ["Hana", "{失礼|しつれい}します。{今日|きょう}から　よろしく　お{願|ねが}いします。", "Excuse me. I'm starting today. I look forward to working with you."],
+  ["Shop", "ハナさんですね。よろしく。ゆいさん、お{願|ねが}いします。", "Hana, right? Good to have you. Yui, over to you."],
+  ["Yui", "ハナちゃん？　ゆいです。よろしくね。", "Hana? I'm Yui. Nice to meet you."],
+  ["Hana", "よろしく　お{願|ねが}いします。", "Nice to meet you too."],
+  ["Yui", "あ、お{客|きゃく}さんが　{来|き}ました！", "Oh, a customer!"],
+  ["Hana", "い、いらっしゃいませ！", "W-welcome!"],
+  ["Shop", "いい　{声|こえ}だね。", "Nice voice."],
+  ["Yui", "ふう。{九時|くじ}だ。ハナちゃん、お{疲|つか}れ！", "Phew. Nine o'clock. Good work, Hana!"],
+  ["Hana", "お{疲|つか}れ{様|さま}でした！", "Thank you for your hard work!"],
+  ["Shop", "ハナさん、あした　{来|き}ますか。", "Hana, are you coming tomorrow?"],
+  ["Hana", "はい、{来|き}ます。", "Yes, I am."],
+  ["Shop", "じゃ、また　あした。", "See you tomorrow, then."],
+  ["Hana", "お{先|さき}に　{失礼|しつれい}します。", "Excuse me for leaving first."],
+  ["Yui", "あ、まって。わたしも。……お{待|ま}たせ！", "Oh, wait. Me too. ...Sorry to keep you waiting!"],
+  ["Hana", "ゆいさん、じゃあね！", "Bye, Yui!"],
+  ["Yui", "またね！　がんばって！", "See you! Keep it up!"]
+ ], "questions": [
+  ["Why does Hana say 失礼します at the start?", "Hana is coming in for a first day of work", ["Hana is going home early", "Hana has broken a bowl"]],
+  ["What time does the shift end?", "Nine o'clock", ["Seven o'clock", "Ten o'clock"]],
+  ["What does Yui say to Hana when the shift is over?", "お疲れ！", ["いらっしゃいませ！", "行ってきます！"]]
+ ]},
+ "talk": [
+  ["Excuse me. (entering an office)", ["{失礼|しつれい}します"]],
+  ["Thank you for your work. (as everyone finishes)", ["お{疲|つか}れ{様|さま}でした", "お{疲|つか}れさまでした", "お{疲|つか}れ{様|さま}です"]],
+  ["Bye, see you tomorrow! (to a friend)", ["またあした", "じゃあね、またあした", "じゃあ、またあした", "また{明日|あした}ね"]]
+ ],
+ "prompt": ["It is your first day at a club. Greet people, then say goodbye as you leave before them.", "{失礼|しつれい}します。よろしく　お{願|ねが}いします。お{先|さき}に　{失礼|しつれい}します。お{疲|つか}れ{様|さま}でした。", ["I used 失礼します when coming in or leaving", "I said お疲れ様 to the others"]]
+}

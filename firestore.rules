@@ -4,7 +4,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() { return request.auth != null; }
+    // Google accounts only, which is all the app offers.
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
     function mine(uid) { return signedIn() && request.auth.uid == uid; }
     function owner() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
 
@@ -14,7 +18,7 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.keys().hasOnly(['name', 'email', 'createdAt', 'lastActive', 'lastStudyDay', 'minutes7',
                'minutesTotal', 'activeDays', 'stage', 'unit', 'cards', 'weak', 'reminder', 'holiday',
-               'timeZone', 'version'])
+               'timeZone', 'version', 'optToken'])
         && d.email == request.auth.token.email
         && d.name is string && d.name.size() <= 100
         && d.createdAt is number && d.lastActive is number
@@ -26,7 +30,8 @@ service cloud.firestore {
         && d.reminder is map && d.reminder.keys().hasOnly(['on', 'hour', 'days'])
         && d.holiday is bool
         && d.timeZone is string && d.timeZone.size() <= 64
-        && d.version is string && d.version.size() <= 20;
+        && d.version is string && d.version.size() <= 20
+        && (!('optToken' in d) || (d.optToken is string && d.optToken.size() <= 40));
     }
 
     match /users/{uid} {
@@ -34,20 +39,25 @@ service cloud.firestore {
       allow create, update: if mine(uid) && validSummary();
       allow delete: if mine(uid);
 
-      // Progress itself: only the learner.
+      // Progress itself: only the learner, and only the kinds of document the app writes.
       match /data/{doc} {
         allow read, delete: if mine(uid);
         allow create, update: if mine(uid)
+          && doc.matches('^(profile|lessons|marks|session|texts|model|deck\\.[a-z0-9-]{1,20}|days\\.[0-9]{4}-[0-9]{2})$')
           && request.resource.data.keys().hasOnly(['json', 'at'])
           && request.resource.data.json is string
-          && request.resource.data.json.size() < 900000
+          && request.resource.data.json.size() < 300000
           && request.resource.data.at == request.time;
       }
     }
 
-    // Error and mistake reports.
+    // Error and mistake reports. The name holds the account, the day and a number below 200.
     match /events/{id} {
       allow create: if signedIn()
+        && (id.matches('^' + request.auth.uid + '_' + string(request.time.toMillis() / 86400000) + '_[0-9]{1,2}$')
+          || id.matches('^' + request.auth.uid + '_' + string(request.time.toMillis() / 86400000) + '_1[0-9]{2}$')
+          || id.matches('^' + request.auth.uid + '_' + string(request.time.toMillis() / 86400000 - 1) + '_1?[0-9]{1,2}$')
+          || id.matches('^' + request.auth.uid + '_' + string(request.time.toMillis() / 86400000 + 1) + '_1?[0-9]{1,2}$'))
         && request.resource.data.keys().hasOnly(['uid', 'kind', 'data', 'at'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.kind in ['error', 'content', 'ai']
@@ -55,6 +65,21 @@ service cloud.firestore {
         && request.resource.data.data.size() <= 1500
         && request.resource.data.at == request.time;
       allow read, delete: if owner() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // "Stop these emails", tapped in a reminder. No sign-in: knowing the secret that was only ever
+    // sent to that address is the proof.
+    match /optout/{uid} {
+      allow read, delete: if mine(uid) || owner();
+      allow create, update: if request.resource.data.keys().hasOnly(['token', 'at'])
+        && request.resource.data.token is string
+        && request.resource.data.token == get(/databases/$(database)/documents/users/$(uid)).data.get('optToken', null)
+        && request.resource.data.at == request.time;
+    }
+
+    // What the reminder script last did. It writes with the owner's own rights.
+    match /status/{doc} {
+      allow read: if owner();
     }
 
     // Shared daily AI counters: they can only go up by one.

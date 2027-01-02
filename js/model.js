@@ -82,3 +82,10 @@ export function noteSeen(text) {
   }
   write({ seen });
 }
+
+/** A sentence judged "not yet" is kept until it comes out. */
+export function noteSaid(jp, en, said) {
+  const rest = (read().unsaid ?? []).filter(x => x.jp !== jp);
+  write({ unsaid: said ? rest : [...rest, { jp, en }].slice(-20) });
+}
+export const unsaid = () => read().unsaid ?? [];

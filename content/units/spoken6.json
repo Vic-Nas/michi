@@ -1,0 +1,94 @@
+{
+ "id": "spoken6",
+ "title": "Spoken Japanese: ちゃう and とく",
+ "cando": ["Hear ちゃう, じゃう and ちゃった: oh no, or done for good", "Understand とく: do it ahead of time", "Follow talk about small accidents and getting ready"],
+ "lessons": [
+  {"t": "Little disasters", "words": [
+   ["{落|お}とす", "to drop"], ["やらかす", "to mess up (casual)"], ["{寝過|ねす}ごす", "to oversleep, to sleep past your stop"], ["{乗|の}り{遅|おく}れる", "to miss (a train or bus)"], ["{切|き}らす", "to run out of"], ["{寝落|ねお}ちする", "to nod off while doing something (casual)"]
+  ]},
+  {"t": "Planning a surprise", "words": [
+   ["サプライズ", "a surprise"], ["{買|か}い{出|だ}し", "a shopping run for supplies"], ["プリン", "custard pudding"], ["{差|さ}し{入|い}れ", "snacks or drinks brought to people at work"], ["ばれる", "to be found out"], ["せーの", "ready, steady, now!"]
+  ]},
+  {"t": "Done for good, done ahead", "grammar": [
+   {
+    "id": "sp-chau", "title": "ちゃう: てしまう squeezed", "pattern": "…ちゃう／じゃう",
+    "explain": [
+     "てしまう after a verb says the action is complete, often with regret: {忘|わす}れてしまった, I went and forgot.",
+     "In speech てしまう becomes ちゃう, and でしまう becomes じゃう. In the past: ちゃった, じゃった.",
+     "So {忘|わす}れちゃった is oh no, I forgot, and {読|よ}んじゃった is I've gone and read it. Some men say ちまう instead."
+    ],
+    "examples": [["{宿題|しゅくだい}、{忘|わす}れちゃった。", "Oh no, I forgot my homework."], ["{猫|ねこ}が　ミルクを　{飲|の}んじゃった。", "The cat drank up the milk."], ["このままだと、{寝|ね}ちゃうよ。", "At this rate I'll fall asleep."]],
+    "pick": [
+     ["{宿題|しゅくだい}、{忘|わす}れ__。", "ちゃった", ["じゃった", "ちゃうた", "ちった"], "Oh no, I forgot my homework."],
+     ["{猫|ねこ}が　ミルクを　{飲|の}ん__。", "じゃった", ["ちゃった", "じゃうた", "じった"], "The cat drank all the milk."],
+     ["{早|はや}くしないと、バスが　{行|い}っ__よ。", "ちゃう", ["じゃう", "ちゃい", "てしま"], "Hurry, or the bus will leave."]
+    ],
+    "build": [
+     [["ケーキを", "ぜんぶ", "{食|た}べちゃった"], "I ate the whole cake."],
+     [["{名前|なまえ}を", "{忘|わす}れちゃった"], "I've gone and forgotten the name."]
+    ],
+    "make": [
+     ["Oh no, I forgot. (casual)", ["{忘|わす}れちゃった", "{忘|わす}れちゃったよ"]],
+     ["I ate it. (casual, oops)", ["{食|た}べちゃった", "{食|た}べちゃったよ", "ぜんぶ{食|た}べちゃった"]]
+    ]
+   },
+   {
+    "id": "sp-toku", "title": "とく: ておく squeezed", "pattern": "…とく／どく",
+    "explain": [
+     "ておく means doing something ahead of time, or leaving it as it is: {買|か}っておく, to buy in advance.",
+     "In speech ておく becomes とく, and でおく becomes どく: {買|か}っとく, {読|よ}んどく.",
+     "{買|か}っといて means get it for me beforehand. {買|か}っといた means I've already got it."
+    ],
+    "examples": [["ジュース、{買|か}っとくね。", "I'll get some juice in advance."], ["その{本|ほん}、{読|よ}んどいて。", "Read that book beforehand."], ["{窓|まど}は　{開|あ}けといて。", "Leave the window open."]],
+    "pick": [
+     ["ジュースは　ぼくが　{買|か}っ__よ。", "とく", ["どく", "とくう", "おきく"], "I'll get the juice ahead of time."],
+     ["テストの{前|まえ}に、これを　{読|よ}ん__ね。", "どく", ["とく", "どう", "だく"], "I'll read this before the test."],
+     ["プリンは　もう　{冷|ひ}やし__よ。", "といた", ["どいた", "とくた", "たいた"], "I've already put the pudding in to chill."]
+    ],
+    "build": [
+     [["{先|さき}に", "{予約|よやく}", "しとくね"], "I'll book ahead."],
+     [["そこに", "{置|お}いといて"], "Just leave it there."]
+    ],
+    "make": [
+     ["I'll buy it in advance. (casual)", ["{買|か}っとく", "{買|か}っとくね", "{買|か}っとくよ"]],
+     ["Leave it there. (casual)", ["{置|お}いといて", "そこに{置|お}いといて", "そこに{置|お}いといてね"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"scene": "room", "time": "evening", "title": "The pudding", "lines": [
+  ["Yui", "サプライズの　{準備|じゅんび}、できた？", "Is everything ready for the surprise?"],
+  ["Riku", "ジュースは　{買|か}っといた。いすも　{並|なら}べといた。", "I've got the juice in. And I've set out the chairs."],
+  ["Hana", "ケーキは　わたしが　{作|つく}っといたよ。", "I've made the cake."],
+  ["Yui", "じゃ、プリンは？", "And the pudding?"],
+  ["Ken", "{買|か}ったよ。{冷蔵庫|れいぞうこ}で　{冷|ひ}やしといた。", "I bought it. It's chilling in the fridge."],
+  ["Ken", "あれ？　ない！", "Huh? It's gone!"],
+  ["Riku", "……ごめん。{食|た}べちゃった。", "...Sorry. I ate it."],
+  ["Yui", "ええっ！　{全部|ぜんぶ}？", "What! All of it?"],
+  ["Riku", "{全部|ぜんぶ}。お{腹|なか}が　すいてたから、つい。", "All of it. I was hungry, so I just did."],
+  ["Hana", "どうする？　もうすぐ　さとうさんが　{来|き}ちゃうよ。", "What do we do? Mr Sato will be here any minute."],
+  ["Yui", "りく、{今|いま}すぐ　{買|か}ってきて。", "Riku, go and buy more right now."],
+  ["Riku", "えー、{雨|あめ}{降|ふ}ってるよ。", "Aw, but it's raining."],
+  ["Yui", "{行|い}って。", "Go."],
+  ["Riku", "はい……。{行|い}ってきます。", "Yes... I'm off."],
+  ["Hana", "あ、{誰|だれ}か{来|き}ちゃった！", "Oh, someone's here!"],
+  ["Yui", "{電気|でんき}、{消|け}しといて！", "Get the lights off!"],
+  ["Sato", "{暗|くら}いな。{誰|だれ}も　いないのか。", "It's dark. Is nobody in?"],
+  ["Yui", "せーの！　おめでとう！", "Ready, now! Happy birthday!"],
+  ["Sato", "うわっ！　びっくりしちゃったよ。", "Whoa! You made me jump."],
+  ["Riku", "ただいま！　プリン、{買|か}ってきた……あ、もう{始|はじ}まっちゃった？", "I'm back! I got the pudding... oh, have you started already?"],
+  ["Sato", "プリンか。{実|じつ}は、{苦手|にがて}なんだ。", "Pudding, eh? To tell the truth, I can't stand it."],
+  ["Riku", "じゃ、ぼくが　{食|た}べちゃうね。", "Then I'll have it."],
+  ["Yui", "だめ！", "No!"]
+ ], "questions": [
+  ["Who ate the pudding?", "Riku", ["Ken", "Sato"]],
+  ["What had Riku done in advance?", "Bought juice and set out chairs", ["Made the cake", "Put the pudding in to chill"]],
+  ["What does Sato say about pudding?", "Sato cannot stand it", ["Sato has already had some", "Sato wants two"]]
+ ]},
+ "talk": [
+  ["Oh no, I forgot! (casual)", ["{忘|わす}れちゃった", "{忘|わす}れちゃったよ"]],
+  ["I'll buy it beforehand. (casual)", ["{買|か}っとく", "{買|か}っとくね", "{買|か}っとくよ"]],
+  ["Sorry, I ate it all.", ["ごめん、{全部|ぜんぶ}{食|た}べちゃった", "{全部|ぜんぶ}{食|た}べちゃった。ごめん", "ごめんね、{全部|ぜんぶ}{食|た}べちゃった"]]
+ ],
+ "prompt": ["Plan a party with a friend. Say what you will do ahead, and own up to one accident.", "ジュースは　{買|か}っとくね。ごめん、ケーキは　{食|た}べちゃった。", ["I used とく for something done ahead", "I used ちゃった for the accident"]]
+}

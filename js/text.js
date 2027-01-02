@@ -3,18 +3,24 @@
 // silently: what it does not know is left unmarked.
 
 import { course, item } from './content.js';
-import { plain, isKanji } from './kana.js';
+import { plain, isKanji, SPELLINGS } from './kana.js';
 
 const SMALL = {
   は: 'marks the topic: “as for…”', が: 'marks the subject', を: 'marks the object', に: 'to, at, in', で: 'at, by, with', と: 'and, with; also quotes', も: 'too, also', の: 'of, ’s', へ: 'towards', や: 'and, among others', か: 'makes a question', ね: 'right? isn’t it', よ: 'I’m telling you', わ: 'gentle emphasis', な: 'joins a な-adjective to a noun; at the end, “don’t” or “how…”', ぞ: 'strong emphasis', さ: 'casual emphasis',
   から: 'from; because', まで: 'until, as far as', より: 'than', ので: 'because', のに: 'even though', けど: 'but', けれど: 'but', だけ: 'only', しか: 'only (with a negative)', など: 'and so on', くらい: 'about', ぐらい: 'about', って: 'quoting, or “as for”',
   だ: 'is (plain)', です: 'is (polite)', だった: 'was (plain)', でした: 'was (polite)', じゃない: 'is not', じゃありません: 'is not (polite)', ではありません: 'is not (polite)', でしょう: 'probably', だろう: 'probably (plain)',
-  いる: 'is …ing', います: 'is …ing (polite)', いた: 'was …ing', いました: 'was …ing (polite)', いない: 'is not …ing', いません: 'is not …ing (polite)', てる: 'is …ing (casual)', ください: 'please', しまう: 'ends up', しまった: 'ended up, sadly', みる: 'try …ing', ん: 'explaining', たち: 'makes a group', ように: 'so that; in a way like', ような: 'like, such as', ようだ: 'it seems', みたい: 'like, seems', んだ: 'explains or stresses', んです: 'explains (polite)', お: 'makes a word polite', じゃ: 'well then; is (casual)', なら: 'if it is', ちゃう: 'ends up (casual)', なきゃ: 'must (casual)', さん: 'Mr, Ms', ちゃん: 'affectionate name ending', くん: 'friendly name ending',
+  いる: 'is …ing', います: 'is …ing (polite)', いた: 'was …ing', いました: 'was …ing (polite)', いない: 'is not …ing', いません: 'is not …ing (polite)', てる: 'is …ing (casual)', ください: 'please', しまう: 'ends up', しまった: 'ended up, sadly', みる: 'try …ing', ん: 'explaining', たち: 'makes a group', ように: 'so that; in a way like', ような: 'like, such as', ようだ: 'it seems', みたい: 'like, seems', んだ: 'explains or stresses', んです: 'explains (polite)', お: 'makes a word polite', じゃ: 'well then; is (casual)', なら: 'if it is', ちゃう: 'ends up (casual)', なきゃ: 'must (casual)', お前: 'you (rough)', あんた: 'you (blunt)', くれ: 'do it for me (casual)', じゃん: 'isn’t it (casual)', ぜ: 'rough emphasis', かな: 'I wonder', さん: 'Mr, Ms', ちゃん: 'affectionate name ending', くん: 'friendly name ending',
 };
 
 // Helpers that mean this only after a て-form. Elsewhere they are ordinary verbs (猫がいます).
-const HELPERS = new Set(['いる', 'います', 'いた', 'いました', 'いない', 'いません', 'みる', 'しまう', 'しまった']);
-const PLAIN_VERB = { いる: 'there is (a living thing)', います: 'there is (a living thing, polite)', いた: 'there was (a living thing)', いました: 'there was (polite)', いない: 'there is not', いません: 'there is not (polite)', みる: 'to see, to look', しまう: 'to put away', しまった: 'oh no; put away' };
+const HELPERS = new Set(['いる', 'います', 'いた', 'いました', 'いない', 'いません', 'みる', 'しまう', 'しまった', 'くれ']);
+const PLAIN_VERB = { いる: 'there is (a living thing)', います: 'there is (a living thing, polite)', いた: 'there was (a living thing)', いました: 'there was (polite)', いない: 'there is not', いません: 'there is not (polite)', みる: 'to see, to look', しまう: 'to put away', しまった: 'oh no; put away', くれ: 'give me (rough)' };
+
+// Forms of する and 来る that the ending rules would take for some other verb.
+const IRREGULAR = {
+  した: ['する', 'past'], して: ['する', 'て-form'], したら: ['する', 'if, when'], しない: ['する', 'negative'], します: ['する', 'polite'], しろ: ['する', 'order'],
+  きた: ['来る', 'past'], きて: ['来る', 'て-form'], こない: ['来る', 'negative'], きます: ['来る', 'polite'], こい: ['来る', 'order'],
+};
 
 const I_ROW = { い: 'う', き: 'く', ぎ: 'ぐ', し: 'す', ち: 'つ', に: 'ぬ', び: 'ぶ', み: 'む', り: 'る' };
 const A_ROW = { わ: 'う', か: 'く', が: 'ぐ', さ: 'す', た: 'つ', な: 'ぬ', ば: 'ぶ', ま: 'む', ら: 'る' };
@@ -28,6 +34,8 @@ const small = s => [...(s === '行' || s === 'い' ? [s + 'く'] : []), s + 'う
 const add = (...ends) => s => ends.map(e => s + e);
 
 const RULES = [
+  ['なきゃ', 'has to (casual)', nai], ['なくちゃ', 'has to (casual)', nai], ['なければ', 'if not', nai],
+  ['ろ', 'order (blunt)', add('る'), 'last'], ['げ', 'order (blunt)', add('ぐ'), 'last'], ['け', 'order (blunt)', add('く'), 'last'], ['せ', 'order (blunt)', add('す'), 'last'], ['め', 'order (blunt)', add('む'), 'last'], ['え', 'order (blunt)', add('う'), 'last'],
   ['ませんでした', 'polite, past, negative', masu], ['ました', 'polite past', masu], ['ません', 'polite negative', masu], ['ましょう', 'let’s', masu], ['ます', 'polite', masu],
   ['たくない', 'does not want to', masu], ['たかった', 'wanted to', masu], ['たい', 'wants to', masu], ['ながら', 'while doing', masu], ['すぎる', 'too much', masu],
   ['なかった', 'past negative', nai], ['なくて', 'not, and', nai], ['ないで', 'without doing', nai], ['ない', 'negative', nai],
@@ -44,8 +52,6 @@ const RULES = [
   ['そう', 'looks like', s => [...masu(s), s + 'い']],
 ];
 
-// Early units teach some words in kana. These are how they are usually written.
-const SPELLINGS = '愛=あい;家=いえ;上=うえ;青=あお;絵=え;顔=かお;木=き;駅=えき;声=こえ;池=いけ;鯉=こい;赤い=あかい;青い=あおい;大きい=おおきい;秋=あき;柿=かき;寿司=すし;朝=あさ;椅子=いす;酒=さけ;席=せき;美味しい=おいしい;手=て;口=くち;月=つき;歌=うた;靴=くつ;外=そと;下=した;明日=あした;高い=たかい;小さい=ちいさい;暑い=あつい;熱い=あつい;猫=ねこ;犬=いぬ;夏=なつ;何=なに;肉=にく;花=はな;星=ほし;船=ふね;人=ひと;魚=さかな;箸=はし;塩=しお;兄=あに;姉=あね;雨=あめ;海=うみ;町=まち;虫=むし;桃=もも;目=め;山=やま;雪=ゆき;夢=ゆめ;読む=よむ;休み=やすみ;安い=やすい;飲む=のむ;毎日=まいにち;名前=なまえ;店=みせ;耳=みみ;野菜=やさい;空=そら;春=はる;車=くるま;私=わたし;日本=にほん;本=ほん;先生=せんせい;白い=しろい;黒い=くろい;桜=さくら;寺=てら;夜=よる;古い=ふるい;見る=みる;分かる=わかる;面白い=おもしろい;綺麗=きれい;鳥=とり;簡単=かんたん;鍵=かぎ;元気=げんき;右=みぎ;銀行=ぎんこう;ご飯=ごはん;風=かぜ;水=みず;地図=ちず;数=かず;時間=じかん;涼しい=すずしい;誰=だれ;窓=まど;左=ひだり;電話=でんわ;出口=でぐち;入口=いりぐち;体=からだ;卵=たまご;続く=つづく;食べる=たべる;鞄=かばん;帽子=ぼうし;全部=ぜんぶ;多分=たぶん;鉛筆=えんぴつ;散歩=さんぽ;乾杯=かんぱい;心配=しんぱい;食べ物=たべもの;飲み物=のみもの;豚=ぶた;手紙=てがみ;お茶=おちゃ;今日=きょう;電車=でんしゃ;自転車=じてんしゃ;会社=かいしゃ;写真=しゃしん;旅行=りょこう;料理=りょうり;牛乳=ぎゅうにゅう;病院=びょういん;病気=びょうき;辞書=じしょ;授業=じゅぎょう;趣味=しゅみ;金魚=きんぎょ;学校=がっこう;切手=きって;雑誌=ざっし;切符=きっぷ;一緒に=いっしょに;お母さん=おかあさん;お父さん=おとうさん;学生=がくせい;東京=とうきょう;医者=いしゃ;日本人=にほんじん;沢山=たくさん;友達=ともだち;今=いま;中国=ちゅうごく;家=うち;歌う=うたう;弾く=ひく;喉=のど';
 
 let built = { size: -1 };
 function dictionary() {
@@ -70,9 +76,16 @@ function dictionary() {
   return built;
 }
 
+const conjugates = (word, base) => /^to |; to /.test(word.en) || (base.endsWith('い') && plain(word.jp).endsWith('い')) || base.endsWith('る') && /^be /.test(word.en);
+
 /** The dictionary entry behind a form, with the endings that were taken off. */
 function lookup(form, depth = 2) {
   const { written, read } = dictionary();
+  const odd = IRREGULAR[form];
+  if (odd) {
+    const word = written.get(odd[0]) ?? read.get(odd[0]);
+    if (word) return { item: word, notes: [odd[1]] };
+  }
   if (written.has(form)) return { item: written.get(form), notes: [] };
   if (depth < 2 && read.has(form)) return { item: read.get(form), notes: [] };
   if (!depth) return null;
@@ -81,7 +94,8 @@ function lookup(form, depth = 2) {
     if (!form.endsWith(end) || (only === 'last' && depth < 2)) continue;
     for (const base of bases(form.slice(0, -end.length))) {
       const found = base !== form && lookup(base, depth - 1);
-      if (found) return { item: found.item, notes: [...found.notes, note] };
+      // Only verbs and い-adjectives take endings: 春 is not a verb because はる looks like one.
+      if (found && conjugates(found.item, base)) return { item: found.item, notes: [...found.notes, note] };
     }
   }
   return null;
@@ -94,9 +108,10 @@ function match(piece) {
   if (SMALL[piece]) return { score: size + 1.2, small: SMALL[piece] };
   if (written.has(piece)) return { score: size + 1, item: written.get(piece), notes: [] };
   const found = lookup(piece);
-  if (found) return { score: size + 0.3, ...found };
+  // A form worked out from its ending, in kana only, may be some other word: say so.
+  if (found) return { score: size + 0.3, guess: ![...piece].some(isKanji), ...found };
   // A word usually written in kanji, found in kana only: the weakest kind of evidence.
-  if (read.has(piece)) return { score: piece.length > 2 ? size - 3 : 2.9, item: read.get(piece), notes: [] };
+  if (read.has(piece)) return { score: piece.length > 2 ? size - 3 : 2.9, item: read.get(piece), notes: [], guess: true };
   return null;
 }
 

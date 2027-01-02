@@ -1,0 +1,143 @@
+{
+ "id": "spoken7",
+ "title": "Spoken Japanese: sentence endings",
+ "cando": ["Hear what an ending adds: pushing, wondering, remembering", "Understand じゃん, かな, っけ, もん and の", "Recognise ぜ, ぞ, わ and さ, and who tends to use them"],
+ "lessons": [
+  {"t": "Sizing things up", "words": [
+   ["{当|あ}たり{前|まえ}", "obvious, of course"], ["ウケる", "that's hilarious (slang)"], ["びびる", "to get scared, to chicken out (casual)"], ["ださい", "uncool, tacky"], ["かっこ{悪|わる}い", "uncool, looking bad"], ["きもい", "gross (harsh slang)"]
+  ]},
+  {"t": "Things that go bump", "words": [
+   ["{声|こえ}", "voice"], ["{顔|かお}", "face"], ["お{化|ば}け", "ghost, monster"], ["{正体|しょうたい}", "true identity"], ["{気|き}のせい", "just your imagination"], ["{内緒|ないしょ}", "a secret between us"]
+  ]},
+  {"t": "Endings that look for you", "grammar": [
+   {
+    "id": "sp-jan", "title": "じゃん: see? isn't it!", "pattern": "…じゃん",
+    "explain": [
+     "じゃん is a very casual form of じゃない？, said as a statement: いいじゃん, hey, that's good! It expects you to agree, or points out what you should have noticed.",
+     "It sticks straight onto い adjectives and verbs: {寒|さむ}いじゃん, {言|い}ったじゃん (I told you!). Nouns and な words take it directly too: {雨|あめ}じゃん, {暇|ひま}じゃん.",
+     "It started around Tokyo and Yokohama and is now heard widely, among friends only."
+    ],
+    "examples": [["それ、いいじゃん！", "Hey, that's nice!"], ["ほら、{雨|あめ}じゃん。", "See, it's raining."], ["だから、{言|い}ったじゃん。", "I told you so, didn't I?"]],
+    "pick": [
+     ["その{服|ふく}、かわいい__！", "じゃん", ["だじゃん", "なじゃん", "くじゃん"], "Those clothes are cute!"],
+     ["ほら、まだ　{九時|くじ}__。", "じゃん", ["いじゃん", "くじゃん", "をじゃん"], "See, it's only nine."],
+     ["{先週|せんしゅう}も　{言|い}っ__。", "たじゃん", ["てじゃん", "だじゃん", "るたじゃん"], "I told you last week too!"]
+    ],
+    "build": [
+     [["それ", "、", "{最高|さいこう}", "じゃん"], "That's brilliant!"],
+     [["けっこう", "{上手|じょうず}", "じゃん"], "Hey, you're pretty good!"]
+    ],
+    "make": [
+     ["That's great! (casual)", ["いいじゃん", "それ、いいじゃん", "いいじゃない"]],
+     ["I told you! (casual)", ["{言|い}ったじゃん", "だから{言|い}ったじゃん"]]
+    ]
+   },
+   {
+    "id": "sp-kana-kke", "title": "かな and っけ: wondering aloud", "pattern": "…かな／っけ",
+    "explain": [
+     "かな turns a thought into a question to yourself: {雨|あめ}かな, I wonder if that's rain.",
+     "っけ is for something you knew and have forgotten: {今日|きょう}は　{何曜日|なんようび}だっけ？ what day is it again?",
+     "かしら does the job of かな in soft, feminine speech."
+    ],
+    "examples": [["{来|く}るかな。", "I wonder if they'll come."], ["{名前|なまえ}、{何|なん}だっけ？", "What was the name again?"], ["これ、{食|た}べてもいいかな。", "I wonder if it's all right to eat this."]],
+    "pick": [
+     ["えっと、テストは　{何曜日|なんようび}だ__？", "っけ", ["かな", "ぜ", "ぞ"], "Um, what day was the test again?"],
+     ["はるさん、{今日|きょう}{来|く}る__。", "かな", ["だな", "だぜ", "だっけ"], "I wonder if Haru will come today."],
+     ["{私|わたし}の{鍵|かぎ}、どこに{置|お}いた__。", "っけ", ["ぞ", "じゃん", "もん"], "Where did I put my key again?"]
+    ],
+    "build": [
+     [["これ", "は", "{何|なん}", "だっけ", "？"], "What was this again?"],
+     [["{雨|あめ}", "{降|ふ}る", "かな"], "I wonder if it'll rain."]
+    ],
+    "make": [
+     ["What was your name again? (casual)", ["{名前|なまえ}、{何|なん}だっけ", "{名前|なまえ}、なんだっけ", "{名前|なまえ}は{何|なん}だっけ", "{何|なん}て{名前|なまえ}だっけ"]],
+     ["I wonder if they'll come.", ["{来|く}るかな"]]
+    ]
+   }
+  ]},
+  {"t": "Endings with attitude", "grammar": [
+   {
+    "id": "sp-zo-ze", "title": "ぞ and ぜ: push and swagger", "pattern": "…ぞ／ぜ",
+    "explain": [
+     "ぞ warns, announces or fires people up: {行|い}くぞ！ here we go! It is blunt and mostly male.",
+     "ぜ is a buddy's よ, with some swagger. You will hear it from heroes and rivals far more than in real offices.",
+     "{行|い}こう is the casual form of {行|い}きましょう, so {行|い}こうぜ is come on, let's go."
+    ],
+    "examples": [["{行|い}くぞ！", "Here we go!"], ["{危|あぶ}ないぞ。", "Watch out, that's dangerous."], ["{一緒|いっしょ}に　{帰|かえ}ろうぜ。", "Let's head home together."]],
+    "pick": [
+     ["{早|はや}くしないと、{遅|おく}れる__！", "ぞ", ["を", "っけ", "かな"], "Move, or you'll be late!"],
+     ["よし、みんなで　{行|い}こう__！", "ぜ", ["を", "に", "へ"], "All right, let's all go!"],
+     ["{気|き}をつけろ。この{道|みち}は　{危|あぶ}ない__。", "ぞ", ["っけ", "を", "に"], "Careful. This road is dangerous, I'm telling you."]
+    ],
+    "build": [
+     [["もう", "{始|はじ}まる", "ぞ"], "It's starting, you know!"],
+     [["{一緒|いっしょ}に", "{帰|かえ}ろう", "ぜ"], "Come on, let's go home together."]
+    ],
+    "make": [
+     ["Here we go! (a hero)", ["{行|い}くぞ"]],
+     ["Watch out, it's dangerous! (blunt)", ["{危|あぶ}ないぞ"]]
+    ]
+   },
+   {
+    "id": "sp-wa-sa-mon", "title": "わ, さ, の and もん", "pattern": "…わ／さ／の／もん",
+    "explain": [
+     "わ with a rising voice softens a statement and sounds feminine: {行|い}くわ. With a falling voice it is plain emphasis, used by everyone in western Japan.",
+     "さ is an easy, matter-of-course よ: {大丈夫|だいじょうぶ}さ, it'll be fine.",
+     "の at the end asks or explains: どこ{行|い}くの？ where are you off to? もん gives a reason a bit childishly, often after だって, but: だって、{好|す}きなんだもん."
+    ],
+    "examples": [["どうして　{泣|な}いてるの？", "Why are you crying?"], ["{何|なん}とかなるさ。", "It'll work out."], ["だって、{眠|ねむ}いんだもん。", "But I'm sleepy!"]],
+    "pick": [
+     ["だって、{猫|ねこ}が　{好|す}きなんだ__。", "もん", ["を", "かな", "に"], "But I just like cats!"],
+     ["ねえ、どこ　{行|い}く__？", "の", ["を", "わ", "に"], "Hey, where are you going?"],
+     ["{心配|しんぱい}ないよ。{何|なん}とかなる__。", "さ", ["を", "っけ", "に"], "Don't worry. It'll all work out."]
+    ],
+    "build": [
+     [["だって", "、", "{眠|ねむ}いん", "だもん"], "But I'm sleepy!"],
+     [["どこ", "{行|い}くの", "？"], "Where are you off to?"]
+    ],
+    "make": [
+     ["Where are you going? (casual, with の)", ["どこ{行|い}くの", "どこに{行|い}くの", "どこへ{行|い}くの"]],
+     ["It'll be fine. (easy-going)", ["{大丈夫|だいじょうぶ}さ", "{大丈夫|だいじょうぶ}だよ"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"scene": "music", "time": "night", "title": "The music room ghost", "lines": [
+  ["Riku", "なあ、{音楽室|おんがくしつ}の　お{化|ば}けの　{話|はなし}、{知|し}ってる？", "Hey, have you heard about the ghost in the music room?"],
+  ["Yui", "{知|し}ってる。{夜|よる}、{誰|だれ}も　いないけど、ピアノが　{鳴|な}るんでしょ？", "I have. At night the piano plays with nobody there, right?"],
+  ["Riku", "そうそう。{見|み}に{行|い}こうぜ。", "That's it. Let's go and see."],
+  ["Ken", "えー、{行|い}くの？", "Huh, we're going?"],
+  ["Riku", "けん、びびってるじゃん。", "You're scared, Ken."],
+  ["Ken", "びびってないよ！　……{行|い}くよ。{当|あ}たり{前|まえ}じゃん。", "I am not! ...I'm coming. Obviously."],
+  ["Hana", "{暗|くら}いね。{電気|でんき}、どこだっけ。", "It's dark. Where's the light switch again?"],
+  ["Yui", "しっ！　{今|いま}の、{聞|き}こえた？", "Shh! Did you hear that?"],
+  ["Ken", "き、{気|き}のせいさ。", "J-just your imagination."],
+  ["Riku", "うわっ！　{鳴|な}ったぞ！", "Whoa! It played!"],
+  ["Yui", "りく、{逃|に}げないでよ！", "Riku, don't you run away!"],
+  ["Riku", "{逃|に}げてないもん！", "I'm not running!"],
+  ["Hana", "ピアノの　{上|うえ}に、{白|しろ}い　{顔|かお}が……。", "On the piano... a white face..."],
+  ["Ken", "か、{顔|かお}！？", "A f-face!?"],
+  ["Mochi", "ニャー。", "Meow."],
+  ["Hana", "なんだ、もちじゃん！", "Oh, it's only Mochi!"],
+  ["Riku", "お{化|ば}けの　{正体|しょうたい}は　{猫|ねこ}かよ。ださいな。", "The ghost's a cat? How lame."],
+  ["Yui", "ださいのは、{逃|に}げた　{人|ひと}だよ。", "What's lame is the one who ran."],
+  ["Ken", "ねえ、この{話|はなし}、{内緒|ないしょ}にしない？", "Hey, shall we keep this a secret?"],
+  ["Yui", "どうして？", "Why?"],
+  ["Ken", "だって、かっこ{悪|わる}いもん。", "Because it makes us look silly."],
+  ["Hana", "でも、もちは　どうやって　{入|はい}ったのかな。", "But I wonder how Mochi got in."],
+  ["Riku", "{窓|まど}が　{開|あ}いてるじゃん。", "The window's open, look."],
+  ["Yui", "……{誰|だれ}が　{開|あ}けたんだっけ？", "...Who was it that opened it?"],
+  ["Riku", "お、おれじゃないぞ。", "I-it wasn't me."],
+  ["Ken", "{帰|かえ}ろう。{今|いま}すぐ　{帰|かえ}ろうぜ。", "Let's go home. Let's go home right now."]
+ ], "questions": [
+  ["What does Riku suggest?", "Going to see the music room ghost", ["Practising the piano", "Opening a window"]],
+  ["What was the ghost?", "Mochi the cat", ["Yui playing a trick", "The wind"]],
+  ["What is still a puzzle at the end?", "Who opened the window", ["Where Mochi lives", "Who owns the piano"]]
+ ]},
+ "talk": [
+  ["That's great! (casual, with じゃん)", ["いいじゃん", "それ、いいじゃん"]],
+  ["Where was my key again?", ["{鍵|かぎ}、どこだっけ", "{私|わたし}の{鍵|かぎ}、どこだっけ", "{鍵|かぎ}はどこだっけ"]],
+  ["Let's go! (to friends, with ぜ)", ["{行|い}こうぜ"]]
+ ],
+ "prompt": ["Write two short lines to a friend: one wondering, one pushing them to act.", "{雨|あめ}、{降|ふ}るかな。{早|はや}く　{帰|かえ}ろうぜ。", ["I used かな for wondering", "I chose an ending that suits a friend"]]
+}

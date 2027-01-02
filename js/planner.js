@@ -25,7 +25,7 @@ const FORMATS = {
   kana: { see: ['choose', 'type'], hear: ['choose'], write: ['draw'] },
   word: { mean: ['choose'], hear: ['choose', 'dictate'], say: ['choose', 'type'] },
   kanji: { mean: ['choose'], read: ['choose', 'type'], write: ['draw'] },
-  grammar: { pick: ['choose'], build: ['build'], make: ['make'] },
+  grammar: { pick: ['choose', 'type'], build: ['build'], make: ['make'] },
 };
 
 /**
@@ -36,6 +36,8 @@ export function formatFor(it, skill, prefs, random) {
   const card = srs.cardOf(it, skill);
   let options = FORMATS[it.type][skill];
   if (mute(prefs)) options = options.filter(f => f !== 'dictate');
+  // Typing a gap needs sentences made for it.
+  if (it.type === 'grammar' && skill === 'pick' && !it.pick) options = ['choose'];
   if (options.length === 1) return options[0];
   if ((card?.n ?? 0) < 2 && options.includes('choose')) return 'choose';
   const level = model.level(skill);
@@ -217,10 +219,12 @@ function speakingSteps(budget, prefs, random) {
   const words = [...course.items.values()].filter(i => i.type === 'word' && srs.introduced(i))
     .map(i => ({ f: 'shadow', item: i.id }));
   const composed = maker.compose(4, { random }).map((gen, i) => ({ f: i % 2 ? 'shadow' : 'talk', gen }));
-  const pool = [...composed, ...shuffle(talks, random).slice(0, 3), ...shuffle(lines, random).slice(0, 4)];
+  // Sentences that did not come out last time get another go.
+  const again = shuffle(model.unsaid(), random).slice(0, 2).map(x => ({ f: 'talk', gen: x }));
+  const pool = [...again, ...composed, ...shuffle(talks, random).slice(0, 3), ...shuffle(lines, random).slice(0, 4)];
   if (pool.length < 4) pool.push(...shuffle(words, random).slice(0, 5));
   const steps = [];
-  for (const s of shuffle(pool, random)) {
+  for (const s of [...again, ...shuffle(pool.slice(again.length), random)]) {
     if (seconds(steps) >= budget) break;
     steps.push({ ...s, seed: Math.floor(random() * 1e9) });
   }

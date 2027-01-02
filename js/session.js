@@ -240,8 +240,9 @@ export function done(result = {}, now = Date.now()) {
   const step = s.blocks[s.bi].steps[s.si];
   const ms = Math.max(0, Math.min(now - shownAt, CAP_MS[step.f] ?? DEFAULT_CAP));
   const n = result.counted ? result.n ?? 1 : 0;
-  // Self-rated steps (speaking, free writing) are not held against accuracy.
-  const ok = !result.counted ? 0 : result.ok ?? (result.ungraded || result.correct ? n : 0);
+  // Self-rated steps (speaking, free writing) are not held against accuracy, but "not yet" is
+  // not a right answer either.
+  const ok = !result.counted ? 0 : result.ok ?? (result.correct || (result.ungraded && result.correct !== false) ? n : 0);
   s.activeMs += ms;
   s.answered += n;
   s.right += ok;
@@ -259,7 +260,7 @@ export function done(result = {}, now = Date.now()) {
     s.check.total++;
     if (result.correct) s.check.right++;
   }
-  state.addActivity({ ms, n, ok, learned: result.learned ? 1 : 0 }, now);
+  state.addActivity({ ms, n, ok, learned: result.learned ? 1 : 0, ...result.measured }, now);
   const block = s.bi;
   advance(s);
   const next = settle(s);

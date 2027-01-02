@@ -5,12 +5,19 @@ const STORE = 'kv';
 let dbPromise = null;
 const memory = new Map();
 export let persistent = true;
+let onTrouble = null;
+/** Be told when saving stops working, even long after the app started. */
+export const watch = fn => { onTrouble = fn; };
 
 function open() {
   dbPromise ??= new Promise((resolve, reject) => {
     const req = indexedDB.open(NAME, 1);
     req.onupgradeneeded = () => req.result.createObjectStore(STORE);
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      // Phones close the connection behind an app's back; the next write opens a new one.
+      req.result.onclose = req.result.onversionchange = () => { dbPromise = null; };
+      resolve(req.result);
+    };
     req.onerror = () => reject(req.error);
   });
   return dbPromise;
@@ -28,12 +35,18 @@ async function run(mode, fn) {
 }
 
 async function guard(fn, fallback) {
-  try {
-    return await fn();
-  } catch (err) {
-    if (persistent) console.warn('Storage unavailable, keeping data in memory', err);
-    persistent = false;
-    return fallback();
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const out = await fn();
+      persistent = true;
+      return out;
+    } catch (err) {
+      dbPromise = null;
+      if (attempt === 0) continue;
+      if (persistent) { console.warn('Storage unavailable, keeping data in memory', err); onTrouble?.(); }
+      persistent = false;
+      return fallback();
+    }
   }
 }
 

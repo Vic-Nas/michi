@@ -4,36 +4,33 @@ import * as db from './db.js';
 
 const KEY = 'outbox';
 let send = null;
-let queue = Promise.resolve();
+let queue = Promise.resolve(); // one change to the stored list at a time
+let sending = null;
 let errors = 0;
 
+const change = fn => (queue = queue.then(async () => db.set(KEY, fn((await db.get(KEY)) ?? []))).catch(() => {}));
+
 export function report(kind, data) {
-  queue = queue.then(async () => {
-    const box = (await db.get(KEY)) ?? [];
-    box.push({ kind, at: Date.now(), data });
-    await db.set(KEY, box.slice(-50));
-    await flush();
-  }).catch(() => {});
-  return queue;
+  return change(box => [...box, { kind, at: Date.now(), data }].slice(-50)).then(() => { report.flushSoon(); });
 }
 
 export function setSender(fn) {
   send = fn;
   if (fn) report.flushSoon();
 }
-report.flushSoon = () => { queue = queue.then(flush).catch(() => {}); return queue; };
+
+// Sending is kept apart from storing: a send that never answers must not stop new reports being kept.
+report.flushSoon = () => {
+  sending ??= flush().catch(() => {}).finally(() => { sending = null; });
+  return sending;
+};
 
 async function flush() {
-  if (!send) return;
-  let box = (await db.get(KEY)) ?? [];
-  while (box.length) {
-    try {
-      await send(box[0]);
-    } catch {
-      break;
-    }
-    box = box.slice(1);
-    await db.set(KEY, box);
+  while (send) {
+    const [first] = (await db.get(KEY)) ?? [];
+    if (!first) return;
+    await send(first);
+    await change(box => box.filter(x => x.at !== first.at || x.kind !== first.kind));
   }
 }
 

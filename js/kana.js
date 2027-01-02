@@ -80,6 +80,9 @@ Object.entries({
   thi: 'てぃ', dhi: 'でぃ', nn: 'ん', "n'": 'ん', la: 'ら', li: 'り', lu: 'る', le: 'れ', lo: 'ろ',
 }).forEach(([r, k]) => TO_KANA.set(r, k));
 
+// Early units teach some words in kana. These are how they are usually written.
+export const SPELLINGS = '愛=あい;家=いえ;上=うえ;青=あお;絵=え;顔=かお;木=き;駅=えき;声=こえ;池=いけ;鯉=こい;赤い=あかい;青い=あおい;大きい=おおきい;秋=あき;柿=かき;寿司=すし;朝=あさ;椅子=いす;酒=さけ;席=せき;美味しい=おいしい;手=て;口=くち;月=つき;歌=うた;靴=くつ;外=そと;下=した;明日=あした;高い=たかい;小さい=ちいさい;暑い=あつい;熱い=あつい;猫=ねこ;犬=いぬ;夏=なつ;何=なに;肉=にく;花=はな;星=ほし;船=ふね;人=ひと;魚=さかな;箸=はし;塩=しお;兄=あに;姉=あね;雨=あめ;海=うみ;町=まち;虫=むし;桃=もも;目=め;山=やま;雪=ゆき;夢=ゆめ;読む=よむ;休み=やすみ;安い=やすい;飲む=のむ;毎日=まいにち;名前=なまえ;店=みせ;耳=みみ;野菜=やさい;空=そら;春=はる;車=くるま;私=わたし;日本=にほん;本=ほん;先生=せんせい;白い=しろい;黒い=くろい;桜=さくら;寺=てら;夜=よる;古い=ふるい;見る=みる;分かる=わかる;面白い=おもしろい;綺麗=きれい;鳥=とり;簡単=かんたん;鍵=かぎ;元気=げんき;右=みぎ;銀行=ぎんこう;ご飯=ごはん;風=かぜ;水=みず;地図=ちず;数=かず;時間=じかん;涼しい=すずしい;誰=だれ;窓=まど;左=ひだり;電話=でんわ;出口=でぐち;入口=いりぐち;体=からだ;卵=たまご;続く=つづく;食べる=たべる;鞄=かばん;帽子=ぼうし;全部=ぜんぶ;多分=たぶん;鉛筆=えんぴつ;散歩=さんぽ;乾杯=かんぱい;心配=しんぱい;食べ物=たべもの;飲み物=のみもの;豚=ぶた;手紙=てがみ;お茶=おちゃ;今日=きょう;電車=でんしゃ;自転車=じてんしゃ;会社=かいしゃ;写真=しゃしん;旅行=りょこう;料理=りょうり;牛乳=ぎゅうにゅう;病院=びょういん;病気=びょうき;辞書=じしょ;授業=じゅぎょう;趣味=しゅみ;金魚=きんぎょ;学校=がっこう;切手=きって;雑誌=ざっし;切符=きっぷ;一緒に=いっしょに;お母さん=おかあさん;お父さん=おとうさん;学生=がくせい;東京=とうきょう;医者=いしゃ;日本人=にほんじん;沢山=たくさん;友達=ともだち;今=いま;中国=ちゅうごく;家=うち;歌う=うたう;弾く=ひく;喉=のど';
+
 const VOWEL_KANA = { a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お' };
 const MACRONS = { ā: 'aa', ī: 'ii', ū: 'uu', ē: 'ee', ō: 'ou', â: 'aa', î: 'ii', û: 'uu', ê: 'ee', ô: 'ou' };
 
@@ -114,6 +117,8 @@ export function romajiToKana(input) {
   for (let i = 0; i < s.length;) {
     const c = s[i];
     if (c === '-') { out += 'ー'; i++; continue; }
+    // "shimbun", "sempai": ん is often written m before b and p.
+    if (c === 'm' && (s[i + 1] === 'b' || s[i + 1] === 'p')) { out += 'ん'; i++; continue; }
     if (!/[a-z']/.test(c)) { out += c; i++; continue; }
     // "kk", "tt" and similar make a small tsu. "nn" is the syllable ん.
     if (c !== 'n' && c === s[i + 1] && !'aiueo'.includes(c)) { out += 'っ'; i++; continue; }
@@ -159,6 +164,33 @@ export function normalise(s) {
   return expandLong(toHiragana(s.normalize('NFKC').replace(PUNCT, '')));
 }
 
+/** Every way of writing a marked-up form: each word in kanji or in kana. */
+function writings(marked) {
+  let out = [''];
+  for (const { t, r } of chunks(marked)) {
+    if (out.length > 64) return [plain(marked), reading(marked)];
+    out = out.flatMap(head => (r ? [head + t, head + r] : [head + t]));
+  }
+  return out;
+}
+
+const DIGITS = '〇一二三四五六七八九';
+function kanjiNumber(n) {
+  let out = '';
+  for (const [size, unit] of [[1000, '千'], [100, '百'], [10, '十']]) {
+    const q = Math.floor(n / size);
+    if (q) out += (q > 1 ? DIGITS[q] : '') + unit;
+    n %= size;
+  }
+  return out + (n ? DIGITS[n] : '');
+}
+
+// Keyboards offer kanji for words the course still writes in kana.
+const AS_KANA = SPELLINGS.split(';').map(p => p.split('=')).sort((a, b) => b[0].length - a[0].length);
+const inKana = s => AS_KANA.reduce((out, [kanji, kana]) => out.split(kanji).join(kana), s);
+
+const I_AM = /^(わたしは|私は|ぼくは|僕は)/;
+
 /**
  * Does a typed answer match one of the accepted Japanese forms?
  * Forms may contain furigana markup. Kana, kanji and romaji input are all accepted.
@@ -166,15 +198,22 @@ export function normalise(s) {
  */
 export function matchesJapanese(given, accepted) {
   const typedRomaji = /[a-zāīūēōâîûêô]/i.test(given);
-  const loose = s => (typedRomaji ? s.replace(/は/g, 'わ').replace(/へ/g, 'え').replace(/を/g, 'お').replace(/おう/g, 'おお') : s);
+  const loose = s => (typedRomaji ? s.replace(/は/g, 'わ').replace(/へ/g, 'え').replace(/を/g, 'お').replace(/([おこそとのほもよろごぞどぼぽょ])う/g, '$1お') : s);
   let tries = [given];
   if (typedRomaji) {
     const particles = given.replace(/(?<=\s)wa(?=\s|$)/g, 'ha').replace(/(?<=\s)e(?=\s|$)/g, 'he').replace(/(?<=\s)o(?=\s|$)/g, 'wo');
     // Keyboards take "nn" for ん even before a vowel or y (konnya for こんや).
     tries = [romajiToKana(particles), romajiToKana(particles.replace(/nn(?=[aiueoy])/gi, "n'"))];
   }
-  return tries.map(t => loose(normalise(t))).some(mine => !!mine
-    && accepted.some(form => [plain(form), reading(form)].some(v => loose(normalise(v)) === mine)));
+  tries = tries.flatMap(t => {
+    const digits = t.normalize('NFKC').replace(/\d{1,4}/g, d => kanjiNumber(Number(d)) || d);
+    return [t, digits, inKana(digits)];
+  });
+  const mine = new Set(tries.map(t => loose(normalise(t))).filter(Boolean));
+  const theirs = accepted.flatMap(writings).map(v => loose(normalise(v)));
+  // "I" may be said or left out, whichever the model sentence does.
+  const without = v => v.replace(I_AM, '') || v;
+  return theirs.some(form => mine.has(form)) || theirs.some(form => [...mine].some(m => without(m) === without(form) && without(m).length > 2));
 }
 
 /** English answers: ignore case, articles and bracketed notes, accept any listed meaning. */

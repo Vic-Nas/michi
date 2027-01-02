@@ -6,9 +6,11 @@
 const PROJECT = 'michi-japanese';
 const APP_URL = 'https://vic-nas.github.io/michi/';
 
-// After a long silence, write less often, then stop. Nobody likes being nagged.
+// After a long silence, write less often, then stop. Nobody likes being nagged. Someone who signed
+// in but never practised hears less still.
 const WEEKLY_AFTER_DAYS = 14;
 const STOP_AFTER_DAYS = 60;
+const NEVER_STARTED_DAYS = 14;
 
 function install() {
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
@@ -19,19 +21,28 @@ function remind() {
   const now = new Date();
   // One property per learner holds the last date written to, so nobody gets two in a day.
   const props = PropertiesService.getScriptProperties();
+  let sent = 0;
+  let skipped = 0;
 
-  learnersWithReminders().forEach(learner => {
+  const waiting = learnersWithReminders().map(learner => {
     const local = localTime(now, learner.timeZone);
-    const key = 'sent:' + learner.uid;
-    if (!due(learner, local) || props.getProperty(key) === local.date) return;
-    if (MailApp.getRemainingDailyQuota() < 1) return;
+    return { learner, local, last: props.getProperty('sent:' + learner.uid) || '' };
+  }).filter(x => due(x.learner, x.local, x.last));
+
+  // Longest without an email first, so the daily allowance is not always spent on the same people.
+  waiting.sort((a, b) => (a.last < b.last ? -1 : a.last > b.last ? 1 : 0)).forEach(x => {
+    if (MailApp.getRemainingDailyQuota() < 1) { skipped++; return; }
     try {
-      send(learner);
-      props.setProperty(key, local.date);
+      if (optedOut(x.learner.uid)) return;
+      send(x.learner);
+      props.setProperty('sent:' + x.learner.uid, x.local.date);
+      sent++;
     } catch (err) {
       console.warn('Reminder not sent: ' + err);
+      skipped++;
     }
   });
+  report(now, sent, skipped);
 }
 
 function localTime(now, zone) {
@@ -48,14 +59,19 @@ function localTime(now, zone) {
   };
 }
 
-function due(learner, local) {
+const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
+
+function due(learner, local, lastSent) {
   const reminder = learner.reminder || {};
-  if (!reminder.on || learner.holiday || reminder.hour !== local.hour) return false;
+  if (!reminder.on || learner.holiday || reminder.hour !== local.hour || lastSent === local.date) return false;
   if ((reminder.days || []).indexOf(local.day) < 0 || learner.lastStudyDay === local.date) return false;
-  if (!learner.lastStudyDay) return true;
-  const away = Math.round((Date.parse(local.date) - Date.parse(learner.lastStudyDay)) / 86400000);
+  if (!learner.lastStudyDay) {
+    return daysBetween(new Date(learner.createdAt || 0).toISOString().slice(0, 10), local.date) <= NEVER_STARTED_DAYS;
+  }
+  const away = daysBetween(learner.lastStudyDay, local.date);
   if (away > STOP_AFTER_DAYS) return false;
-  return away <= WEEKLY_AFTER_DAYS || away % 7 === 0;
+  // Weekly: on the first chosen day that comes a week or more after the last email.
+  return away <= WEEKLY_AFTER_DAYS || !lastSent || daysBetween(lastSent, local.date) >= 7;
 }
 
 function send(learner) {
@@ -67,17 +83,53 @@ function send(learner) {
     body: (name ? 'Hi ' + name + ',\n\n' : 'Hi,\n\n')
       + 'You have not practised yet today. Even five minutes keeps what you learned from slipping.\n\n'
       + APP_URL + '\n\n'
-      + 'To stop these emails, open the app, go to Settings and switch off Email reminder.\n',
+      + (learner.optToken
+        ? 'Stop these emails: ' + APP_URL + '#off/' + learner.uid + '.' + learner.optToken + '\n'
+        : 'To stop these emails, open the app, go to Settings and switch off Email reminder.\n'),
+  });
+}
+
+const BASE = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents';
+
+function call(url, options) {
+  return UrlFetchApp.fetch(url, Object.assign({
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Goog-User-Project': PROJECT },
+  }, options));
+}
+
+/** Whether this learner tapped "stop these emails". */
+function optedOut(uid) {
+  const response = call(BASE + '/optout/' + uid, { method: 'get', muteHttpExceptions: true });
+  if (response.getResponseCode() === 404) return false;
+  if (response.getResponseCode() === 200) return true;
+  throw new Error('Could not check: ' + response.getResponseCode());
+}
+
+/** For the owner page: when the script last ran and what it did today. */
+function report(now, sent, skipped) {
+  const props = PropertiesService.getScriptProperties();
+  const day = now.toISOString().slice(0, 10);
+  const before = JSON.parse(props.getProperty('totals') || '{}');
+  const totals = before.day === day ? before : { day: day, sent: 0, skipped: 0 };
+  totals.sent += sent;
+  totals.skipped += skipped;
+  props.setProperty('totals', JSON.stringify(totals));
+  call(BASE + '/status/reminders', {
+    method: 'patch',
+    muteHttpExceptions: true,
+    payload: JSON.stringify({ fields: {
+      at: { integerValue: String(now.getTime()) },
+      sent: { integerValue: String(totals.sent) },
+      skipped: { integerValue: String(totals.skipped) },
+    } }),
   });
 }
 
 /** Read only learners who asked for reminders, to stay well inside the free read allowance. */
 function learnersWithReminders() {
-  const url = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents:runQuery';
-  const response = UrlFetchApp.fetch(url, {
+  const response = call(BASE + ':runQuery', {
     method: 'post',
-    contentType: 'application/json',
-    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Goog-User-Project': PROJECT },
     payload: JSON.stringify({
       structuredQuery: {
         from: [{ collectionId: 'users' }],

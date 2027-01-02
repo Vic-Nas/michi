@@ -86,11 +86,15 @@ async function ask(parts, schema, check) {
   db.set('ai-used', used);
 
   let lastError = 'no model configured';
+  // Only a service that errors or hangs switches AI off for a while; a poor reply does not.
+  let failed = false;
+  let calls = 0;
   try {
     const { getAI, getGenerativeModel, GoogleAIBackend, Schema } = await load();
     const ai = getAI(cloud.handles().app, { backend: new GoogleAIBackend() });
     for (const name of config.models) {
       try {
+        if (calls++) cloud.count(pool).catch(() => {});
         const model = getGenerativeModel(ai, {
           model: name,
           generationConfig: { responseMimeType: 'application/json', responseSchema: schema(Schema) },
@@ -108,12 +112,15 @@ async function ask(parts, schema, check) {
         lastError = 'reply had the wrong shape';
       } catch (err) {
         lastError = String(err?.message ?? err);
+        // A reply that cannot be read is a bad reply, not an outage.
+        failed ||= !(err instanceof SyntaxError);
       }
     }
   } catch (err) {
     lastError = String(err?.message ?? err);
+    failed = true;
   }
-  breaker.failures++;
+  if (failed) breaker.failures++;
   if (breaker.failures >= 3) breaker = { failures: 0, offUntil: Date.now() + OFF_MS };
   db.set('ai-breaker', breaker);
   cloud.count('aifail-' + dayKey()).catch(() => {});

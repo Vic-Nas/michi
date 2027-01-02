@@ -14,13 +14,13 @@ import { show as today } from './views/today.js';
 import { show as sitting } from './views/sitting.js';
 import { show as courseView, showUnit } from './views/course.js';
 import { show as progress } from './views/progress.js';
-import { show as settings, showAbout } from './views/settings.js';
+import { show as settings, showAbout, showOff } from './views/settings.js';
 import { show as welcome } from './views/onboarding.js';
 import { show as library } from './views/library.js';
 import { show as ownText } from './views/text.js';
 import { icon } from './art.js';
 
-const ROUTES = { today, sitting, course: courseView, unit: showUnit, library, text: ownText, progress, settings, about: showAbout, welcome };
+const ROUTES = { today, sitting, course: courseView, unit: showUnit, library, text: ownText, progress, settings, about: showAbout, welcome, off: showOff };
 const TABS = [['today', 'today', 'Today'], ['course', 'road', 'Road'], ['library', 'library', 'Library'], ['progress', 'me', 'Me']];
 
 const app = { banner: '', install: null, applyTheme };
@@ -47,9 +47,9 @@ function render() {
   cleanup = null;
   let [route, param] = location.hash.slice(1).split('/');
   if (!ROUTES[route]) route = 'today';
-  if (!state.profile()?.onboarded && route !== 'about') route = 'welcome';
+  if (!state.profile()?.onboarded && route !== 'about' && route !== 'off') route = 'welcome';
   param = param ? decodeURIComponent(param) : undefined;
-  const chromeless = route === 'sitting' || route === 'welcome';
+  const chromeless = route === 'sitting' || route === 'welcome' || route === 'off';
   nav.hidden = chromeless;
   for (const a of nav.children) {
     const parent = { unit: 'course', text: 'library', about: 'progress', settings: 'progress' };
@@ -118,7 +118,9 @@ async function boot() {
   if (returning) await welcomeBack();
   addEventListener('hashchange', render);
   render();
-  if (!db.persistent) toast('This browser is not saving data. Progress will be lost when you close it.');
+  const notSaving = () => toast('This browser is not saving data. Progress will be lost when you close it.');
+  if (!db.persistent) notSaving();
+  db.watch(notSaving);
   navigator.storage?.persist?.();
 
   cloud.onUser(async () => {
@@ -127,7 +129,8 @@ async function boot() {
     const route = location.hash.slice(1).split('/')[0] || 'today';
     if (['today', 'progress', 'course', 'library', 'settings'].includes(route)) { applyTheme(); render(); }
   });
-  cloud.start().then(ok => ok && loadBanner());
+  // Visitors without an account load nothing from Google.
+  cloud.wasSignedIn().then(yes => (yes || returning) && cloud.start().then(ok => ok && loadBanner()));
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline support', err));

@@ -25,6 +25,7 @@ export const DEFAULT_PREFS = {
   quiet: false,
   silent: false,
   noDraw: false,
+  recognise: false,
   furigana: 'auto',
   romaji: 'auto',
   rate: 0.9,
@@ -36,9 +37,16 @@ export const DEFAULT_PREFS = {
 };
 
 const PREFIX = 'doc:';
+// One key per document still to be sent, written to the device, so that work done offline or
+// before signing in is not forgotten when the app closes.
+const DIRTY = 'dirty:';
 const docs = new Map();
+const unsent = new Map(); // id -> revision
 const listeners = new Set();
 let device = '';
+let revision = 0;
+// Two windows of the app share one storage. Each tells the others what it wrote.
+let windows = null;
 
 export async function load() {
   device = await db.get('device');
@@ -47,7 +55,16 @@ export async function load() {
     await db.set('device', device);
   }
   for (const key of await db.keys()) {
-    if (String(key).startsWith(PREFIX)) docs.set(String(key).slice(PREFIX.length), await db.get(key));
+    const k = String(key);
+    if (k.startsWith(PREFIX)) docs.set(k.slice(PREFIX.length), await db.get(key));
+    else if (k.startsWith(DIRTY)) unsent.set(k.slice(DIRTY.length), await db.get(key));
+  }
+  if (!windows && globalThis.BroadcastChannel && globalThis.document) {
+    windows = new BroadcastChannel('michi');
+    windows.onmessage = ({ data }) => {
+      if (data.wiped) { docs.clear(); unsent.clear(); return; }
+      docs.set(data.id, merge(data.id, docs.get(data.id), data.value));
+    };
   }
 }
 
@@ -56,10 +73,28 @@ export const docIds = () => [...docs.keys()];
 export const getDoc = id => docs.get(id);
 export const putDoc = (id, value) => save(id, value);
 
+/** Mark a document as still to be sent. */
+export function touch(id) {
+  const rev = Math.max(Date.now(), revision + 1);
+  revision = rev;
+  unsent.set(id, rev);
+  db.set(DIRTY + id, rev);
+}
+export const unsentDocs = () => [...unsent];
+/** Forget that a document needs sending, unless it changed again while it was being sent. */
+export function sent(id, rev) {
+  if (unsent.get(id) !== rev) return;
+  unsent.delete(id);
+  db.del(DIRTY + id);
+}
+
 function save(id, value, { quiet = false } = {}) {
   docs.set(id, value);
   db.set(PREFIX + id, value);
-  if (!quiet) listeners.forEach(fn => fn(id));
+  windows?.postMessage({ id, value });
+  if (quiet) return;
+  touch(id);
+  listeners.forEach(fn => fn(id));
 }
 
 export const profile = () => docs.get('profile') ?? null;
@@ -144,18 +179,23 @@ export function* allCards() {
   }
 }
 
-export function addActivity({ ms = 0, n = 0, ok = 0, learned = 0 }, now = Date.now()) {
+// Study time and answers, and for fluency: beats said (said) in saidMs, the wait before starting,
+// pauses, attempts and those judged close; beats read in readMs. All only ever grow.
+const COUNTS = ['ms', 'n', 'ok', 'learned', 'said', 'saidMs', 'startMs', 'pauses', 'tries', 'close', 'read', 'readMs'];
+
+export function addActivity(more, now = Date.now()) {
   const day = dayKey(now);
   const id = 'days.' + day.slice(0, 7);
   const doc = docs.get(id) ?? { d: {} };
-  const mine = doc.d[day]?.[device] ?? { ms: 0, n: 0, ok: 0, learned: 0 };
-  doc.d[day] = { ...doc.d[day], [device]: { ms: mine.ms + ms, n: mine.n + n, ok: mine.ok + ok, learned: mine.learned + learned } };
+  const mine = { ...doc.d[day]?.[device] };
+  for (const k of COUNTS) if (more[k]) mine[k] = Math.round((mine[k] ?? 0) + more[k]);
+  doc.d[day] = { ...doc.d[day], [device]: mine };
   save(id, doc);
 }
 
 /** Totals for one calendar day, summed over devices. */
 export function day(key = dayKey()) {
-  const total = { ms: 0, n: 0, ok: 0, learned: 0 };
+  const total = Object.fromEntries(COUNTS.map(k => [k, 0]));
   for (const part of Object.values(docs.get('days.' + key.slice(0, 7))?.d[key] ?? {})) {
     for (const k of Object.keys(total)) total[k] += part[k] ?? 0;
   }
@@ -219,6 +259,7 @@ export function merge(id, mine, theirs) {
       confused: { ...older.confused, ...latest.confused },
       taste: { ...older.taste, ...latest.taste },
       seen: union(older.seen, latest.seen, Math.max),
+      unsaid: latest.unsaid ?? older.unsaid,
       u: latest.u,
     };
   }
@@ -231,22 +272,49 @@ export function merge(id, mine, theirs) {
 /** Merge a copy from elsewhere. Returns true when the result differs from what came in. */
 export function mergeIn(id, theirs) {
   const result = merge(id, docs.get(id), theirs);
-  if (JSON.stringify(result) !== JSON.stringify(docs.get(id))) save(id, result, { quiet: true });
-  return JSON.stringify(result) !== JSON.stringify(theirs);
+  if (!same(result, docs.get(id))) save(id, result, { quiet: true });
+  return !same(result, theirs);
 }
+
+// Key order must not make two equal documents look different.
+const stable = v => (Array.isArray(v) ? v.map(stable) : v && typeof v === 'object'
+  ? Object.fromEntries(Object.keys(v).sort().map(k => [k, stable(v[k])])) : v);
+export const same = (a, b) => JSON.stringify(stable(a)) === JSON.stringify(stable(b));
 
 export const exportAll = () => ({ app: 'michi', version: 1, at: Date.now(), docs: Object.fromEntries(docs) });
 
 export function importAll(backup) {
   if (backup?.app !== 'michi' || typeof backup.docs !== 'object') throw new Error('Not a Michi backup file');
   for (const [id, value] of Object.entries(backup.docs)) {
-    save(id, merge(id, docs.get(id), value));
+    // Restoring is a choice to have the saved settings back, even if this phone's are newer.
+    if (id === 'profile') save(id, { ...docs.get(id), ...value, u: Date.now() });
+    else save(id, merge(id, docs.get(id), value));
   }
 }
 
+/** Replace a document outright, without merging, as when an account's own settings take over. */
+export const adopt = (id, value) => save(id, value, { quiet: true });
+
+/** Remove the learner's data from this device, and the memory of what was synced. */
 export async function wipe() {
-  for (const id of [...docs.keys()]) {
-    docs.delete(id);
-    await db.del(PREFIX + id);
+  docs.clear();
+  unsent.clear();
+  windows?.postMessage({ wiped: true });
+  for (const key of await db.keys()) {
+    const k = String(key);
+    if ([PREFIX, DIRTY, 'pulled:'].some(p => k.startsWith(p)) || k === 'holder') await db.del(key);
   }
+}
+
+/** Put this account's data aside before another account uses the phone, and bring it back later. */
+export async function setAside(uid) {
+  await db.set('aside:' + uid, { ...exportAll(), unsent: [...unsent.keys()] });
+  await wipe();
+}
+export async function bringBack(uid) {
+  const kept = await db.get('aside:' + uid);
+  if (!kept) return;
+  for (const [id, value] of Object.entries(kept.docs)) save(id, merge(id, docs.get(id), value), { quiet: true });
+  kept.unsent.forEach(touch);
+  await db.del('aside:' + uid);
 }

@@ -12,6 +12,7 @@ import { speak, autoSpeak, quiet, stopSpeaking, canSpeak, canRecord, record, can
 import { scene, portrait, icon, maru, batsu } from '../art.js';
 import { chime } from '../sfx.js';
 import { strokes as loadStrokes } from '../strokes.js';
+import * as fluency from '../fluency.js';
 import { grade as gradeStrokes, describe, samplePath } from '../grading/handwriting.js';
 import { createPad, model as strokeModel } from './pad.js';
 import * as q from './questions.js';
@@ -202,7 +203,10 @@ const renderers = {
         words.hidden = false;
         clear(words).append(...data.words.map(w => chip(w, true)));
         ctx.understood(opt.correct, step.row, listen);
-        feedback(after, { correct: opt.correct, onContinue: () => ctx.done({ correct: opt.correct, counted: true }) });
+        // How fast a sentence is read and understood is the other half of fluency.
+        const ms = ctx.elapsed();
+        const speed = !listen && opt.correct && ms > 500 && ms < 60000 ? { read: fluency.beats(reading(data.sentence)), readMs: ms } : undefined;
+        feedback(after, { correct: opt.correct, onContinue: () => ctx.done({ correct: opt.correct, counted: true, measured: speed }) });
       });
       grid.append(btn);
     }
@@ -242,19 +246,19 @@ const renderers = {
     const data = q.build(step);
     const after = h('div');
     const box = input({ placeholder: data.romaji ? 'romaji' : 'romaji or kana', 'aria-label': data.ask });
-    const form = h('form', { class: 'typing' }, box, h('button', { class: 'btn primary', type: 'submit' }, 'Check'));
+    const form = h('form', { class: 'typing' }, box, h('button', { class: 'btn primary', type: 'submit' }, 'Check'), showMe(box));
     let answered = false;
     form.addEventListener('submit', e => {
       e.preventDefault();
       const given = box.value.trim();
-      if (answered || !given) return;
+      if (answered || (!given && !box.dataset.gaveUp)) return;
       answered = true;
       box.disabled = true;
       const correct = q.checkTyped(data, given);
       const ms = ctx.elapsed();
       if (data.say) autoSpeak(plain(data.say));
       feedback(after, {
-        correct, model: data.model, say: data.say, override: true, note: correct ? null : `You typed: ${given}`,
+        correct, model: data.model, say: data.say, override: !!given, note: correct || !given ? null : `You typed: ${given}`,
         onContinue: overridden => {
           const ok = correct || overridden;
           ctx.grade(data.item.id, data.skill, overridden ? 2 : rate(ok, ms), 'type');
@@ -305,20 +309,20 @@ const renderers = {
     const data = q.build(step);
     const after = h('div');
     const box = input({ placeholder: 'in Japanese (kana or romaji)', 'aria-label': 'Your sentence' });
-    const form = h('form', { class: 'typing' }, box, h('button', { class: 'btn primary', type: 'submit' }, 'Check'));
+    const form = h('form', { class: 'typing' }, box, h('button', { class: 'btn primary', type: 'submit' }, 'Check'), showMe(box));
     let answered = false;
     form.addEventListener('submit', e => {
       e.preventDefault();
       const given = box.value.trim();
-      if (answered || !given) return;
+      if (answered || (!given && !box.dataset.gaveUp)) return;
       answered = true;
       box.disabled = true;
       const correct = matchesJapanese(given, data.accept);
       autoSpeak(plain(data.model));
       feedback(after, {
-        correct, model: data.model, say: data.model, override: true,
-        note: correct ? null : 'If yours means the same and is correct, use "I was right".',
-        extra: correct ? null : aiWritingButton(data.prompt, given),
+        correct, model: data.model, say: data.model, override: !!given,
+        note: correct || !given ? null : 'If yours means the same and is correct, use "I was right".',
+        extra: correct || !given ? null : aiWritingButton(data.prompt, given),
         onContinue: overridden => {
           const ok = correct || overridden;
           tally(ctx, step, data, 'make', ok, overridden ? 2 : ok ? 3 : 1);
@@ -363,15 +367,15 @@ const renderers = {
       }
     } else {
       const box = input({ placeholder: 'kana or romaji', 'aria-label': data.ask });
-      answer = h('form', { class: 'typing' }, box, h('button', { class: 'btn primary', type: 'submit' }, 'Check'));
+      answer = h('form', { class: 'typing' }, box, h('button', { class: 'btn primary', type: 'submit' }, 'Check'), showMe(box));
       answer.addEventListener('submit', e => {
         e.preventDefault();
         const given = box.value.trim();
-        if (answered || !given) return;
+        if (answered || (!given && !box.dataset.gaveUp)) return;
         answered = true;
         box.disabled = true;
         const correct = matchesJapanese(given, data.accept);
-        settle(correct, { override: true, note: correct ? null : `You typed: ${given}` });
+        settle(correct, { override: !!given, note: correct || !given ? null : `You typed: ${given}` });
       });
     }
     host.append(
@@ -448,6 +452,8 @@ const renderers = {
       prompt.append(
         h('div', { class: 'ask' }, it.type === 'kanji' ? 'Write the character meaning' : 'Write the kana for'),
         h('div', { class: 'big-en' }, it.type === 'kanji' ? it.en : it.romaji),
+        // Two kana share each of these sounds, so a word says which is meant.
+        RARE_KANA[it.jp] ? h('div', { class: 'en' }, RARE_KANA[it.jp]) : ['じ', 'ず', 'ジ', 'ズ'].includes(it.jp) ? h('div', { class: 'en' }, 'the usual one') : '',
         it.type === 'kana' ? (sayButton(it.jp) ?? '') : h('div', { class: 'en', lang: 'ja' }, [...it.kun.map(withEnding), ...it.on].slice(0, 3).join('、')),
         /[\u30a1-\u30fc]/.test(it.jp) ? h('div', { class: 'en' }, 'in katakana') : it.type === 'kana' ? h('div', { class: 'en' }, 'in hiragana') : '',
       );
@@ -475,14 +481,15 @@ const renderers = {
         return;
       }
       const ref = paths.map(d => samplePath(d));
-      const show = () => replay.replaceChildren(strokeModel(paths, { animate: true }));
-      if (step.trace) { pad.ghost(paths); show(); tools.append(button('Show order', show, 'ghost')); }
-      check.disabled = false;
+      // While tracing, the order plays inside the square, so the Check button stays on screen.
+      const show = () => (step.trace && !answered ? pad.ghost(paths, { animate: true }) : replay.replaceChildren(strokeModel(paths, { animate: true })));
       let answered = false;
+      if (step.trace) { show(); tools.append(button('Show order', show, 'ghost')); }
+      check.disabled = false;
       let tries = 0;
       check.onclick = () => {
         if (answered || !pad.strokes().length) return;
-        const result = gradeStrokes(pad.strokes(), ref, { box: pad.box(), strict: state.prefs().strict });
+        const result = gradeStrokes(pad.strokes(), ref, { box: pad.box(), strict: state.prefs().strict, char: it.jp });
         const problems = result.issues.map(i => describe(i, ref)).slice(0, 3).join(' ');
         if (!result.pass && step.trace && tries < 1) {
           tries++;
@@ -519,17 +526,17 @@ const renderers = {
     if (step.gen) model.noteSeen(plain(target));
     const after = h('div');
     const box = input({ placeholder: 'what you heard', 'aria-label': 'What you heard' });
-    const form = h('form', { class: 'typing' }, box, h('button', { class: 'btn primary', type: 'submit' }, 'Check'));
+    const form = h('form', { class: 'typing' }, box, h('button', { class: 'btn primary', type: 'submit' }, 'Check'), showMe(box));
     let answered = false;
     form.addEventListener('submit', e => {
       e.preventDefault();
       const given = box.value.trim();
-      if (answered || !given) return;
+      if (answered || (!given && !box.dataset.gaveUp)) return;
       answered = true;
       box.disabled = true;
       const correct = matchesJapanese(given, [target]);
       feedback(after, {
-        correct, model: target, say: target, override: true, note: line ? line[2] : it?.en,
+        correct, model: target, say: target, override: !!given, note: line ? line[2] : it?.en,
         onContinue: overridden => {
           if (it) ctx.grade(it.id, step.skill ?? 'hear', correct || overridden ? (overridden ? 2 : 3) : 1, 'dictate');
           if (step.gen) ctx.composed(correct || overridden === true, step.gen, 'hear');
@@ -660,11 +667,12 @@ const renderers = {
     const text = plain(target);
     if (step.gen) model.noteSeen(text);
     return speakingScreen(host, ctx, {
-      ask: 'Listen, then say it the same way',
+      ask: canSpeak() ? 'Listen, then say it the same way' : 'Read it aloud',
       shown: h('div', null, h('div', { class: text.length > 10 ? 'big long' : 'big' }, jp(target, { ruby: 'always' })), h('div', { class: 'en' }, line ? line[2] : it.en)),
       target,
-      before: h('div', { class: 'row' },
-        button('🔊 Model', () => speak(text), 'ghost'), button('🐢 Slower', () => speak(text, { rate: 0.6 }), 'ghost')),
+      // Without a Japanese voice there is nothing these could play.
+      before: canSpeak() ? h('div', { class: 'row' },
+        button('🔊 Model', () => speak(text), 'ghost'), button('🐢 Slower', () => speak(text, { rate: 0.6 }), 'ghost')) : null,
       reveal: false,
     });
   },
@@ -676,6 +684,7 @@ const renderers = {
       ask: 'Say this in Japanese, out loud',
       shown: h('div', { class: 'big-en' }, en),
       target: accept[0],
+      en,
       reveal: true,
     });
   },
@@ -802,13 +811,13 @@ const renderers = {
     const after = h('div');
     const box = input({ inputmode: 'numeric', lang: 'en', placeholder: '¥', 'aria-label': 'Number of yen' });
     let locked = false;
-    const form = h('form', { class: 'typing' }, box, h('button', { type: 'submit', class: 'btn primary' }, 'Check'));
+    const form = h('form', { class: 'typing' }, box, h('button', { type: 'submit', class: 'btn primary' }, 'Check'), showMe(box));
     form.addEventListener('submit', event => {
       event.preventDefault();
       const given = Number(box.value.normalize('NFKC').replace(/[^0-9]/g, ''));
-      if (locked || !box.value.trim()) return;
+      if (locked || (!box.value.trim() && !box.dataset.gaveUp)) return;
       locked = true;
-      const correct = given === step.answer;
+      const correct = !box.dataset.gaveUp && given === step.answer;
       model.noteAnswer(step.skill, correct);
       feedback(after, { correct, model: step.note, say: step.note, note: `¥${step.answer.toLocaleString('en-US')}`, onContinue: () => ctx.done({ correct, counted: true }) });
     });
@@ -848,6 +857,14 @@ const renderers = {
 
 const heardOrRead = step => (step.say && (quiet() || !canSpeak()) ? { ...step, say: null, big: step.say } : step);
 
+/** "Show me": give up on a typed answer without having to type something wrong. */
+const showMe = box => button('Show me', () => { box.value = ''; box.dataset.gaveUp = '1'; box.form.requestSubmit(); }, 'ghost showme');
+
+const RARE_KANA = {
+  ぢ: 'the rare one, as in はな＿ (a nosebleed)', づ: 'the rare one, as in つ＿く (to continue)',
+  ヂ: 'the rare one, almost only in old spellings', ヅ: 'the rare one, almost only in compound words',
+};
+
 /** Count a sentence against its grammar card when it has one, and credit what else it used. */
 function tally(ctx, step, data, skill, correct, grade) {
   if (data.item) ctx.grade(data.item.id, skill, grade, skill);
@@ -866,30 +883,55 @@ function prompt(step) {
   ];
 }
 
-// Record, compare, self-rate. Timing is measured; correctness of sounds is only ever a hint.
-function speakingScreen(host, ctx, { ask, shown, target, before, reveal }) {
+// A sentence that would not come out comes back another time.
+function remember(target, en, said) {
+  if (!en) return;
+  model.noteSaid(target, en, said);
+}
+
+// Record, compare, self-rate. Timing is measured and graded for flow; whether the sounds are
+// right is the learner's call, helped by the recording.
+function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal }) {
   const after = h('div');
   const text = plain(target);
+  const opened = Date.now();
+  let waited = 0;
   let recording = null;
   let listening = null;
   let gone = false;
+
+  const answer = () => h('div', null, h('p', null, 'One way to say it:'), h('div', { class: 'big' }, jp(target, { ruby: 'always' })), sayButton(target) ?? '');
+  const judge = (measured, fluency) => h('div', { class: 'row' },
+    button('Close', () => { remember(target, en, true); ctx.done({ counted: true, ungraded: true, correct: true, measured: measured && { ...measured, close: 1 }, fluency }); }),
+    button('Not yet', () => { remember(target, en, false); ctx.done({ counted: true, ungraded: true, correct: false, measured, fluency }); }, 'ghost'));
+
+  // Without a microphone: say it, then look, then judge. The answer is never withheld.
+  const unrecorded = why => {
+    const show = button('I said it, show me', () => {
+      show.remove();
+      clear(after).append(reveal ? answer() : '', h('p', null, 'How close were you?'), judge(null, null));
+      if (reveal) autoSpeak(text);
+    });
+    return h('div', null, h('p', { class: 'note' }, why), show);
+  };
+
   const mic = button('🎙 Record', async () => {
     if (recording) return finish();
+    mic.disabled = true;
+    waited = Date.now() - opened;
     try {
       recording = await record();
     } catch {
-      toast('The microphone is not available');
-      if (mic.isConnected) {
-        mic.replaceWith(h('p', { class: 'note' }, 'The microphone is not available. Say it aloud anyway.'),
-          button('I said it', () => ctx.done({ counted: true, ungraded: true })));
-      }
+      if (mic.isConnected) mic.replaceWith(unrecorded('The microphone is not available. To allow it, open your browser’s settings for this site. Say it aloud anyway.'));
       return;
     }
+    mic.disabled = false;
     if (gone) { recording.cancel(); return; }
-    listening = canRecognise() ? recognise() : null;
+    listening = canRecognise() && state.prefs().recognise ? recognise() : null;
     mic.textContent = '⏹ Stop';
     mic.classList.add('live');
   });
+
   async function finish() {
     const rec = recording;
     recording = null;
@@ -898,34 +940,41 @@ function speakingScreen(host, ctx, { ask, shown, target, before, reveal }) {
     mic.classList.remove('live');
     const result = await rec.stop();
     const heard = listening ? await listening.stop() : [];
-    const words = text.replace(/[。、！？\s]/g, '').length;
-    const facts = result.heard
-      ? [`Started after ${(result.latencyMs / 1000).toFixed(1)} s`, `${(result.totalMs / 1000).toFixed(1)} s long`,
-        result.pauses ? `${result.pauses} pause${result.pauses > 1 ? 's' : ''}` : 'no pauses',
-        result.totalMs > 300 ? `about ${(words / (result.totalMs / 1000)).toFixed(1)} characters a second` : null].filter(Boolean)
-      : ['No sound was picked up.'];
+    listening = null;
+    const flow = fluency.attempt(reading(target), result, waited);
+    const measured = flow && { said: flow.beats, saidMs: flow.ms, startMs: flow.start, pauses: flow.pauses, tries: 1 };
+    const facts = !result.heard ? ['No sound was picked up.'] : flow ? [
+      `${flow.rate.toFixed(1)} sounds a second (everyday speech is about ${fluency.NATIVE})`,
+      `started after ${(flow.start / 1000).toFixed(1)} s`,
+      flow.pauses ? `${flow.pauses} pause${flow.pauses > 1 ? 's' : ''}` : 'no pauses',
+    ] : [`${(result.totalMs / 1000).toFixed(1)} s`, 'too short to judge the flow'];
     const match = heard.length ? heard.some(h2 => matchesJapanese(h2, [target])) : null;
-    const done = close => () => ctx.done({ counted: true, ungraded: true, correct: close, fluency: result.heard ? result : null });
     clear(after).append(
-      reveal ? h('div', null, h('p', null, 'One way to say it:'), h('div', { class: 'big' }, jp(target, { ruby: 'always' })), sayButton(target) ?? '') : '',
+      reveal ? answer() : '',
       h('audio', { controls: true, src: result.url }),
+      flow ? h('p', null, 'Flow: ', h('strong', null, flow.level)) : '',
       h('p', { class: 'note' }, facts.join(' · ')),
       heard.length ? h('p', { class: 'note' }, match ? 'Your phone understood you.' : `Your phone heard: ${heard[0]} (it can be wrong)`) : '',
       aiSpeechButton(result.blob, target) ?? '',
       h('p', null, 'Compare the two. How close were you?'),
-      h('div', { class: 'row' }, button('Close', done(true)), button('Not yet', done(false), 'ghost')),
+      judge(measured, result.heard ? result : null),
     );
     mic.disabled = false;
   }
+
+  const understand = canRecognise() && canRecord() ? h('label', { class: 'toggle' },
+    h('input', { type: 'checkbox', checked: !!state.prefs().recognise, onchange: e => state.setPrefs({ recognise: e.target.checked }) }),
+    h('span', null, 'Let my phone try to understand me', h('small', null, 'Sends your voice to Apple or Google.'))) : '';
+
   host.append(
     h('div', { class: 'prompt' }, h('div', { class: 'ask' }, ask), shown),
     before ?? '',
-    canRecord() ? mic : h('p', { class: 'note' }, 'This browser cannot record. Say it aloud anyway.'),
-    canRecord() ? '' : button('I said it', () => ctx.done({ counted: true, ungraded: true })),
+    canRecord() ? mic : unrecorded('This browser cannot record. Say it aloud anyway.'),
+    understand,
     skipRow(ctx, "Can't talk now", 'speak'),
     after,
   );
-  return () => { gone = true; recording?.cancel(); };
+  return () => { gone = true; listening?.stop(); recording?.cancel(); };
 }
 
 function leechNote(data) {

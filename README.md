@@ -77,7 +77,7 @@ A personal Google account can send about 100 of these emails a day.
 
 ## Limits of the free services
 
-- Firestore allows about 20,000 writes a day, roughly a few hundred learners practising daily.
+- Firestore allows about 20,000 writes a day, roughly 200 signed-in learners practising half an hour daily. People without an account use none of it.
   Past that, syncing pauses until the next day and phones keep working.
 - The free AI allowance is small and changes. The owner page sets the models and the caps, and
   the app switches AI off for an hour after repeated failures.

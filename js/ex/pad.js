@@ -39,6 +39,7 @@ export function createPad({ onStroke } = {}) {
   const wrap = h('div', { class: 'padwrap' }, ghost, canvas);
   let strokes = [];
   let current = null;
+  let finger = null; // the pointer that is writing: a palm or a second finger is ignored
   let size = 0;
   let locked = false;
 
@@ -77,8 +78,9 @@ export function createPad({ onStroke } = {}) {
   };
 
   canvas.addEventListener('pointerdown', e => {
-    if (locked) return;
     e.preventDefault();
+    if (locked || finger !== null) return;
+    finger = e.pointerId;
     fitCanvas();
     try { canvas.setPointerCapture(e.pointerId); } catch { /* not supported */ }
     current = [point(e)];
@@ -86,13 +88,14 @@ export function createPad({ onStroke } = {}) {
     paint();
   });
   canvas.addEventListener('pointermove', e => {
-    if (!current) return;
+    if (!current || e.pointerId !== finger) return;
     current.push(point(e));
     paint();
   });
-  const lift = () => {
-    if (!current) return;
+  const lift = e => {
+    if (!current || e.pointerId !== finger) return;
     current = null;
+    finger = null;
     onStroke?.(strokes.length);
   };
   canvas.addEventListener('pointerup', lift);
@@ -107,9 +110,11 @@ export function createPad({ onStroke } = {}) {
     undo() { if (!locked) { strokes.pop(); paint(); onStroke?.(strokes.length); } },
     clear() { if (!locked) { strokes = []; paint(); onStroke?.(0); } },
     /** Show a faint model behind the writing area, or remove it with null. */
-    ghost(paths) {
+    ghost(paths, { animate = false } = {}) {
       ghost.replaceChildren();
-      if (paths) ghost.append(model(paths, { cls: 'model faint' }));
+      if (!paths) return;
+      ghost.append(model(paths, { cls: 'model faint' }));
+      if (animate) ghost.append(model(paths, { cls: 'model lead', animate }));
     },
   };
 }

@@ -86,8 +86,14 @@ function sentenceQuestion(step, random) {
   let wrong = step.wrong;
   if (!wrong) {
     const all = sentences.rows();
+    // Sentences that share a word with this one come first: knowing that one word is then not
+    // enough to pick the answer out.
+    const keys = new Set(step.row[2]);
+    const near = shuffle(all.filter(r => r[1] !== en && r[0] !== jp && r[2].some(k => keys.has(k))), random)
+      .sort((a, b) => b[2].filter(k => keys.has(k)).length - a[2].filter(k => keys.has(k)).length);
     const similar = pickSome(all, 12, random, r => r[1] !== en && Math.abs(r[1].length - en.length) < 14);
-    wrong = uniqueBy(similar.length >= 3 ? similar : pickSome(all, 6, random, r => r[1] !== en), r => r[1]).map(r => r[1]);
+    const pool = [...near.slice(0, 3), ...similar, ...pickSome(all, 6, random, r => r[1] !== en)];
+    wrong = uniqueBy(pool, r => r[1]).map(r => r[1]);
   }
   return {
     format: 'read', sentence: jp, model: en,
@@ -145,6 +151,12 @@ export function build(step) {
       return { ...base, prompt: en, accept, model: accept[0] };
     }
     if (!it.pick) return meaningOfExample(it, base, step, random);
+    if (step.f === 'type') {
+      // The same gap as when choosing, now with nothing offered.
+      const [sentence, answer, , en] = drill(it, 'pick', step.n ?? Math.floor(random() * it.pick.length));
+      const full = sentence.replace('__', answer);
+      return { ...base, ask: 'Type what fills the gap', big: sentence, sub: en, accept: [answer], model: full, say: full };
+    }
     const n = step.n ?? Math.floor(random() * it.pick.length);
     const [sentence, answer, wrong, en] = drill(it, 'pick', n);
     return {
@@ -197,6 +209,8 @@ export function build(step) {
 /** Check a typed answer against a built question. */
 export function checkTyped(q, given) {
   if (q.romaji) {
+    // The question is how it sounds in Latin letters, so typing the kana back is no answer.
+    if (!/[a-z]/i.test(given)) return false;
     // Several kana share one romaji spelling (じ and ぢ), so compare by sound too.
     const kana = romajiToKana(given.trim());
     return matchesJapanese(given, q.accept) || toRomaji(kana) === toRomaji(q.accept[0]);

@@ -126,7 +126,7 @@ export function show(root, { go }) {
 
   function summary(s) {
     stop();
-    cloud.saveNow();
+    cloud.saveNow(true);
     root.querySelector('.skip').hidden = true;
     title.textContent = 'Done';
     bar.value = 1;

@@ -201,6 +201,9 @@ ruby { ruby-align: center; }
 
 .typing { display: flex; gap: 0.5rem; align-items: stretch; }
 .typing .btn { width: auto; margin: 0; }
+.typing { flex-wrap: wrap; }
+.typing input { flex: 1 1 10rem; min-width: 0; }
+.typing:has(input:disabled) .showme { display: none; }
 .answer { width: 100%; min-width: 0; min-height: 3rem; padding: 0.5rem 0.7rem; font-size: 1.25rem; border: 2px solid var(--line); border-radius: 0.75rem; background: var(--card); }
 textarea.answer { resize: vertical; }
 
@@ -208,7 +211,7 @@ textarea.answer { resize: vertical; }
 .tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 1rem 0; min-height: 3rem; }
 .tile { min-height: 2.8rem; padding: 0.3rem 0.8rem; font-size: 1.25rem; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 0.6rem; background: var(--card); }
 
-.padwrap { position: relative; width: min(100%, 20rem, 45vh); aspect-ratio: 1; margin: 0 auto; background: var(--card); border: 2px solid var(--line); border-radius: 1rem; }
+.padwrap { position: relative; width: min(100%, 20rem, 40vh); aspect-ratio: 1; margin: 0 auto; background: var(--card); border: 2px solid var(--line); border-radius: 1rem; }
 .padwrap::before, .padwrap::after { content: ""; position: absolute; pointer-events: none; }
 .padwrap::before { left: 50%; top: 6%; bottom: 6%; border-left: 1px dashed var(--line); }
 .padwrap::after { top: 50%; left: 6%; right: 6%; border-top: 1px dashed var(--line); }
@@ -217,6 +220,7 @@ textarea.answer { resize: vertical; }
 svg.model path { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 svg.model text { font-size: 8px; fill: var(--accent); }
 svg.model.faint { color: var(--line); }
+svg.model.lead { color: var(--accent); opacity: 0.4; position: absolute; inset: 0; }
 svg.model path.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: stroke 0.6s ease forwards; }
 svg.model text { animation: appear 0.01s both; }
 @keyframes stroke { to { stroke-dashoffset: 0; } }

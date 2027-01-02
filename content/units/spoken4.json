@@ -1,0 +1,117 @@
+{
+ "id": "spoken4",
+ "title": "Spoken Japanese: てる, てた and てく",
+ "cando": ["Hear ている when it shrinks to てる", "Follow てた, てない and てます", "Understand てく and てくる: take along, go and come back"],
+ "lessons": [
+  {"t": "Killing time", "notes": [
+   "Fast speech swallows sounds. In the next lessons you learn which ones, so that you can hear the words you already know."
+  ], "words": [
+   ["ぼーっとする", "to space out, stare into nothing"], ["だらだらする", "to laze around"], ["{散歩|さんぽ}する", "to take a walk"], ["{迷|まよ}う", "to get lost, to be unable to decide"], ["{気|き}になる", "to be on your mind, to make you curious"], ["{気|き}にする", "to mind, to worry about"]
+  ]},
+  {"t": "Out and about", "words": [
+   ["{鍵|かぎ}", "key, lock"], ["{地図|ちず}", "map"], ["{充電|じゅうでん}", "charge (of a battery)"], ["{圏外|けんがい}", "no signal"], ["{画面|がめん}", "screen"], ["{近道|ちかみち}", "shortcut"]
+  ]},
+  {"t": "Squeezed ている", "grammar": [
+   {
+    "id": "sp-teru", "title": "てる: ている without the い", "pattern": "…てる／でる",
+    "explain": [
+     "In speech, the い of ている nearly always disappears: {食|た}べている becomes {食|た}べてる, {読|よ}んでいる becomes {読|よ}んでる.",
+     "The polite form shrinks too: {待|ま}っています becomes {待|ま}ってます.",
+     "てる then changes like a る verb: てる, てない, てた, てて."
+    ],
+    "examples": [["{今|いま}、{何|なに}してる？", "What are you doing right now?"], ["{雨|あめ}が　{降|ふ}ってるよ。", "It's raining, you know."], ["{駅|えき}で　{待|ま}ってます。", "I'm waiting at the station."]],
+    "pick": [
+     ["{雨|あめ}が　{降|ふ}っ__よ。", "てる", ["でる", "るて", "てい"], "It's raining, you know."],
+     ["いま、{本|ほん}を　{読|よ}ん__。", "でる", ["てる", "だる", "でい"], "I'm reading a book right now."],
+     ["{祖母|そぼ}は　{京都|きょうと}に　{住|す}ん__。", "でます", ["てます", "だます", "でいます ます"], "My grandmother lives in Kyoto. (polite, spoken)"]
+    ],
+    "build": [
+     [["いま", "、", "{何|なに}", "してる", "？"], "What are you doing now?"],
+     [["{歌|うた}を", "{聞|き}いてる"], "I'm listening to a song."]
+    ],
+    "make": [
+     ["What are you doing? (casual)", ["{何|なに}してる", "{何|なに}してるの", "{何|なに}をしてる", "いま{何|なに}してる"]],
+     ["I'm waiting. (casual)", ["{待|ま}ってる", "{待|ま}ってるよ"]]
+    ]
+   },
+   {
+    "id": "sp-teta", "title": "てた and てない: was doing, am not doing", "pattern": "…てた／てない",
+    "explain": [
+     "ていた becomes てた and ていない becomes てない.",
+     "So {寝|ね}てた is I was asleep, and {聞|き}いてない is I wasn't listening, or nobody told me.",
+     "{知|し}ってる is I know. Its opposite is not てない but {知|し}らない."
+    ],
+    "examples": [["ごめん、{寝|ね}てた。", "Sorry, I was asleep."], ["{全然|ぜんぜん}　{聞|き}いてない。", "I wasn't listening at all."], ["ずっと　{待|ま}ってたよ。", "I've been waiting all this time."]],
+    "pick": [
+     ["ごめん、{寝|ね}__。", "てた", ["てる", "てない", "たて"], "Sorry, I was sleeping."],
+     ["{朝|あさ}ご{飯|はん}は、まだ　{食|た}べ__。", "てない", ["てる", "てた", "ないて"], "I haven't had breakfast yet."],
+     ["さっきから　ここで　{待|ま}っ__よ。", "てた", ["てない", "でた", "とた"], "I've been waiting here for a while."]
+    ],
+    "build": [
+     [["きのう", "、", "{何|なに}", "してた", "？"], "What were you doing yesterday?"],
+     [["{何|なに}も", "{聞|き}いてない"], "I haven't heard anything."]
+    ],
+    "make": [
+     ["Sorry, I was sleeping. (casual)", ["ごめん、{寝|ね}てた", "{寝|ね}てた", "ごめんね、{寝|ね}てた"]],
+     ["I haven't eaten yet. (casual)", ["まだ{食|た}べてない", "まだ{食|た}べてないよ"]]
+    ]
+   },
+   {
+    "id": "sp-teku", "title": "てく and てくる: going and coming back", "pattern": "…てく／てくる",
+    "explain": [
+     "ていく loses its い as well: {持|も}っていく becomes {持|も}ってく, take along.",
+     "てくる stays as it is: {買|か}ってくる means I'll go, buy it and come back.",
+     "{食|た}べてく？ means will you eat before you go?"
+    ],
+    "examples": [["かさ、{持|も}ってく？", "Are you taking an umbrella?"], ["ジュースを　{買|か}ってくる。", "I'll go and get some juice."], ["お{茶|ちゃ}、のんでく？", "Will you stay for a cup of tea?"]],
+    "pick": [
+     ["{雨|あめ}だよ。かさ、{持|も}っ__？", "てく", ["でく", "たく", "るく"], "It's raining. Taking an umbrella?"],
+     ["ちょっと　コーヒーを　{買|か}っ__。", "てくる", ["でくる", "たくる", "るくる"], "I'll just pop out for coffee."],
+     ["ラーメン、{食|た}べ__？", "てく", ["でく", "るく", "たく"], "Want to have ramen on the way?"]
+    ],
+    "build": [
+     [["ジュース", "、", "{買|か}ってくる", "ね"], "I'll go and get juice, OK?"],
+     [["ご{飯|はん}", "、", "{食|た}べてく", "？"], "Will you stay and eat?"]
+    ],
+    "make": [
+     ["I'll take an umbrella. (casual)", ["かさ、{持|も}ってく", "かさを{持|も}ってく", "{傘|かさ}を{持|も}ってく"]],
+     ["I'll go and buy it. (I'll be back)", ["{買|か}ってくる", "{買|か}ってくるね", "{買|か}ってきます"]]
+    ]
+   }
+  ]}
+ ],
+ "story": {"scene": "station", "time": "day", "title": "Where are you?", "lines": [
+  ["Yui", "もしもし、りく？　{今|いま}　どこ？", "Hello, Riku? Where are you?"],
+  ["Riku", "え、{今|いま}？　うちに　いる。", "Huh, now? I'm at home."],
+  ["Yui", "うち！？　{映画|えいが}は　{三時|さんじ}だよ。", "Home!? The film's at three."],
+  ["Riku", "ごめん、{寝|ね}てた。", "Sorry, I was asleep."],
+  ["Yui", "もう！　あたし、{駅|えき}で　ずっと　{待|ま}ってるよ。", "Honestly! I've been waiting at the station all this time."],
+  ["Riku", "すぐ　{行|い}く！　{今|いま}、くつを　さがしてる。", "Coming right now! I'm looking for my shoes."],
+  ["Yui", "{雨|あめ}が　{降|ふ}ってるから、かさ　{持|も}ってきてね。", "It's raining, so bring an umbrella."],
+  ["Riku", "えっ、{雨|あめ}？　{全然|ぜんぜん}　{見|み}てなかった。", "What, rain? I hadn't even looked."],
+  ["Riku", "もしもし。{今|いま}、{走|はし}ってる。", "Hello. I'm running now."],
+  ["Yui", "{地図|ちず}、{持|も}ってる？", "Do you have a map?"],
+  ["Riku", "{持|も}ってる。でも、{充電|じゅうでん}が　あと{少|すこ}し。", "I do. But I've hardly any battery left."],
+  ["Yui", "じゃ、よく{聞|き}いて。{駅|えき}の　{前|まえ}の　{道|みち}を　まっすぐ{来|き}て。", "Then listen. Come straight down the road in front of the station."],
+  ["Riku", "{近道|ちかみち}、{知|し}ってる。{公園|こうえん}を　{通|とお}るよ。", "I know a shortcut. I'll go through the park."],
+  ["Yui", "{絶対|ぜったい}　{迷|まよ}うよ、それ。", "You're going to get lost that way."],
+  ["Riku", "{大丈夫|だいじょうぶ}……。あれ？　ここ、どこ？", "It's fine... Huh? Where is this?"],
+  ["Yui", "ほら、{迷|まよ}ってる！", "See, you're lost!"],
+  ["Riku", "{白|しろ}い　{猫|ねこ}が　こっちを　{見|み}てる。", "A white cat is looking at me."],
+  ["Yui", "{猫|ねこ}は　いいから！　{道|みち}を　{聞|き}いて！", "Forget the cat! Ask someone the way!"],
+  ["Riku", "あ、{駅|えき}が　{見|み}えた。ゆいも　{見|み}える。お{待|ま}たせ！", "Oh, there's the station. I can see you too. Sorry for the wait!"],
+  ["Yui", "{映画|えいが}、もう　{始|はじ}まってるよ。", "The film's already started."],
+  ["Riku", "……じゃ、{次|つぎ}の{回|かい}まで、ラーメン　{食|た}べてく？", "...So, want to grab ramen till the next showing?"],
+  ["Yui", "りくが　{払|はら}ってね。", "You're paying."]
+ ], "questions": [
+  ["Why is Riku still at home at first?", "Riku was asleep", ["Riku was watching a film", "Riku was waiting for the rain to stop"]],
+  ["What is Riku's phone running out of?", "Battery", ["Money", "Maps"]],
+  ["What does Riku suggest at the end?", "Eating ramen until the next showing", ["Going home", "Following the cat"]]
+ ]},
+ "talk": [
+  ["Where are you now? (casual)", ["{今|いま}どこ", "{今|いま}どこにいる", "{今|いま}、どこにいるの", "どこにいるの"]],
+  ["I was asleep. (casual)", ["{寝|ね}てた", "{寝|ね}てたよ"]],
+  ["It's raining. (casual)", ["{雨|あめ}が{降|ふ}ってる", "{雨|あめ}{降|ふ}ってる", "{雨|あめ}が{降|ふ}ってるよ"]]
+ ],
+ "prompt": ["Answer a friend who is waiting for you and asks where you are.", "ごめん、{寝|ね}てた！　{今|いま}、{走|はし}ってる。あと{十分|じゅっぷん}！", ["I used てる for what I am doing", "I used てた for what I was doing"]]
+}

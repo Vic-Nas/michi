@@ -93,11 +93,44 @@ const scaleBy = (strokes, size) => strokes.map(s => s.map(p => ({ x: p.x / size,
 
 const meanDist = (a, b) => a.reduce((sum, p, i) => sum + dist(p, b[i]), 0) / a.length;
 
+const length = s => s.slice(1).reduce((sum, p, i) => sum + dist(s[i], p), 0);
+const height = s => s.reduce((sum, p) => sum + p.y, 0) / s.length;
+const topOf = s => Math.min(...s.map(p => p.y));
+// How far left of stroke b the start of stroke a lies, level with it.
+const leftOf = (a, b) => {
+  const near = b.reduce((best, p) => (Math.abs(p.y - a[0].y) < Math.abs(best.y - a[0].y) ? p : best));
+  return near.x - a[0].x;
+};
+
+// Characters that differ in one thing only: which line is longer, whether a stroke sticks out,
+// whether two strokes touch. The overall shape cannot tell them apart, so that one thing is
+// checked. Each row: the two characters, what is true of the first, and what to say for each.
+const TWINS = [
+  ['土', '士', s => length(s[2]) > length(s[0]) * 1.05, 'In 土 the bottom line is the longer one.', 'In 士 the top line is the longer one.'],
+  ['未', '末', s => length(s[0]) < length(s[1]), 'In 未 the top line is the shorter one.', 'In 末 the top line is the longer one.'],
+  ['刀', '力', s => s[1][0].y - topOf(s[0]) > -0.06, 'In 刀 the left stroke starts at the top line.', 'In 力 the left stroke sticks out above the top.'],
+  ['午', '牛', s => s[3][0].y - height(s[1]) > -0.11, 'In 午 the upright does not stick out at the top.', 'In 牛 the upright sticks out above the first line.'],
+  ['天', '夫', s => s[2][0].y - height(s[0]) > -0.11, 'In 天 the long stroke starts at the top line.', 'In 夫 the long stroke sticks out above the top line.'],
+  ['入', '八', s => Math.min(...s[1].map(p => dist(s[0][0], p))) < 0.1, 'In 入 the two strokes touch.', 'In 八 the two strokes stay apart.'],
+  ['わ', 'れ', s => s.at(-1).at(-1).x < s.at(-1).at(-4).x, 'わ ends curving back to the left.', 'れ ends flicking out to the right.'],
+  ['大', '丈', s => leftOf(s[2], s[1]) < 0.09, 'In 大 the last stroke starts on the one before.', 'In 丈 the last two strokes cross.'],
+];
+
+/** The look-alike a drawing is closer to than to the character asked for, or null. */
+export function twinOf(char, strokes) {
+  for (const [a, b, isA, sayA, sayB] of TWINS) {
+    if (char !== a && char !== b) continue;
+    if (isA(strokes) !== (char === a)) return { type: 'twin', twin: char === a ? b : a, hint: char === a ? sayA : sayB };
+  }
+  return null;
+}
+
 /**
- * user: strokes drawn on a square of side `box`. ref: strokes on the 109 grid.
+ * user: strokes drawn on a square of side `box`. ref: strokes on the 109 grid. char, when given,
+ * is the character asked for.
  * Returns { pass, score, issues: [{type, stroke}] } with 1-based stroke numbers.
  */
-export function grade(user, ref, { box = 109, strict = 'normal' } = {}) {
+export function grade(user, ref, { box = 109, strict = 'normal', char = '' } = {}) {
   const tol = TOLERANCE[strict] ?? TOLERANCE.normal;
   if (!user.length) return { pass: false, score: 0, issues: [{ type: 'count', stroke: 0 }] };
   const sameCount = user.length === ref.length;
@@ -112,12 +145,31 @@ export function grade(user, ref, { box = 109, strict = 'normal' } = {}) {
   const issues = [];
   let cost = 0;
 
-  if (sameCount) {
+  if (sameCount && strict === 'lenient') {
+    // Gentle forgives order and direction, but every stroke of the character must still be there:
+    // each drawn stroke is paired with a different stroke of the model.
+    const pairs = u.flatMap((_, i) => r.map((_, j) => [Math.min(forward(i, j), backward(i, j)), i, j])).sort((a, b) => a[0] - b[0]);
+    const drawn = new Set(), used = new Set(), far = [];
+    for (const [c, i, j] of pairs) {
+      if (drawn.has(i) || used.has(j)) continue;
+      drawn.add(i);
+      used.add(j);
+      cost += c;
+      if (c > tol) far.push(i);
+    }
+    far.sort((a, b) => a - b).forEach(i => issues.push({ type: 'shape', stroke: i + 1 }));
+  } else if (sameCount) {
     u.forEach((_, i) => {
-      const straight = forward(i, i);
-      cost += Math.min(straight, backward(i, i));
+      const straight = forward(i, i), reversed = backward(i, i);
+      cost += Math.min(straight, reversed);
+      // A short stroke drawn backwards still lies close to the model, so compare the two ways.
+      if (reversed < straight * 0.8 && reversed <= tol) { issues.push({ type: 'direction', stroke: i + 1 }); return; }
+      // Two strokes that each sit clearly better in the other's place were drawn in the wrong order.
+      if (r.some((_, j) => j !== i && forward(i, j) < straight * 0.5 && forward(j, i) < forward(j, j) * 0.9)) {
+        issues.push({ type: 'order', stroke: i + 1 });
+        return;
+      }
       if (straight <= tol) return;
-      if (backward(i, i) <= tol) { issues.push({ type: 'direction', stroke: i + 1 }); return; }
       const other = r.findIndex((_, j) => j !== i && forward(i, j) <= tol);
       issues.push({ type: other >= 0 ? 'order' : 'shape', stroke: i + 1 });
     });
@@ -135,12 +187,23 @@ export function grade(user, ref, { box = 109, strict = 'normal' } = {}) {
     cost += (Math.abs(ref.length - user.length)) * tol * 2;
   }
 
+  if (char && sameCount && !issues.length) {
+    const twin = twinOf(char, u);
+    if (twin) issues.push(twin);
+  }
+  // One stroke has nothing to be compared with: a tick or a speck must not pass for it.
+  if (ref.length === 1 && user.length === 1 && !issues.length) {
+    const reach = s => { const xs = s.map(p => p.x), ys = s.map(p => p.y); return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); };
+    if (reach(user[0]) / box < reach(ref[0].length ? ref[0] : [{ x: 0, y: 0 }]) / 109 * 0.4) issues.push({ type: 'small', stroke: 1 });
+  }
+
   const score = Math.max(0, 1 - cost / Math.max(user.length, ref.length) / (tol * 2));
-  const blocking = strict === 'lenient' ? issues.filter(x => x.type !== 'order' && x.type !== 'direction') : issues;
-  return { pass: blocking.length === 0, score, issues };
+  return { pass: issues.length === 0, score, issues };
 }
 
 export function describe(issue, ref) {
+  if (issue.type === 'twin') return `That looks like ${issue.twin}. ${issue.hint}`;
+  if (issue.type === 'small') return 'Draw it larger, filling more of the square.';
   if (issue.type === 'count') return `It takes ${ref.length} stroke${ref.length === 1 ? '' : 's'}, you drew ${issue.stroke}.`;
   if (issue.type === 'order') return `Stroke ${issue.stroke} was drawn out of order.`;
   if (issue.type === 'direction') return `Stroke ${issue.stroke} goes the other way.`;

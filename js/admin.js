@@ -7,13 +7,15 @@ import * as cloud from './cloud.js';
 import * as content from './content.js';
 import { DEFAULTS } from './ai.js';
 import { plain } from './kana.js';
+import { firebaseConfig } from './config.js';
 
 const root = document.getElementById('app');
 const USERS_SHOWN = 500;
 const EVENTS_SHOWN = 100;
 // Free plan allowance per day, and what one active learner writes on a normal day.
 const FREE_WRITES = 20000;
-const WRITES_PER_LEARNER = 50;
+// Measured for half an hour of practice, rounded up.
+const WRITES_PER_LEARNER = 100;
 
 const page = (...kids) => clear(root).append(h('div', null, h('h1', null, 'Michi owner page'), ...kids));
 const card = (title, ...kids) => h('section', { class: 'card' }, h('h2', null, title), ...kids);
@@ -45,7 +47,8 @@ async function overview() {
     F.getCountFromServer(users),
     F.getDocs(F.query(users, F.orderBy('lastActive', 'desc'), F.limit(USERS_SHOWN))),
   ]);
-  return { total: total.data().count, people: snap.docs.map(d => ({ uid: d.id, ...d.data() })) };
+  const run = await F.getDoc(F.doc(store, 'status', 'reminders')).catch(() => null);
+  return { total: total.data().count, people: snap.docs.map(d => ({ uid: d.id, ...d.data() })), reminders: run?.data() };
 }
 
 async function events() {
@@ -63,7 +66,7 @@ async function aiUse() {
   })));
 }
 
-function learnerCards({ total, people }) {
+function learnerCards({ total, people, reminders }) {
   const now = Date.now();
   const active = days => people.filter(p => now - p.lastActive < days * DAY).length;
   const joined = days => people.filter(p => now - p.createdAt < days * DAY).length;
@@ -88,8 +91,12 @@ function learnerCards({ total, people }) {
         stat(people.filter(p => p.holiday).length, 'on holiday')),
       total > people.length ? h('p', { class: 'note' }, `Figures other than the total cover the ${people.length} most recent learners.`) : null,
     ),
+    card('Reminder emails', h('p', null, reminders?.at
+      ? `Last run ${new Date(reminders.at).toLocaleString()}. Sent that day: ${reminders.sent}. Not sent: ${reminders.skipped}.`
+      : 'The reminder script has not reported yet.')),
     card('Room left on the free plan',
-      h('p', null, `About ${capacity} learners a day fit the free database allowance. Today: ${daily}.`),
+      h('p', null, `About ${capacity} signed-in learners practising half an hour a day fit the free database allowance. Today: ${daily}.`),
+      h('p', null, h('a', { href: `https://console.firebase.google.com/project/${firebaseConfig.projectId}/usage`, rel: 'noopener', target: '_blank' }, 'Actual use, in the Firebase console')),
       h('progress', { max: capacity, value: Math.min(daily, capacity) }),
       daily > capacity * 0.6 ? h('p', { class: 'warn' }, 'Getting close. Beyond the limit, syncing pauses until the next day. Learners keep working on their phones.') : null,
     ),
@@ -114,6 +121,7 @@ function eventCard(title, note, list, columns, cells) {
   section.append(table([...columns, ''], list.map(e => {
     const remove = h('button', {
       type: 'button', class: 'link small', onclick: async () => {
+        if (!confirm('Delete this report?')) return;
         try {
           await F.deleteDoc(e.ref);
           remove.closest('tr').remove();
@@ -168,7 +176,7 @@ async function settingsCard() {
     field('Models, best first', models),
     field('AI requests per learner per day', perUser),
     field('AI requests in all per day', global),
-    field('Message shown to everyone', banner),
+    field('Message shown to signed-in learners', banner),
     h('p', { class: 'note' }, 'Phones pick up changes the next time the app is opened.'),
     h('button', {
       type: 'button', class: 'btn', onclick: async () => {

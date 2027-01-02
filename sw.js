@@ -1,13 +1,13 @@
 // Offline support. Online, the network always wins, so updates arrive at once; the copy kept
 // here is used when the network is missing or slow.
 
-const CACHE = 'michi-v13';
+const CACHE = 'michi-v14';
 const FOREVER = /cdn\.jsdelivr\.net\/gh\/KanjiVG|www\.gstatic\.com\/firebasejs\/|\/data\/strokes\//;
 
 const SHELL = [
   './', './index.html', './css/app.css', './admin.html', './css/admin.css', './manifest.webmanifest', './icons/icon.svg', './content/course.json', './content/classes.json',
   ...['main', 'util', 'kana', 'fsrs', 'db', 'state', 'content', 'srs', 'planner', 'session', 'placement', 'audio',
-    'strokes', 'ui', 'report', 'model', 'sentences', 'director', 'config', 'cloud', 'ai', 'admin', 'grading/handwriting', 'ex/render', 'ex/questions', 'ex/pad',
+    'strokes', 'ui', 'report', 'fluency', 'model', 'sentences', 'director', 'config', 'cloud', 'ai', 'admin', 'grading/handwriting', 'ex/render', 'ex/questions', 'ex/pad',
     'art', 'sfx', 'stamps', 'ears', 'life', 'text', 'conjugate', 'lexicon', 'maker', 'patterns', 'views/library', 'views/text', 'views/today', 'views/sitting', 'views/course', 'views/progress', 'views/onboarding', 'views/settings',
   ].map(name => `./js/${name}.js`),
 ];
@@ -15,11 +15,13 @@ const SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(SHELL);
+    // Past the browser's own cache, which may still hold the previous version.
+    const addAll = urls => cache.addAll(urls.map(url => new Request(url, { cache: 'reload' })));
+    await addAll(SHELL);
     const course = await (await fetch('./content/course.json')).json();
-    await cache.addAll([
+    await addAll([
       ...course.stages.flatMap(s => s.units).map(id => `./content/units/${id}.json`),
-      ...course.stages.filter(s => s.file).flatMap(s => [`./content/${s.file}`, `./content/stories/${s.file}`]),
+      ...course.stages.filter(s => s.file).flatMap(s => [`./content/${s.file}`, `./content/stories/${s.file}`, `./content/drills/${s.file}`]),
       './content/sentences/2.json', './content/sentences/3.json',
     ]);
     await self.skipWaiting();

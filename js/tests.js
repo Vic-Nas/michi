@@ -150,7 +150,8 @@ export async function run() {
   test('levels up to the top exam load, and their grammar can be asked', () => {
     ok(content.course.byType.word.length > 7000, 'words: ' + content.course.byType.word.length);
     ok(content.course.byType.kanji.length > 2000, 'kanji');
-    const generated = content.course.byType.grammar.filter(g => !g.pick);
+    // The grammar of the later stages, with or without gap fills of its own.
+    const generated = content.course.byType.grammar.filter(g => content.unitById(g.unit).stage >= 3);
     ok(generated.length > 400, 'grammar points');
     for (const g of generated) {
       const built = q.build({ f: 'choose', item: g.id, skill: 'pick', n: 1, seed: 7 });
