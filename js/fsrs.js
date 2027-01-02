@@ -39,7 +39,9 @@ export function review(card, grade, now = Date.now(), retention = 0.86) {
     s = W[grade - 1];
     d = clamp(initDifficulty(grade), 1, 10);
   } else {
-    const days = Math.max(0, now - card.t) / DAY;
+    // Next morning counts as a day, even when it comes a few hours short of one.
+    const since = Math.max(0, now - card.t) / DAY;
+    const days = since > 0.5 ? Math.max(1, since) : since;
     d = nextDifficulty(card.d, grade);
     if (days < 1) {
       // Same day repeats change stability only a little.

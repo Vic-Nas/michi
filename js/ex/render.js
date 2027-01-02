@@ -5,9 +5,8 @@
 //   ctx.drop(reason)                          leave out this kind of step for today
 
 import { h, clear, shuffle, rng, toast } from '../util.js';
-import * as cloud from '../cloud.js';
-import { item as itemById, unitById, sentencesFor, course, storyOf } from '../content.js';
-import { plain, reading, matchesJapanese, likeness, toRomaji, romajiToKana, withEnding } from '../kana.js';
+import { item as itemById, unitById, course, storyOf } from '../content.js';
+import { plain, reading, matchesJapanese, likeness, toRomaji, withEnding } from '../kana.js';
 import { jp, romaji, sayButton, button, autoplay, feedback, prose, saidLine } from '../ui.js';
 import * as pitch from '../pitch.js';
 import * as hear from '../hear.js';
@@ -15,7 +14,7 @@ import * as heardView from './heard.js';
 import { speak, autoSpeak, quiet, stopSpeaking, canSpeak, canRecord, record, canRecognise, recognise } from '../audio.js';
 import { scene, portrait, icon, maru, batsu } from '../art.js';
 import { chime } from '../sfx.js';
-import { strokes as loadStrokes } from '../strokes.js';
+import { strokes as loadStrokes, rivals } from '../strokes.js';
 import * as fluency from '../fluency.js';
 import { grade as gradeStrokes, describe, samplePath } from '../grading/handwriting.js';
 import { createPad, model as strokeModel } from './pad.js';
@@ -23,6 +22,7 @@ import * as q from './questions.js';
 import { GROUPS } from '../ears.js';
 import * as model from '../model.js';
 import * as sentences from '../sentences.js';
+import * as doubts from '../doubts.js';
 import * as state from '../state.js';
 import * as srs from '../srs.js';
 import * as ai from '../ai.js';
@@ -140,7 +140,7 @@ const renderers = {
         ctx.grade(data.item.id, data.skill, rate(correct, ms), 'choose');
         ctx.done({ correct, counted: true });
       };
-      if (correct && !step.explain) {
+      if (correct) {
         feedback(after, { correct: true, model: data.model, say: data.say, onContinue: finish });
       } else {
         feedback(after, { correct: false, model: data.model, say: data.say, note: leechNote(data), onContinue: finish, extra: opt ? explainButton(data, opt.label) : '' });
@@ -169,7 +169,7 @@ const renderers = {
     // Nothing goes further than the learner asks.
     const move = further => () => {
       ctx.leap(passed, further);
-      if (passed) sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
+      if (passed) sentences.load(srs.bankStage());
       ctx.done({ counted: false });
     };
     // Going on is the natural next press while nothing has been missed.
@@ -219,11 +219,11 @@ const renderers = {
         // How fast a sentence is read and understood is the other half of fluency.
         const ms = ctx.elapsed();
         const speed = !listen && opt.correct && ms > 500 && ms < 60000 ? { read: fluency.beats(reading(data.sentence)), readMs: ms } : undefined;
-        feedback(after, { correct: opt.correct, onContinue: () => ctx.done({ correct: opt.correct, counted: true, measured: speed }) });
+        feedback(after, { correct: opt.correct, flag: flagFor(step, data.sentence, data.model), onContinue: () => ctx.done({ correct: opt.correct, counted: true, measured: speed }) });
       });
       grid.append(btn);
     }
-    host.append(prompt, grid, listen ? skipRow(ctx, "Can't listen now", 'listen') : '', after, reportLink('sentence:' + text));
+    host.append(prompt, grid, listen ? skipRow(ctx, "Can't listen now", 'listen') : '', after);
   },
 
   cloze(host, step, ctx) {
@@ -243,7 +243,7 @@ const renderers = {
         [...grid.children].forEach((c, i) => { c.disabled = true; if (data.options[i].correct) c.classList.add('right'); });
         autoSpeak(plain(data.model));
         feedback(after, {
-          correct: opt.correct, model: data.model, say: data.model,
+          correct: opt.correct, model: data.model, say: data.model, flag: flagFor(step, step.row?.[0] ?? data.model, data.sub),
           onContinue: () => {
             ctx.grade(data.item.id, data.skill, rate(opt.correct, ms), 'cloze');
             ctx.done({ correct: opt.correct, counted: true });
@@ -300,7 +300,7 @@ const renderers = {
       const ms = ctx.elapsed();
       autoSpeak(plain(data.model));
       feedback(after, {
-        correct, model: data.model, say: data.model,
+        correct, model: data.model, say: data.model, flag: flagFor(step, data.model, data.prompt),
         onContinue: () => {
           tally(ctx, step, data, 'build', correct, rate(correct, ms));
           ctx.done({ correct, counted: true });
@@ -334,7 +334,7 @@ const renderers = {
       const correct = matchesJapanese(given, data.accept);
       autoSpeak(plain(data.model));
       feedback(after, {
-        correct, model: data.model, say: data.model, override: !!given,
+        correct, model: data.model, say: data.model, override: !!given, flag: flagFor(step, data.model, data.prompt),
         note: correct || !given ? null : 'If yours means the same and is correct, use "I was right".',
         extra: correct || !given ? null : aiWritingButton(data.prompt, given),
         onContinue: overridden => {
@@ -358,6 +358,7 @@ const renderers = {
       autoSpeak(data.say);
       feedback(after, {
         correct, model: data.model, say: data.say, ...more,
+        flag: reportLink(`form:${step.form}:${step.item}`, { keys: doubts.keysOf(data.say, 'form-' + step.form, [step.item.slice(2)]), en: data.ask }),
         onContinue: overridden => {
           const ok = correct || overridden === true;
           model.noteAnswer('form:' + step.form, ok);
@@ -482,7 +483,7 @@ const renderers = {
     check.disabled = true;
     host.append(prompt, pad.el, replay, tools, check, skipRow(ctx, "Can't draw now", 'draw'), after);
 
-    loadStrokes(it.jp).then(paths => {
+    Promise.all([loadStrokes(it.jp), rivals(it.jp)]).then(([paths, others]) => {
       if (!paths) {
         // No stroke data (offline the first time): show the character and let the learner judge.
         clear(after).append(h('p', { class: 'note' }, 'Stroke data is not available offline yet. Compare with the model and judge yourself.'));
@@ -496,6 +497,7 @@ const renderers = {
         return;
       }
       const ref = paths.map(d => samplePath(d));
+      const like = others.map(([ch, ds]) => [ch, ds.map(d => samplePath(d, 5))]);
       // While tracing, the order plays inside the square, so the Check button stays on screen.
       const show = () => (step.trace && !answered ? pad.ghost(paths, { animate: true }) : replay.replaceChildren(strokeModel(paths, { animate: true })));
       let answered = false;
@@ -504,7 +506,7 @@ const renderers = {
       let tries = 0;
       check.onclick = () => {
         if (answered || !pad.strokes().length) return;
-        const result = gradeStrokes(pad.strokes(), ref, { box: pad.box(), strict: state.prefs().strict, char: it.jp });
+        const result = gradeStrokes(pad.strokes(), ref, { box: pad.box(), strict: state.prefs().strict, char: it.jp, rivals: like });
         const problems = result.issues.map(i => describe(i, ref)).slice(0, 3).join(' ');
         if (!result.pass && step.trace && tries < 1) {
           tries++;
@@ -551,7 +553,7 @@ const renderers = {
       box.disabled = true;
       const correct = matchesJapanese(given, [target]);
       feedback(after, {
-        correct, model: target, say: target, override: !!given, note: line ? line[2] : it?.en,
+        correct, model: target, say: target, override: !!given, note: line ? line[2] : it?.en, flag: flagFor(step, target, line ? line[2] : it?.en),
         onContinue: overridden => {
           if (it) ctx.grade(it.id, step.skill ?? 'hear', correct || overridden ? (overridden ? 2 : 3) : 1, 'dictate');
           if (step.gen) ctx.composed(correct || overridden === true, step.gen, 'hear');
@@ -572,7 +574,6 @@ const renderers = {
 
   story(host, step, ctx) {
     const story = storyOf(step.unit);
-    state.see('story:' + step.unit);
     const listen = step.listen && canSpeak() && !quiet();
     const last = story.lines.length - 1;
     let at = 0;
@@ -624,6 +625,8 @@ const renderers = {
 
     const questions = h('div');
     const showQuestions = () => {
+      // Only now has it been heard: one left at the first line is still new.
+      state.see('story:' + step.unit);
       playing = false;
       stopSpeaking();
       stage.hidden = true;
@@ -693,6 +696,7 @@ const renderers = {
         button([icon('volume'), 'Model'], () => speak(text), 'ghost'), button([icon('slow'), 'Slower'], () => speak(text, { rate: 0.6 }), 'ghost')) : null,
       reveal: false,
       word: it?.type === 'word',
+      flag: line ? flagFor(step, target, line[2]) : reportLink(it.id),
     });
   },
 
@@ -706,6 +710,7 @@ const renderers = {
       accept,
       en,
       reveal: true,
+      flag: flagFor(step, accept[0], en),
     });
   },
 
@@ -863,7 +868,7 @@ const renderers = {
     const unit = unitById(step.unit);
     if (passed) {
       state.markCheckpoint(step.unit, Math.round(score * 100));
-      sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
+      sentences.load(srs.bankStage());
     }
     host.append(h('div', { class: 'card' },
       h('h2', null, passed ? 'Unit passed' : 'Not yet'),
@@ -948,7 +953,7 @@ function melodyCard({ beats, k, values, verdict, best }) {
 // Record, and check what was said: sound by sound with the model on the phone when it is there,
 // else by what the phone's speech recognition writes down. The learner can overrule either.
 // Timing is measured and graded for flow.
-function speakingScreen(host, ctx, { ask, shown, target, accept = [target], en, before, reveal, word }) {
+function speakingScreen(host, ctx, { ask, shown, target, accept = [target], en, before, reveal, word, flag }) {
   const after = h('div');
   const text = plain(target);
   const opened = Date.now();
@@ -957,6 +962,7 @@ function speakingScreen(host, ctx, { ask, shown, target, accept = [target], en, 
   let listening = null;
   let gone = false;
   let ears = false;
+  let heardAt = null;
 
   const answer = () => h('div', null, h('p', null, 'One way to say it:'), h('div', { class: 'big' }, jp(target, { ruby: 'always' })), sayButton(target) ?? '');
   const judge = (measured, fluency) => h('div', { class: 'row' },
@@ -1005,6 +1011,9 @@ function speakingScreen(host, ctx, { ask, shown, target, accept = [target], en, 
     label('talk', 'Record');
     mic.classList.remove('live');
     const result = rec ? await rec.stop() : null;
+    // Only the last recording is kept, and none once this is over.
+    if (heardAt) URL.revokeObjectURL(heardAt);
+    heardAt = result?.url ?? null;
     const tried = !!listening;
     const heard = tried ? await listening.stop() : [];
     listening = null;
@@ -1119,8 +1128,9 @@ function speakingScreen(host, ctx, { ask, shown, target, accept = [target], en, 
     canRecord() ? mic : unrecorded('This browser cannot record. Say it aloud anyway.'),
     skipRow(ctx, "Can't talk now", 'speak'),
     after,
+    flag ?? '',
   );
-  return () => { gone = true; listening?.stop(); recording?.cancel(); };
+  return () => { gone = true; listening?.stop(); recording?.cancel(); if (heardAt) URL.revokeObjectURL(heardAt); };
 }
 
 function leechNote(data) {
@@ -1173,19 +1183,33 @@ function showAi(out, reply) {
   );
 }
 
-function reportLink(target) {
+/**
+ * "Report a mistake": one tap to open, one to say what is wrong, nothing to write. With keys
+ * (doubts.js), sentences like this one come up less from then on.
+ */
+function reportLink(target, { keys = [], en = '' } = {}) {
   const box = h('div', { class: 'reportbox' });
-  const ask = h('button', {
+  const wrong = (why, label) => button(label, () => {
+    report('content', { target: target.slice(0, 300), why, en: en.slice(0, 300), keys, stage: srs.currentUnit()?.stage ?? course.stages.length });
+    if (keys.length) doubts.flag(keys);
+    const thanks = h('p', { class: 'note center', role: 'status', tabindex: -1 }, keys.length ? 'Thank you. You will see less like this.' : 'Thank you.');
+    clear(box).append(thanks);
+    thanks.focus({ preventScroll: true });
+  }, 'ghost');
+  box.append(h('button', {
     type: 'button', class: 'link muted block', onclick: () => {
-      const text = h('textarea', { class: 'answer', rows: 2, maxlength: 500, 'aria-label': 'What looks wrong here?', placeholder: 'What looks wrong here?' });
-      clear(box).append(text, button('Send', () => {
-        if (!text.value.trim()) { clear(box).append(ask); return; }
-        report('content', { target, text: text.value.trim() });
-        clear(box).append(h('p', { class: 'note center' }, cloud.currentUser() ? 'Thank you, sent.' : 'Thank you. It is kept on this phone, and goes to the author when you sign in.'));
-      }, 'ghost'));
-      text.focus();
+      clear(box).append(h('div', { class: 'row', role: 'group', 'aria-label': 'What is wrong?' },
+        wrong('japanese', 'Odd Japanese'), wrong('english', 'Wrong translation')));
+      box.scrollIntoView({ block: 'nearest' });
+      box.querySelector('button').focus({ preventScroll: true });
     },
-  }, 'Report a mistake');
-  box.append(ask);
+  }, 'Report a mistake'));
   return box;
+}
+
+/** The report link for a sentence of a step: composed, from the bank, or written for the course. */
+function flagFor(step, text, en) {
+  const made = step.gen?.frame ? step.gen : step.frame ? { frame: step.frame, words: step.row[2] } : null;
+  const keys = made ? doubts.keysOf(text, made.frame, made.words) : step.row || step.gen ? doubts.keysOf(text) : undefined;
+  return reportLink('sentence:' + plain(text), { keys, en });
 }

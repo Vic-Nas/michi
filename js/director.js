@@ -121,7 +121,7 @@ const OFFERS = {
       };
     }
     return {
-      title: 'Bring back', why: due.old.length ? 'Some things are about to fade' : 'Lock in what you just met',
+      title: 'Bring back', why: due.old.length ? 'Some things are about to fade' : 'Take what you know a step further',
       score: 0.5 + Math.min(1.6, due.old.length / 20) + (due.fresh.length ? 0.2 : 0),
       build: () => steps.cardSteps(shuffle(pool.slice(0, size), random), prefs, random),
     };
@@ -131,7 +131,7 @@ const OFFERS = {
     const lesson = srs.nextLesson();
     const enough = state.day(dayKey(now)).learned >= dailyNew(prefs, now);
     const backlog = behind(due, prefs, now);
-    const score = enough ? 0.15 : backlog ? 0.4 : 1.6;
+    const score = enough ? 0.15 : backlog || model.struggling() ? 0.4 : 1.6;
     // Waiting for a checkpoint is not the end of the course.
     if (!lesson) return course.units.every(u => state.checkpoint(u.id)) ? moreWords(prefs, score) : null;
     return {
@@ -363,8 +363,9 @@ export function suggest({ left = 20, spent = 0, history = [], dropped = [], pref
       return offer ? [{ ...offer, type, minutes: Math.round(context.chunk), score: weigh(offer, type, context) }] : [];
     })
     .sort((a, b) => b.score - a.score);
-  const jump = ranked.findIndex(o => o.quick);
-  // Someone well past this material is not made to wait for the chance to leave it behind.
+  // Someone well past this material is not made to wait for the chance to leave it behind. Once a
+  // sitting is enough: after that it takes its turn like anything else.
+  const jump = history.includes('leap') ? -1 : ranked.findIndex(o => o.quick);
   if (jump >= 0) {
     if (jump > 0) ranked.unshift(...ranked.splice(jump, 1));
   } else if (timeForNew(context)) {

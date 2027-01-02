@@ -287,8 +287,19 @@ async function honourOptOut() {
 export function setReminder(patch) {
   if (!state.profile()?.optToken) state.setProfile({ optToken: crypto.randomUUID().replace(/-/g, '') });
   state.setPrefs({ reminder: { ...state.prefs().reminder, ...patch } });
+  // Switched on again after the link in an email: that wish no longer stands.
+  const first = patch.on && user ? fb.F.deleteDoc(ref('optout', user.uid)).catch(noteError) : Promise.resolve();
+  first.then(tellAtOnce);
+}
+
+export function setHoliday(on) {
+  state.setProfile({ holiday: on });
+  tellAtOnce();
+}
+
+/** What the reminder emails go by is sent now: the app is often closed right after. */
+function tellAtOnce() {
   summarised = 0;
-  // At once: the question comes at the end of a sitting, just before the app is closed.
   flush().catch(noteError);
 }
 
@@ -298,6 +309,8 @@ export async function stopEmails(code) {
   if (!uid || !token || !(await start())) return false;
   try {
     await within(fb.F.setDoc(ref('optout', uid), { token, at: fb.F.serverTimestamp() }), 10000);
+    // On the phone that is signed in, Settings should show it at once.
+    if (user?.uid === uid) await honourOptOut();
     return true;
   } catch (err) {
     noteError(err);

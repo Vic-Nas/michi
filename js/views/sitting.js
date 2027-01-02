@@ -141,6 +141,8 @@ export function show(root, { go }) {
   }
 
   function summary(s) {
+    // Left open for days, the sitting is already over.
+    if (!s) return go('today');
     stop();
     cloud.saveNow(true);
     root.querySelector('.skip').hidden = true;

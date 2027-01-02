@@ -1,7 +1,7 @@
 // Loads the course and turns the compact unit files into items and lessons.
 // Item ids are built from the Japanese text, so reordering lessons never loses progress.
 
-import { plain, reading, toRomaji, isKanji } from './kana.js';
+import { plain, reading, toRomaji } from './kana.js';
 
 // classes: how each verb and adjective changes its ending (tools/word_classes.py).
 export const course = { stages: [], units: [], items: new Map(), lessons: new Map(), byType: {}, classes: {}, side: [] };
@@ -100,19 +100,3 @@ export const item = id => course.items.get(id);
 export const unitById = id => course.units.find(u => u.id === id);
 /** A unit's story, or one of the longer ones, by id. */
 export const storyOf = id => unitById(id)?.story ?? course.side.find(s => s.id === id) ?? null;
-
-/** Example sentences containing an item, from units up to the given order. */
-export function sentencesFor(target, maxOrder = Infinity) {
-  const needle = target.type === 'grammar' ? null : plain(target.jp);
-  const out = [];
-  for (const unit of course.units) {
-    if (unit.order > maxOrder) break;
-    for (const line of unit.story?.lines ?? []) {
-      if (needle && plain(line[1]).includes(needle)) out.push({ jp: line[1], en: line[2] });
-    }
-  }
-  for (const ex of target.examples ?? []) out.push({ jp: ex[0], en: ex[1] });
-  return out;
-}
-
-export const kanjiIn = text => [...plain(text)].filter(isKanji);

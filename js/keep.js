@@ -27,7 +27,7 @@ export function keepCard(host) {
       card.append(h('h3', null, 'A nudge on days you miss?'),
         h('p', null, 'An email only when you have not practised, with a one-tap way to stop.'),
         h('label', null, 'Around ', hour),
-        button('Yes, email me', () => { cloud.setReminder({ on: true, hour: Number(hour.value) }); toast('Reminders are on'); answered(); }),
+        button('Yes, email me', () => { cloud.setReminder({ on: true, hour: Number(hour.value), days: state.studyDays() }); toast('Reminders are on'); answered(); }),
         button('No thanks', answered, 'text'));
     } else {
       card.append(h('h3', null, 'Keep your progress'),

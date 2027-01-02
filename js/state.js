@@ -51,6 +51,7 @@ let revision = 0;
 let windows = null;
 
 export async function load() {
+  version++;
   device = await db.get('device');
   if (!device) {
     device = Math.random().toString(36).slice(2, 10);
@@ -64,6 +65,7 @@ export async function load() {
   if (!windows && globalThis.BroadcastChannel && globalThis.document) {
     windows = new BroadcastChannel('michi');
     windows.onmessage = ({ data }) => {
+      version++;
       if (data.wiped) { docs.clear(); unsent.clear(); return; }
       docs.set(data.id, merge(data.id, docs.get(data.id), data.value));
     };
@@ -94,7 +96,12 @@ export function sent(id, rev) {
 // when the phone's clock was once ahead and has been put right.
 const after = (old, value) => (old?.u && value?.u && value.u <= old.u ? { ...value, u: old.u + 1 } : value);
 
+// Goes up with every change, so that what is worked out from the data can be kept until the next.
+let version = 0;
+export const changes = () => version;
+
 function save(id, value, { quiet = false } = {}) {
+  version++;
   if (!quiet) value = after(docs.get(id), value);
   docs.set(id, value);
   db.set(PREFIX + id, value);
@@ -106,6 +113,9 @@ function save(id, value, { quiet = false } = {}) {
 
 export const profile = () => docs.get('profile') ?? null;
 export const prefs = () => ({ ...DEFAULT_PREFS, ...(profile()?.prefs ?? {}) });
+
+/** The days of the week, Sunday 0, with time set aside for study. */
+export const studyDays = () => prefs().minutes.flatMap((m, i) => (m > 0 ? [i] : []));
 
 export function setProfile(patch) {
   save('profile', { createdAt: Date.now(), ...profile(), ...patch, u: Date.now() });
@@ -316,6 +326,7 @@ export function merge(id, mine, theirs) {
       taste: { ...older.taste, ...latest.taste },
       seen: union(older.seen, latest.seen, Math.max),
       unsaid: latest.unsaid ?? older.unsaid,
+      doubts: union(older.doubts, latest.doubts, Math.max),
       leaps: latest.leaps ?? older.leaps ?? 0,
       lately: latest.lately ?? older.lately ?? [],
       recent: latest.recent ?? older.recent ?? [],
@@ -348,6 +359,7 @@ export const adopt = (id, value) => save(id, value, { quiet: true });
 
 /** Remove the learner's data from this device, and the memory of what was synced. */
 export async function wipe() {
+  version++;
   docs.clear();
   unsent.clear();
   windows?.postMessage({ wiped: true });

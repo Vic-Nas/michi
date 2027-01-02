@@ -3,7 +3,7 @@
 import { course, item as itemById } from './content.js';
 import * as state from './state.js';
 import { recall, review } from './fsrs.js';
-import { hash } from './util.js';
+import { hash, dayKey, DAY } from './util.js';
 import { canSpeak } from './audio.js';
 
 export const SKILLS = {
@@ -67,6 +67,14 @@ export function openSkills(it, prefs = state.prefs()) {
 export const introduced = it => !!cardOf(it, skillsOf(it)[0]);
 
 /**
+ * Is it time for this card? One wait of a day or more ends with the day it falls on, so that
+ * studying a little earlier than yesterday does not miss it. A card answered while the phone's
+ * clock was far ahead does not have to wait for that date.
+ */
+export const isDue = (c, now = Date.now()) => c.due <= now || c.t > now + DAY
+  || (c.due - c.t > 0.9 * DAY && c.due - now < DAY / 2 && dayKey(c.due) === dayKey(now));
+
+/**
  * Cards waiting to be reviewed, most urgent first: those already scheduled and past due,
  * then skills that have just unlocked and were never asked.
  */
@@ -78,7 +86,7 @@ export function due(now = Date.now(), prefs = state.prefs()) {
     for (const skill of openSkills(it, prefs)) {
       const c = cardOf(it, skill);
       if (!c) fresh.push({ item: it.id, skill });
-      else if (c.due <= now) old.push({ item: it.id, skill, r: recall(c, now) });
+      else if (isDue(c, now)) old.push({ item: it.id, skill, r: recall(c, now) });
     }
   }
   // Weakest memories first; the hash keeps an order that does not cluster one unit.
@@ -92,7 +100,9 @@ export function record(itemId, skill, grade, format, now = Date.now()) {
   const before = state.card(it.unit, cardId(itemId, skill));
   const after = review(before, grade, now);
   after.f = format;
-  if (before?.sk) after.sk = 1;
+  // Something skipped is judged by the first answer alone; later slips are ordinary forgetting.
+  // sk: 1 skipped and not asked yet, 2 known after all, 3 not known.
+  if (before?.sk) after.sk = before.sk > 1 ? before.sk : (before.n > 2 ? !before.l : grade > 1) ? 2 : 3;
   state.putCard(it.unit, cardId(itemId, skill), after);
   return after;
 }
@@ -158,6 +168,12 @@ export function unitOpen(unit) {
 
 export function currentUnit() {
   return course.units.find(u => !state.checkpoint(u.id)) ?? course.units[course.units.length - 1];
+}
+
+/** How far the banks of real sentences are needed: one stage past the furthest the learner has been. */
+export function bankStage() {
+  const been = course.units.filter(u => state.checkpoint(u.id) || u.lessonIds.some(state.lessonDone));
+  return 1 + Math.max(currentUnit()?.stage ?? 2, ...been.map(u => u.stage));
 }
 
 export function nextLesson() {

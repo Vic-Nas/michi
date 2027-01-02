@@ -54,8 +54,11 @@ and the message shown to everyone.
 ### Reminder emails (Google Apps Script)
 
 1. Create a project at <https://script.google.com>, copy in `apps-script/reminders.gs` and
-   `apps-script/appsscript.json`, and set `PROJECT` to the Firebase project id.
+   `apps-script/appsscript.json`, and set `PROJECT` to the Firebase project id and
+   `APP_URL` to the address of the app, for the links in the emails.
 2. Run `install` once and allow the access it asks for.
+
+The same script adds up reported sentences once a day, so that the app shows them less.
 
 After a change to `reminders.gs` here, paste it in again: the copy at Google does not update
 itself. The owner page warns when the script has been silent for three hours.

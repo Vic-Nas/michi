@@ -63,7 +63,10 @@ function write(key, change) {
     writing = null;
     return guard(() => run('readwrite', s => {
       for (const [k, c] of batch) c.length ? s.put(c[0], k) : s.delete(k);
-    }), () => undefined);
+    }), () => {
+      // Not lost: it goes along with the next change, under whatever is newer.
+      changes = new Map([...batch, ...changes]);
+    });
   });
   return writing;
 }

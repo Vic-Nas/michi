@@ -3,7 +3,7 @@
 // place, so a slow or broken connection never mixes two versions and never delays the start.
 
 // Written by tools/stamp.py from the files themselves: run it before publishing.
-const CACHE = 'michi-ee46b77f23';
+const CACHE = 'michi-ed57e999ed';
 // The speech model and what runs it (js/hear.js): large, and unchanged by updates.
 const VOICE = 'michi-voice';
 // Things with a version in their own address, and the dictionary. Kept through updates.
@@ -16,7 +16,7 @@ const FOREVER = /www\.gstatic\.com\/firebasejs\//;
 const SHELL = [
   './', './index.html', './css/app.css', './admin.html', './css/admin.css', './manifest.webmanifest', './icons/icon.svg', './content/course.json', './content/classes.json', './content/accent.json', './content/strokes.json',
   ...['main', 'util', 'kana', 'fsrs', 'db', 'state', 'content', 'srs', 'planner', 'pitch', 'hear', 'hear-model', 'hear-worker', 'sounds', 'ex/heard', 'session', 'placement', 'audio',
-    'strokes', 'ui', 'report', 'fluency', 'keep', 'model', 'sentences', 'director', 'config', 'cloud', 'ai', 'admin', 'grading/handwriting', 'ex/render', 'ex/questions', 'ex/pad',
+    'strokes', 'ui', 'report', 'fluency', 'keep', 'model', 'doubts', 'sentences', 'director', 'config', 'cloud', 'ai', 'admin', 'grading/handwriting', 'ex/render', 'ex/questions', 'ex/pad',
     'art', 'sfx', 'stamps', 'ears', 'life', 'text', 'conjugate', 'lexicon', 'dict', 'maker', 'patterns', 'views/library', 'views/text', 'views/today', 'views/sitting', 'views/course', 'views/progress', 'views/onboarding', 'views/settings',
   ].map(name => `./js/${name}.js`),
 ];

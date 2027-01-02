@@ -34,12 +34,12 @@ if (globalThis.document) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) interrupted = true; });
 }
 
-/** The sitting that can be resumed, or null. A sitting older than two days is given up. */
+/** The sitting that can be resumed, or null. One not touched for two days is given up. */
 export function pending(now = Date.now()) {
   const top = state.session();
   // A sitting set aside for something else comes back once that is done.
   const s = top?.over ? top.parked : top;
-  if (!s || s.over || now - s.startedAt > 2 * DAY) return null;
+  if (!s || s.over || now - Math.max(s.startedAt, s.u ?? 0) > 2 * DAY) return null;
   return s;
 }
 
@@ -155,7 +155,7 @@ export function grade(itemId, skill, value, format) {
   // Probing what has not been taught must leave no trace in memory or accuracy.
   if (step?.probe) return;
   const it = itemById(itemId);
-  const skipped = !!srs.cardOf(it, skill)?.sk;
+  const skipped = srs.cardOf(it, skill)?.sk === 1;
   srs.record(itemId, skill, value, format);
   model.noteAnswer(skill, value > 1);
   if (block && block.kind !== 'lesson') model.notePace(value > 1, elapsed());
@@ -163,7 +163,7 @@ export function grade(itemId, skill, value, format) {
   // Who can produce a word knows what it means, so that is not asked as well.
   if (it.type === 'word' && skill === 'say' && format === 'type' && value > 1) {
     const meaning = srs.cardOf(it, 'mean');
-    if (meaning && meaning.due <= Date.now()) srs.record(itemId, 'mean', 3, 'type');
+    if (meaning && srs.isDue(meaning)) srs.record(itemId, 'mean', 3, 'type');
   }
   if (!s) return;
   // A forgotten card comes back a few questions later, once.
@@ -193,9 +193,8 @@ function reopenIfShaky(unitId) {
   const enough = Math.min(3, unit.items.length);
   for (const it of unit.items) {
     const cards = srs.skillsOf(it).map(k => srs.cardOf(it, k)).filter(c => c?.sk);
-    // A skipped card starts with two repetitions to its name, so more means it has been asked.
-    if (cards.some(c => c.n > 2)) asked++;
-    if (cards.some(c => c.l > 0)) failed++;
+    if (cards.some(c => c.sk > 1)) asked++;
+    if (cards.some(c => c.sk === 3)) failed++;
   }
   if (failed >= enough && failed * 3 >= asked) state.reopen(unitId);
 }
@@ -234,7 +233,7 @@ export function understood(correct, row, heard, now = Date.now()) {
     const it = itemById('w:' + key);
     const card = it && srs.cardOf(it, 'mean');
     // Seen among others and with a sentence to help: a weaker proof than being asked it.
-    if (card && card.due <= now) srs.record(it.id, 'mean', 2, 'read', now);
+    if (card && srs.isDue(card, now)) srs.record(it.id, 'mean', 2, 'read', now);
   }
 }
 
@@ -248,7 +247,7 @@ export function composed(correct, sentence, skill, graded = false, now = Date.no
   const recall = (id, as) => {
     const it = itemById(id);
     const card = it && srs.cardOf(it, as);
-    if (card && card.due <= now) srs.record(id, as, 3, skill === 'hear' ? 'dictate' : skill, now);
+    if (card && srs.isDue(card, now)) srs.record(id, as, 3, skill === 'hear' ? 'dictate' : skill, now);
   };
   if (skill !== 'hear') sentence.grammar.forEach(g => recall('g:' + g, skill));
   sentence.words.forEach(w => recall('w:' + w, skill === 'hear' ? 'hear' : 'say'));

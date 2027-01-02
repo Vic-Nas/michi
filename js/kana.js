@@ -22,8 +22,6 @@ export function chunks(s) {
 }
 
 export const isKanji = ch => /[\u3400-\u9fff々]/.test(ch);
-export const isHiragana = ch => /[\u3041-\u309f]/.test(ch);
-export const isKatakana = ch => /[\u30a1-\u30fc]/.test(ch);
 
 export const toHiragana = s =>
   s.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
@@ -188,6 +186,11 @@ function kanjiNumber(n) {
 // Keyboards offer kanji for words the course still writes in kana.
 const AS_KANA = SPELLINGS.split(';').map(p => p.split('=')).sort((a, b) => b[0].length - a[0].length);
 const inKana = s => AS_KANA.reduce((out, [kanji, kana]) => out.split(kanji).join(kana), s);
+// The same for their other forms: 飲みます, 面白かった. Only the part before the ending is swapped,
+// and not inside another word (飲 in 飲食).
+const STEMS = AS_KANA.filter(([kanji, kana]) => kana.length > 1 && /[うくぐすつぬぶむるい]$/.test(kanji) && kanji.at(-1) === kana.at(-1) && isKanji(kanji[0]))
+  .map(([kanji, kana]) => [new RegExp(`(?<![\\u3400-\\u9fff々])${kanji.slice(0, -1)}(?=[\\u3041-\\u309f])`, 'g'), kana.slice(0, -1)]);
+const stemsInKana = s => STEMS.reduce((out, [stem, kana]) => out.replace(stem, kana), inKana(s));
 
 const I_AM = /^(わたし|私|ぼく|僕)は/;
 // Romaji typing has turned that particle into わ by the time it is compared.
@@ -209,12 +212,17 @@ export function matchesJapanese(given, accepted) {
   }
   tries = tries.flatMap(t => {
     const digits = t.normalize('NFKC').replace(/\d{1,4}/g, d => kanjiNumber(Number(d)) || d);
-    return [t, digits, inKana(digits)];
+    return [t, digits, inKana(digits), stemsInKana(digits)];
   });
   const mine = new Set(tries.map(t => loose(normalise(t))).filter(Boolean));
   const theirs = accepted.flatMap(writings).map(v => loose(normalise(v)));
   // "I" may be said or left out, whichever the model sentence does.
   const without = v => v.replace(typedRomaji ? I_AM_ROMAJI : I_AM, '') || v;
+  if (typedRomaji) {
+    // The spelling the app itself shows is always right: tsuzuku, paatii.
+    const sounds = new Set([given.toLowerCase().replace(PUNCT, ''), ...tries.map(t => toRomaji(normalise(t)))]);
+    if (accepted.some(form => sounds.has(toRomaji(normalise(reading(form)))))) return true;
+  }
   return theirs.some(form => mine.has(form)) || theirs.some(form => [...mine].some(m => without(m) === without(form) && without(m).length > 2));
 }
 
@@ -233,18 +241,10 @@ function shared(a, b) {
 export function likeness(given, target) {
   const digits = given.normalize('NFKC').replace(/\d{1,4}/g, d => kanjiNumber(Number(d)) || d);
   let best = 0;
-  for (const mine of [given, digits, inKana(digits)].map(normalise)) {
+  for (const mine of [given, digits, inKana(digits), stemsInKana(digits)].map(normalise)) {
     for (const theirs of writings(target).map(normalise)) {
       best = Math.max(best, shared(mine, theirs) / Math.max(mine.length, theirs.length, 1));
     }
   }
   return best;
-}
-
-/** English answers: ignore case, articles and bracketed notes, accept any listed meaning. */
-export function matchesEnglish(given, meaning) {
-  const norm = s => s.toLowerCase().replace(/\([^)]*\)/g, '').replace(/\b(to|a|an|the)\b/g, '')
-    .replace(/[^a-z0-9]+/g, ' ').trim();
-  const mine = norm(given);
-  return !!mine && meaning.split(/[;,/]/).some(m => norm(m) === mine);
 }

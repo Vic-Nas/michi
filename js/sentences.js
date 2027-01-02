@@ -5,7 +5,9 @@
 
 import { course, item } from './content.js';
 import * as srs from './srs.js';
+import * as state from './state.js';
 import * as model from './model.js';
+import * as doubts from './doubts.js';
 import { plain, reading } from './kana.js';
 
 const banks = new Map(); // stage -> rows
@@ -24,18 +26,31 @@ export async function load(upTo = 3, base = './content/') {
   }));
 }
 
-export const rows = () => STAGES.flatMap(s => banks.get(s) ?? []);
+let kept = { banks: -1, flags: -1, rows: [] };
+
+/** Every row fetched so far, without those this learner flagged as wrong. */
+export function rows() {
+  const flags = doubts.count();
+  if (kept.banks !== banks.size || kept.flags !== flags) {
+    const all = STAGES.flatMap(s => banks.get(s) ?? []);
+    kept = { banks: banks.size, flags, rows: flags ? all.filter(row => !doubts.gone(row[0])) : all };
+  }
+  return kept.rows;
+}
 
 export const wordsIn = row => row[2].map(key => item('w:' + key)).filter(Boolean);
 
 /** A test of which rows are within reach: every kana met, and how many words are new. */
+let reached = null;
 function reach() {
+  // Worked out once and kept until something is learnt: an activity asks for it for every card.
+  if (reached?.at === state.changes() && reached.words === course.byType.word.length) return reached;
   const known = new Set(course.byType.word.filter(srs.introduced).map(w => w.id.slice(2)));
   const kana = course.byType.kana.filter(srs.introduced);
   // Once nearly all kana are met there is no point checking letter by letter.
   const letters = kana.length >= course.byType.kana.length * 0.9 ? null : new Set(kana.flatMap(k => [...k.jp]));
-  return {
-    known,
+  return reached = {
+    at: state.changes(), words: course.byType.word.length, known,
     letters: row => !letters || [...reading(row[0])].every(c => !KANA.test(c) || letters.has(c)),
     unknown: row => row[2].filter(k => !known.has(k)),
   };
@@ -55,19 +70,21 @@ export function withinReach(now = Date.now()) {
 }
 
 /**
- * Choose sentences: ones using the wanted words first, then never seen, then longest ago.
- * With spread, no two lean on the same word.
+ * Choose sentences: ones using the wanted words first, then never seen, then longest ago. At most
+ * two share a word. One that others reported is passed over more often than not (doubts.js).
  */
 export function choose(count, { want = [], maxUnknown = 1, random = Math.random, from } = {}) {
   const wanted = new Set(want);
-  const pool = from ?? readable(maxUnknown);
+  const all = from ?? readable(maxUnknown);
   const r = reach();
+  const trusted = doubts.any() ? all.filter(row => random() < doubts.ofRow(row[0])) : all;
+  const pool = trusted.length >= count ? trusted : all;
   const scored = pool.map(row => {
     const seen = model.seenOn(plain(row[0]));
     const score = (row[2].some(k => wanted.has(k)) ? 6 : 0)
       + (seen ? 0 : 4)
       + (r.unknown(row).length ? 0 : 1.5)
-      - (seen ? seen / 1e5 : 0)
+      + (seen ? Math.min(60, model.daysSince(seen)) / 15 - 1 : 0)
       + random() * 2;
     return [score, row];
   }).sort((a, b) => b[0] - a[0]);

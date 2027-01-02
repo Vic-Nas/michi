@@ -85,6 +85,7 @@ before it, so five minutes a day still brings speaking, writing and stories roun
 | Same confusion repeatedly | A contrast drill is queued |
 | An activity skipped repeatedly | Offered less often, never forced |
 | More errors | Lighter activities |
+| A sentence flagged as wrong | It is gone, or its pattern comes up less |
 | A week or more away | A short check first, then what can still be saved |
 | "I already know this" | A proof that grows with what it skips, then checks over the next weeks |
 
@@ -97,8 +98,8 @@ The units end, the words do not. Lessons then carry on with the next most used w
 |---|---|---|---|---|---|
 | 0 | Sounds and hiragana | | | | written for Michi |
 | 1 | Katakana and first sentences | | | | written for Michi |
-| 2 | First conversations | 560 in all | 104 | 39 | written for Michi |
-| 3 | Everyday life (about N5 and N4) | about 800 more | about 150 | about 140 | OpenJLPT |
+| 2 | First conversations | 680 in all | 104 | 67 | written for Michi |
+| 3 | Everyday life (about N5 and N4) | about 900 more | about 150 | about 130 | OpenJLPT |
 | 4 | Independent (about N3) | about 1,600 | about 390 | about 100 | OpenJLPT |
 | 5 | Upper intermediate (about N2) | about 1,800 | about 400 | about 120 | OpenJLPT |
 | 6 | Advanced (about N1) | about 3,000 | about 1,300 | about 120 | OpenJLPT |
@@ -106,7 +107,7 @@ The units end, the words do not. Lessons then carry on with the next most used w
 
 JLPT levels are unofficial estimates.
 
-- About 7,900 real example sentences, each tagged with the words it needs, so the app can pick
+- About 7,800 real example sentences, each tagged with the words it needs, so the app can pick
   ones you have not seen that fit what you know.
 - Sentences are also composed from checked patterns and the words you know, mixed with the real
   ones, so they do not run out. Wrong answers differ from the right one in a single thing
@@ -121,7 +122,21 @@ JLPT levels are unofficial estimates.
 - Your own texts: paste lines from a show, a song or a message.
 
 Open data contains mistakes and some sentences unfit for a learning app. Sensitive ones are
-filtered out when the content is built, and every sentence has a report button.
+filtered out when the content is built. All the rest has been read once, line by line, by AI:
+sentences, meanings, grammar, drills, stories, and composed sentences from every pattern. About one
+real sentence in fifteen and one meaning in ten of stages 3 to 6 needed a correction. No native
+speaker has read it, and a single reading misses things.
+
+So every sentence also has a report link, two taps and nothing to type, and saying "the Japanese is odd" or "the translation is wrong"
+has an effect without anybody reading the report (`js/doubts.js`):
+
+- A real sentence is gone for the learner who flagged it. For a composed one, which would hardly
+  come back anyway, its pattern and that pattern with those words become rarer, more with each flag.
+- Once a day the Apps Script adds up the reports of signed-in learners. A beginner's counts a
+  quarter, an advanced learner's fully, and nobody counts twice for the same thing. The app then
+  shows those sentences and patterns less to everyone signed in.
+- Nothing becomes impossible (one chance in twenty is left), so practice does not run out. The
+  owner page lists the reports, and deleting one ends its effect.
 
 ## 7. Preferences
 
@@ -206,5 +221,5 @@ Each part ends in a working app.
   no speaking or writing.
 - In the first months about six questions in ten are still "pick one of four", because that is how
   new things are first asked. Typing, building, writing and speaking take over as words settle.
-- The course has been checked for mistakes by program and by AI, not by a native proofreader.
+- The course has been read in full by AI and checked by program, but not by a native proofreader.
 - Anime itself cannot be shipped. Your own text is the bridge to it.

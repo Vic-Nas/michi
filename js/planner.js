@@ -9,6 +9,7 @@ import * as srs from './srs.js';
 import * as model from './model.js';
 import * as sentences from './sentences.js';
 import * as maker from './maker.js';
+import * as doubts from './doubts.js';
 import * as pitch from './pitch.js';
 import { reading } from './kana.js';
 import { sample } from './placement.js';
@@ -19,7 +20,7 @@ const mute = prefs => prefs.silent || !canSpeak();
 
 export const SECONDS = {
   ears: 8, quiz: 20, number: 18, form: 10, day: 100,
-  note: 30, intro: 18, choose: 8, type: 14, draw: 25, match: 30, build: 22, make: 35, cloze: 12,
+  note: 30, intro: 18, choose: 8, type: 14, draw: 25, build: 22, make: 35, cloze: 12,
   read: 22, dictate: 22, story: 180, shadow: 35, talk: 45, speed: 75, freewrite: 150, done: 0, verdict: 0,
 };
 
@@ -54,7 +55,7 @@ export const seconds = steps => steps.reduce((sum, s) => sum + (SECONDS[s.f] ?? 
 export const readStep = (row, listen, random) => ({ f: 'read', row, listen, seed: Math.floor(random() * 1e9) });
 
 /** A composed sentence to read or hear, against sentences that differ from it in one thing. */
-export const composedRead = (gen, listen, random) => ({ ...readStep([gen.jp, gen.en, gen.words], listen, random), wrong: gen.wrong });
+export const composedRead = (gen, listen, random) => ({ ...readStep([gen.jp, gen.en, gen.words], listen, random), wrong: gen.wrong, frame: gen.frame });
 
 const seedFrom = random => Math.floor(random() * 1e9);
 
@@ -244,7 +245,7 @@ function speakingSteps(budget, prefs, random) {
     .map(i => ({ f: 'shadow', item: i.id }));
   const composed = maker.compose(4, { random }).map((gen, i) => ({ f: i % 2 ? 'shadow' : 'talk', gen }));
   // Sentences that did not come out last time get another go.
-  const again = shuffle(model.unsaid(), random).slice(0, 2).map(x => ({ f: 'talk', gen: x }));
+  const again = shuffle(model.unsaid().filter(x => !doubts.gone(x.jp)), random).slice(0, 2).map(x => ({ f: 'talk', gen: x }));
   // A word or two alone, where the melody can be checked: the newest ones.
   const tuned = words.filter(w => melodyKnown(itemById(w.item))).slice(-20);
   const first = [...again, ...shuffle(tuned, random).slice(0, 2)];

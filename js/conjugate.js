@@ -27,7 +27,9 @@ function stems(word, cls) {
   }
   const row = GODAN[word.at(-1)];
   if (!row) return null;
-  const [a, i, e, o, te, ta] = row;
+  const [a, i, e, o] = row;
+  // 問う, 請う and 給う keep their う: 問うて.
+  const [te, ta] = /[問請給](\|[^}]*\})?う$/.test(word) ? ['うて', 'うた'] : row.slice(4);
   const iku = cls === 'iku';
   return {
     i: base + i, a: base + a, te: base + (iku ? 'って' : te), ta: base + (iku ? 'った' : ta),
@@ -43,10 +45,10 @@ const VERB = {
   // ある has no ない form of its own.
   nai: (s, w) => (w === 'ある' ? 'ない' : s.a + 'ない'), nakatta: (s, w) => (w === 'ある' ? 'なかった' : s.a + 'なかった'),
   ta: s => s.ta, te: s => s.te, tara: s => s.ta + 'ら', ba: s => s.ba, volitional: s => s.vol,
-  teiru: s => s.te + 'います', teita: s => s.te + 'いました',
-  tekudasai: s => s.te + 'ください', temoii: s => s.te + 'もいいですか', tewaikenai: s => s.te + 'はいけません',
+  teiru: s => s.te + 'います',
+  tekudasai: s => s.te + 'ください', temoii: s => s.te + 'もいいですか',
   naidekudasai: s => s.a + 'ないでください', nakereba: s => s.a + 'なければなりません',
-  takotoga: s => s.ta + 'ことがあります', takotonai: s => s.ta + 'ことがありません',
+  takotoga: s => s.ta + 'ことがあります',
   potential: s => s.pot + 'ます',
   passive: s => s.pass + 'ます', causative: s => s.caus + 'ます', causpass: s => s.caus + 'られます',
 };
@@ -81,14 +83,15 @@ export function mistakes(word, cls, form) {
   }
   if (cls === 'v5' || cls === 'iku') {
     const base = word.slice(0, -1);
-    const past = ['ta', 'tara', 'takotoga', 'takotonai'].includes(form);
-    if (past || ['te', 'teiru', 'teita', 'tekudasai', 'temoii', 'tewaikenai'].includes(form)) {
+    const past = ['ta', 'tara', 'takotoga'].includes(form);
+    if (past || ['te', 'teiru', 'tekudasai', 'temoii'].includes(form)) {
       const tail = right.slice(conjugate(word, cls, past ? 'ta' : 'te').length);
       for (const [, , , , te, ta] of Object.values(GODAN)) out.add(base + (past ? ta : te) + tail);
       if (cls === 'iku') out.add(base + (past ? 'いた' : 'いて') + tail);
     }
   }
-  const near = { masu: ['mashita', 'masen'], masen: ['masendeshita', 'masu'], mashita: ['masu', 'masendeshita'], masendeshita: ['masen', 'mashita'], tai: ['takunai', 'takatta'], takunai: ['tai', 'masen'], nai: ['nakatta'], nakatta: ['nai'], potential: ['passive', 'causative'], passive: ['causative', 'potential'], causative: ['passive', 'causpass'], causpass: ['causative', 'passive'], tekudasai: ['naidekudasai'], naidekudasai: ['tekudasai'], ta: ['te'], te: ['ta'] }[form] ?? [];
+  const near = { masu: ['mashita', 'masen'], masen: ['masendeshita', 'masu'], mashita: ['masu', 'masendeshita'], masendeshita: ['masen', 'mashita'], tai: ['takunai', 'takatta'], takunai: ['tai', 'masen'], nai: ['nakatta'], nakatta: ['nai'], potential: ['passive', 'causative'], passive: ['causative', 'potential', 'causpass'], causative: ['passive', 'causpass'], causpass: ['causative', 'passive'], tekudasai: ['naidekudasai'], naidekudasai: ['tekudasai'], ta: ['te'], te: ['ta'],
+    mashou: ['masen', 'mashita'], masenka: ['masen', 'masendeshita'], takatta: ['tai', 'takunai'], volitional: ['nai', 'ta'], ba: ['nai', 'ta'], nakereba: ['nai', 'naidekudasai'], tara: ['ta', 'te'], teiru: ['masu', 'mashita'], temoii: ['tekudasai', 'naidekudasai'], takotoga: ['ta', 'teiru'] }[form] ?? [];
   const extra = near.map(f => conjugate(word, cls, f));
   out.delete(right);
   return [...out, ...extra.filter(x => x && x !== right && !out.has(x))];

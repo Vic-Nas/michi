@@ -228,9 +228,10 @@ export function checkTyped(q, given) {
   if (q.romaji) {
     // The question is how it sounds in Latin letters, so typing the kana back is no answer.
     if (!/[a-z]/i.test(given)) return false;
-    // Several kana share one romaji spelling (じ and ぢ), so compare by sound too.
-    const kana = romajiToKana(given.trim());
-    return matchesJapanese(given, q.accept) || toRomaji(kana) === toRomaji(q.accept[0]);
+    // By sound alone: し is si or shi, and じ and ぢ are both ji, but わ is not ha. を is said o.
+    const typed = given.trim().toLowerCase();
+    const right = toRomaji(q.accept[0]);
+    return typed === right || toRomaji(romajiToKana(typed)) === right || (right === 'wo' && typed === 'o');
   }
   return matchesJapanese(given, q.accept);
 }

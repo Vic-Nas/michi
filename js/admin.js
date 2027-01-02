@@ -142,12 +142,15 @@ function eventCard(title, note, list, columns, cells) {
   return section;
 }
 
+const WRONG = { japanese: 'The Japanese is odd', english: 'The translation is wrong' };
+
 function eventCards(list) {
   const of = kind => list.filter(e => e.kind === kind);
   return [
-    eventCard('Mistakes reported in the course', 'Written by learners from the lesson screens.', of('content'),
-      ['When', 'Where', 'What they wrote'],
-      e => [date(millis(e.at)), itemName(String(e.body.target ?? '')), String(e.body.text ?? '')]),
+    eventCard('Mistakes reported in the course', 'Sentences said to be odd or wrongly translated come up less for everyone signed in, by the next day, and more so when several learners or advanced ones say it. Deleting a report ends its effect.', of('content'),
+      ['When', 'Where', 'What is wrong', 'Stage'],
+      e => [date(millis(e.at)), itemName(String(e.body.target ?? '')).replace(/^sentence:/, ''),
+        [WRONG[e.body.why], e.body.en, e.body.text].filter(Boolean).join(': '), String(e.body.stage ?? '')]),
     eventCard('App errors', 'Crashes caught on learners’ phones.', of('error'),
       ['When', 'Error', 'Place', 'Version', 'Device'],
       e => [date(millis(e.at)), String(e.body.message ?? ''), String(e.body.where ?? ''), String(e.body.version ?? ''), String(e.body.agent ?? '')]),
@@ -198,7 +201,7 @@ async function settingsCard() {
               global: Math.max(0, Number(global.value) || 0),
             },
             banner: banner.value.trim(),
-          });
+          }, { merge: true }); // what the script wrote beside these stays
           toast('Saved');
         } catch {
           toast('Saving did not work');

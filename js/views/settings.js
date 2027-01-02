@@ -77,7 +77,7 @@ export function show(root, ctx) {
         });
         return h('label', null, h('span', null, DAYS[i].slice(0, 2)), input);
       }))),
-    user ? switchRow('Holiday', !!state.profile()?.holiday, on => state.setProfile({ holiday: on }), 'No reminder emails until you switch it off.') : '',
+    user ? switchRow('Holiday', !!state.profile()?.holiday, on => cloud.setHoliday(on), 'No reminder emails until you switch it off.') : '',
   );
 
   if (online) {
@@ -92,7 +92,7 @@ export function show(root, ctx) {
         : h('div', { class: 'item block' },
           h('small', null, 'Keep your progress safe, carry on from any phone and get reminders.'),
           googleButton(() => cloud.signIn().catch(err => toast(err.message)))),
-      user ? switchRow('Email reminders', r.on, on => { cloud.setReminder({ on }); again(); }, 'Only on days you have not practised.') : '',
+      user ? switchRow('Email reminders', r.on, on => { cloud.setReminder(on ? { on, days: state.studyDays() } : { on }); again(); }, 'Only on days you have not practised.') : '',
       user && r.on ? selectRow('Around', String(r.hour), Array.from({ length: 24 }, (_, i) => [String(i), `${String(i).padStart(2, '0')}:00`]), v => cloud.setReminder({ hour: Number(v) })) : '',
       user && r.on ? h('div', { class: 'item block' }, dayButtons(i => r.days.includes(i), i => {
         const now = state.prefs().reminder;
@@ -193,7 +193,7 @@ export function showAbout(root, { go }) {
     topbar('', () => go(state.profile()?.onboarded ? 'settings' : 'welcome')),
     h('h1', null, 'Privacy'),
     h('p', null, 'Without an account, your progress stays on your phone and nothing about you is sent to us or to Google. The app itself comes from GitHub, which sees your address as any website does. If you choose the sound check, its model comes from Hugging Face and the program that runs it from the jsDelivr network, which see it too, but never your voice.'),
-    h('p', null, 'If you sign in with Google, these are stored on Google’s Firebase service: your name and email address, your settings, your progress and study time, the memory hooks you write and texts you paste in, error reports from the app and mistakes you report in the course. The person running this copy of the app can see your name, email, study time, place in the course and reports, and could read stored progress and texts in the database.'),
+    h('p', null, 'If you sign in with Google, these are stored on Google’s Firebase service: your name and email address, your settings, your progress and study time, the memory hooks you write and texts you paste in, error reports from the app and mistakes you report in the course. Reported sentences are counted, without your name, so that they come up less for everyone. The person running this copy of the app can see your name, email, study time, place in the course and reports, and could read stored progress and texts in the database.'),
     h('p', null, 'Recordings stay on your phone unless you ask for them to be checked: by your phone’s own speech recognition (if you say yes to it, which sends your voice to Apple or Google), or by the button asking AI to listen. This app does not store them.'),
     h('p', null, 'Reading aloud uses your phone’s voices, and some of those work through their maker’s servers.'),
     h('p', null, 'Reminder emails are sent only if you switch them on, and each one has a link that stops them.'),

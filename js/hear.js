@@ -13,7 +13,14 @@ export async function installed() {
   return !!(await (await caches.open(STORE)).match(MODEL).catch(() => null));
 }
 
-export const remove = () => { worker?.terminate(); worker = null; return caches.delete(STORE); };
+export function remove() {
+  worker?.terminate();
+  worker = null;
+  // Whoever still waits for it is told, or would wait for ever.
+  waiting.forEach(([, reject]) => reject(new Error('The sound check was removed')));
+  waiting.clear();
+  return caches.delete(STORE);
+}
 
 // A phone short of memory may kill the page rather than report an error, and loading again would
 // kill it again. A mark is left while the model works; found twice at start-up, the check stays off.

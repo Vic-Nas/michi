@@ -8,6 +8,7 @@ import * as sentences from './sentences.js';
 import * as srs from './srs.js';
 import * as cloud from './cloud.js';
 import * as ai from './ai.js';
+import * as doubts from './doubts.js';
 import * as db from './db.js';
 import { watchErrors } from './report.js';
 import { VERSION } from './config.js';
@@ -53,7 +54,11 @@ function render() {
   let [route, param] = location.hash.slice(1).split('/');
   if (!ROUTES[route]) route = 'today';
   if (!state.profile()?.onboarded && route !== 'about' && route !== 'off') route = 'welcome';
-  param = param ? decodeURIComponent(param) : undefined;
+  try {
+    param = param ? decodeURIComponent(param) : undefined;
+  } catch {
+    param = undefined; // a link cut short
+  }
   // The tabs lead into the course, so they only show to someone who has started it.
   const chromeless = !state.profile()?.onboarded || route === 'sitting' || route === 'welcome' || route === 'off';
   nav.hidden = chromeless;
@@ -81,6 +86,7 @@ async function loadBanner() {
     const config = await cloud.getConfig();
     if (!config) return;
     app.banner = typeof config.banner === 'string' ? config.banner.slice(0, 300) : '';
+    await doubts.share(config.doubts);
     await ai.refreshConfig();
     if (app.banner && (location.hash === '' || location.hash === '#today')) render();
   } catch (err) {
@@ -98,7 +104,7 @@ async function welcomeBack() {
       history.replaceState(null, '', location.pathname);
       toast('Your account and progress are deleted');
     } else if (done) {
-      await sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
+      await sentences.load(srs.bankStage());
       // A new account carries on with the setup questions, not back to the front page.
       if (!state.profile()?.onboarded) history.replaceState(null, '', '#welcome/level');
     }
@@ -114,14 +120,15 @@ async function boot() {
   clear(nav).append(...TABS.map(([route, name, label]) => h('a', { href: '#' + route, dataset: { route } }, icon(name), label)));
   await state.load();
   await ai.init();
+  await doubts.init();
   applyTheme();
   try {
     await content.load();
     dict.register();
     srs.rehome();
     // Near the end of the course, new words come from the dictionary.
-    if ((srs.currentUnit()?.stage ?? 0) >= content.course.stages.length - 3) dict.loadCommon();
-    await sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
+    if (srs.bankStage() > content.course.stages.length - 3) dict.loadCommon();
+    await sentences.load(srs.bankStage());
   } catch (err) {
     console.error(err);
     clear(root).append(h('p', null, 'The course could not be loaded. Check your connection and reload.'));
@@ -143,7 +150,7 @@ async function boot() {
     // Data may have arrived from another device; redraw screens that are safe to redraw.
     dict.register();
     srs.rehome();
-    await sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
+    await sentences.load(srs.bankStage());
     const route = location.hash.slice(1).split('/')[0] || 'today';
     if (['today', 'progress', 'course', 'library', 'settings'].includes(route)) { applyTheme(); render(); }
   });

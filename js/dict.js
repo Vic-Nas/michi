@@ -9,7 +9,7 @@ import { hash } from './util.js';
 
 const BUCKETS = 256;
 // After every unit of the course.
-const ORDER = 1e6;
+export const ORDER = 1e6;
 
 let common = [];
 let loading = null;

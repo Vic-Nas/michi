@@ -14,6 +14,8 @@ import { nativeLang } from '../ears.js';
 import { course } from '../content.js';
 
 export function show(root, { go, param }) {
+  // Going back after the setup must not land on the questions of a newcomer.
+  if (state.profile()?.onboarded && !['why', 'time'].includes(param)) return void go('today', undefined, true);
   const main = h('div', { class: 'onboarding' });
   clear(root).append(main);
   const page = (...kids) => { clear(main).append(...kids.filter(Boolean)); scrollTo(0, 0); };
@@ -22,7 +24,7 @@ export function show(root, { go, param }) {
   // well before having seen what studying here is like.
   const finish = async () => {
     state.setProfile({ onboarded: true });
-    await sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
+    await sentences.load(srs.bankStage());
     go('today', undefined, true);
   };
   const begin = () => {
@@ -93,7 +95,8 @@ export function show(root, { go, param }) {
         type: 'button', class: 'chip' + (key === pace ? ' on' : ''), 'aria-pressed': String(key === pace),
         onclick: () => { pace = key; paint(); },
       }, label)));
-      clear(week).append(...['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d, i) => h('button', {
+      // Monday first, as in the settings. days counts from Sunday.
+      clear(week).append(...[['Mo', 1], ['Tu', 2], ['We', 3], ['Th', 4], ['Fr', 5], ['Sa', 6], ['Su', 0]].map(([d, i]) => h('button', {
         type: 'button', class: 'chip' + (days[i] ? ' on' : ''), 'aria-pressed': String(days[i]),
         onclick: () => { days[i] = !days[i]; paint(); },
       }, d)));

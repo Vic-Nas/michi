@@ -125,12 +125,36 @@ export function twinOf(char, strokes) {
   return null;
 }
 
+// How much closer a drawing must be to another character before it is taken for that one.
+const CLEARLY = 0.5;
+// Two characters nearer to each other than this are drawn alike (力 and カ).
+const ALIKE = 0.035;
+
+/** Another character this drawing is clearly nearer to than to the one asked for, or null. */
+function rivalOf(u, r, rivals) {
+  const worst = (a, b) => Math.max(...a.map((s, i) => meanDist(s, b[i])));
+  const sum = (a, b, enough) => {
+    let total = 0;
+    for (let i = 0; i < a.length && total < enough; i++) total += meanDist(a[i], b[i]);
+    return total;
+  };
+  const own = sum(u, r, Infinity);
+  let best = null;
+  let least = own * CLEARLY;
+  for (const [other, strokes] of rivals) {
+    const o = fit(strokes.map(s => resample(s)));
+    const cost = sum(u, o, least);
+    if (cost < least && worst(r, o) > ALIKE) { least = cost; best = other; }
+  }
+  return best && { type: 'twin', twin: best, hint: 'Compare it with the model.' };
+}
+
 /**
  * user: strokes drawn on a square of side `box`. ref: strokes on the 109 grid. char, when given,
- * is the character asked for.
+ * is the character asked for, and rivals the others with as many strokes: [character, strokes].
  * Returns { pass, score, issues: [{type, stroke}] } with 1-based stroke numbers.
  */
-export function grade(user, ref, { box = 109, strict = 'normal', char = '' } = {}) {
+export function grade(user, ref, { box = 109, strict = 'normal', char = '', rivals = [] } = {}) {
   const tol = TOLERANCE[strict] ?? TOLERANCE.normal;
   if (!user.length) return { pass: false, score: 0, issues: [{ type: 'count', stroke: 0 }] };
   const sameCount = user.length === ref.length;
@@ -144,6 +168,9 @@ export function grade(user, ref, { box = 109, strict = 'normal', char = '' } = {
   const backward = (i, j) => meanDist(u[i], [...r[j]].reverse());
   const issues = [];
   let cost = 0;
+  // The drawing as it is compared with look-alikes: where order and direction are forgiven, each
+  // stroke in the place and direction of the model's.
+  let settled = u;
 
   if (sameCount && strict === 'lenient') {
     // Gentle forgives order and direction, but every stroke of the character must still be there:
@@ -154,6 +181,8 @@ export function grade(user, ref, { box = 109, strict = 'normal', char = '' } = {
       if (drawn.has(i) || used.has(j)) continue;
       drawn.add(i);
       used.add(j);
+      if (settled === u) settled = [...u];
+      settled[j] = backward(i, j) < forward(i, j) ? [...u[i]].reverse() : u[i];
       cost += c;
       if (c > tol) far.push(i);
     }
@@ -188,7 +217,7 @@ export function grade(user, ref, { box = 109, strict = 'normal', char = '' } = {
   }
 
   if (char && sameCount && !issues.length) {
-    const twin = twinOf(char, u);
+    const twin = twinOf(char, settled) ?? rivalOf(settled, r, rivals);
     if (twin) issues.push(twin);
   }
   // One stroke has nothing to be compared with: a tick or a speck must not pass for it.

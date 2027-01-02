@@ -10,7 +10,7 @@ const SMALL = {
   は: 'marks the topic: “as for…”', が: 'marks the subject', を: 'marks the object', に: 'to, at, in', で: 'at, by, with', と: 'and, with; also quotes', も: 'too, also', の: 'of, ’s', へ: 'towards', や: 'and, among others', か: 'makes a question', ね: 'right? isn’t it', よ: 'I’m telling you', わ: 'gentle emphasis', な: 'joins a な-adjective to a noun; at the end, “don’t” or “how…”', ぞ: 'strong emphasis', さ: 'casual emphasis',
   から: 'from; because', まで: 'until, as far as', より: 'than', ので: 'because', のに: 'even though', けど: 'but', けれど: 'but', だけ: 'only', しか: 'only (with a negative)', など: 'and so on', くらい: 'about', ぐらい: 'about', って: 'quoting, or “as for”',
   だ: 'is (plain)', です: 'is (polite)', だった: 'was (plain)', でした: 'was (polite)', じゃない: 'is not', じゃありません: 'is not (polite)', ではありません: 'is not (polite)', でしょう: 'probably', だろう: 'probably (plain)',
-  いる: 'is …ing', います: 'is …ing (polite)', いた: 'was …ing', いました: 'was …ing (polite)', いない: 'is not …ing', いません: 'is not …ing (polite)', てる: 'is …ing (casual)', ください: 'please', しまう: 'ends up', しまった: 'ended up, sadly', みる: 'try …ing', ん: 'explaining', たち: 'makes a group', ように: 'so that; in a way like', ような: 'like, such as', ようだ: 'it seems', みたい: 'like, seems', んだ: 'explains or stresses', んです: 'explains (polite)', お: 'makes a word polite', じゃ: 'well then; is (casual)', なら: 'if it is', ちゃう: 'ends up (casual)', なきゃ: 'must (casual)', お前: 'you (rough)', あんた: 'you (blunt)', くれ: 'do it for me (casual)', じゃん: 'isn’t it (casual)', ぜ: 'rough emphasis', かな: 'I wonder', さん: 'Mr, Ms', ちゃん: 'affectionate name ending', くん: 'friendly name ending',
+  いる: 'is …ing', います: 'is …ing (polite)', いた: 'was …ing', いました: 'was …ing (polite)', いない: 'is not …ing', いません: 'is not …ing (polite)', てる: 'is …ing (casual)', ください: 'please', しまう: 'ends up', しまった: 'ended up, sadly', みる: 'try …ing', ん: 'explaining', たち: 'makes a group', ように: 'so that; in a way like', ような: 'like, such as', ようだ: 'it seems', みたい: 'like, seems', んだ: 'explains or stresses', んです: 'explains (polite)', お: 'makes a word polite', じゃ: 'well then; is (casual)', なら: 'if it is', ちゃう: 'ends up (casual)', なきゃ: 'must (casual)', お前: 'you (rough)', あんた: 'you (blunt)', くれ: 'do it for me (casual)', じゃん: 'isn’t it (casual)', ぜ: 'rough emphasis', かな: 'I wonder', なかった: 'was not; there was not', さん: 'Mr, Ms', ちゃん: 'affectionate name ending', くん: 'friendly name ending',
 };
 
 // Helpers that mean this only after a て-form. Elsewhere they are ordinary verbs (猫がいます).
@@ -19,6 +19,10 @@ const PLAIN_VERB = { いる: 'there is (a living thing)', います: 'there is (
 
 // Forms of する and 来る that the ending rules would take for some other verb.
 const IRREGULAR = {
+  しました: ['する', 'polite past'], しません: ['する', 'polite negative'], しませんでした: ['する', 'polite, past, negative'], しましょう: ['する', 'let’s'],
+  しよう: ['する', 'let’s'], しなければ: ['する', 'if not'], しなくて: ['する', 'not, and'], しなかった: ['する', 'past negative'], しないで: ['する', 'without doing'],
+  しなさい: ['する', 'order (to a child)'], したい: ['する', 'wants to'], したくない: ['する', 'does not want to'], しながら: ['する', 'while doing'], しなきゃ: ['する', 'has to (casual)'],
+  きました: ['来る', 'polite past'], きません: ['来る', 'polite negative'],
   した: ['する', 'past'], して: ['する', 'て-form'], したら: ['する', 'if, when'], しない: ['する', 'negative'], します: ['する', 'polite'], しろ: ['する', 'order'],
   きた: ['来る', 'past'], きて: ['来る', 'て-form'], こない: ['来る', 'negative'], きます: ['来る', 'polite'], こい: ['来る', 'order'],
 };
@@ -38,7 +42,7 @@ const RULES = [
   ['なきゃ', 'has to (casual)', nai], ['なくちゃ', 'has to (casual)', nai], ['なければ', 'if not', nai],
   ['ろ', 'order (blunt)', add('る'), 'last'], ['げ', 'order (blunt)', add('ぐ'), 'last'], ['け', 'order (blunt)', add('く'), 'last'], ['せ', 'order (blunt)', add('す'), 'last'], ['め', 'order (blunt)', add('む'), 'last'], ['え', 'order (blunt)', add('う'), 'last'],
   ['ませんでした', 'polite, past, negative', masu], ['ました', 'polite past', masu], ['ません', 'polite negative', masu], ['ましょう', 'let’s', masu], ['ます', 'polite', masu],
-  ['たくない', 'does not want to', masu], ['たかった', 'wanted to', masu], ['たい', 'wants to', masu], ['ながら', 'while doing', masu], ['すぎる', 'too much', masu],
+  ['なさい', 'order (to a child)', masu], ['たくない', 'does not want to', masu], ['たかった', 'wanted to', masu], ['たい', 'wants to', masu], ['ながら', 'while doing', masu], ['すぎる', 'too much', masu],
   ['なかった', 'past negative', nai], ['なくて', 'not, and', nai], ['ないで', 'without doing', nai], ['ない', 'negative', nai],
   ['くなかった', 'was not', add('い'), 'last'], ['くない', 'not', add('い'), 'last'], ['かった', 'past', add('い'), 'last'], ['くて', '…and (joins)', add('い'), 'last'], ['く', 'as an adverb', add('い'), 'last'],
   ['って', 'て-form', small], ['った', 'past', small], ['いて', 'て-form', add('く')], ['いた', 'past', add('く')], ['いで', 'て-form', add('ぐ')], ['いだ', 'past', add('ぐ')],
@@ -167,7 +171,7 @@ const RUNS = /([\u3041-\u309f\u30a1-\u30fa\u30fc\u3400-\u9fff々]+)/;
 
 /** Lines of tokens. A token is { text, item?, small?, kanji?, notes?, plain? }. */
 export function analyse(text) {
-  return text.split(/\n+/).map(l => l.trim()).filter(Boolean).slice(0, 40).map(line => ({
+  return text.split(/\n+/).map(l => l.trim()).filter(Boolean).slice(0, 300).map(line => ({
     line,
     tokens: line.split(RUNS).filter(Boolean).flatMap(part => (JAPANESE.test(part) ? split(part) : [{ text: part, plain: true }])),
   }));

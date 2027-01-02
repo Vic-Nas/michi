@@ -52,6 +52,12 @@ function remind() {
     }
   });
   report(now, sent, skipped);
+  // Once a day, and never in the way of the emails.
+  try {
+    weighReports(now, props);
+  } catch (err) {
+    console.warn('Reports not weighed: ' + err);
+  }
 }
 
 function localTime(now, zone) {
@@ -134,6 +140,64 @@ function report(now, sent, skipped) {
       skipped: { integerValue: String(totals.skipped) },
     } }),
   });
+}
+
+// What a flag on a sentence weighs, by the stage its author has reached: a beginner may well find a
+// good sentence odd. One learner counts once per sentence or pattern, for their latest reports only.
+const WEIGHT_BY_STAGE = [0.25, 0.25, 0.5, 0.5, 1];
+const REPORTS_READ = 2000;
+const REPORTS_EACH = 60;
+const REPORT_DAYS = 365;
+const KEYS_KEPT = 1500;
+
+/** Adds up which sentences and patterns learners flagged, for the app to show them less (js/doubts.js). */
+function weighReports(now, props) {
+  const day = now.toISOString().slice(0, 10);
+  if (props.getProperty('weighed') === day) return;
+  const response = call(BASE + ':runQuery', {
+    method: 'post',
+    payload: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: 'events' }],
+        where: { fieldFilter: { field: { fieldPath: 'at' }, op: 'GREATER_THAN', value: { timestampValue: new Date(now.getTime() - REPORT_DAYS * 86400000).toISOString() } } },
+        orderBy: [{ field: { fieldPath: 'at' }, direction: 'DESCENDING' }],
+        limit: REPORTS_READ,
+      },
+    }),
+  });
+  const events = JSON.parse(response.getContentText()).filter(row => row.document).map(row => decode({ mapValue: { fields: row.document.fields } }));
+  const json = JSON.stringify(weigh(events));
+  const saved = call(BASE + '/config/app?updateMask.fieldPaths=doubts', {
+    method: 'patch',
+    muteHttpExceptions: true,
+    payload: JSON.stringify({ fields: { doubts: { stringValue: json } } }),
+  });
+  if (saved.getResponseCode() !== 200) throw new Error('Could not save: ' + saved.getResponseCode());
+  props.setProperty('weighed', day);
+}
+
+/** events, newest first -> { key: weight } */
+function weigh(events) {
+  const each = {}; // how many reports of this learner were counted
+  const best = {}; // key -> learner -> weight
+  events.forEach(event => {
+    if (event.kind !== 'content') return;
+    let body;
+    try { body = JSON.parse(event.data); } catch (err) { return; }
+    if (!body || !Array.isArray(body.keys) || !body.keys.length) return;
+    each[event.uid] = (each[event.uid] || 0) + 1;
+    if (each[event.uid] > REPORTS_EACH) return;
+    const stage = Math.max(0, Math.min(WEIGHT_BY_STAGE.length - 1, Math.floor(Number(body.stage)) || 0));
+    body.keys.slice(0, 10).forEach(key => {
+      if (typeof key !== 'string' || !/^[sp]:.{1,60}$/.test(key)) return;
+      best[key] = best[key] || {};
+      best[key][event.uid] = Math.max(best[key][event.uid] || 0, WEIGHT_BY_STAGE[stage]);
+    });
+  });
+  const total = key => Object.keys(best[key]).reduce((sum, uid) => sum + best[key][uid], 0);
+  const out = {};
+  Object.keys(best).map(key => [key, total(key)]).sort((a, b) => b[1] - a[1]).slice(0, KEYS_KEPT).forEach(x => { out[x[0]] = x[1]; });
+  return out;
 }
 
 /** Read only learners who asked for reminders, to stay well inside the free read allowance. */

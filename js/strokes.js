@@ -3,6 +3,7 @@
 // only through the dictionary come from a pinned release on a public CDN and are then kept.
 
 import * as db from './db.js';
+import { isKanji } from './kana.js';
 
 const CDN = code => `https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@r20260714/kanji/${code}.svg`;
 const PATIENCE = 6000;
@@ -46,4 +47,14 @@ export async function strokes(ch) {
   if (!paths?.length) return null;
   cache.set(ch, paths);
   return paths;
+}
+
+/**
+ * Other characters of the course with as many strokes, for telling a near miss from the real
+ * thing. Kana are not held against kanji: カ and 力 are written the same.
+ */
+export async function rivals(ch) {
+  const all = await courseStrokes();
+  const own = all[ch];
+  return own ? Object.entries(all).filter(([other, ds]) => other !== ch && ds.length === own.length && isKanji(other) === isKanji(ch)) : [];
 }

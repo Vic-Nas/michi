@@ -78,14 +78,6 @@ export function uniqueBy(list, key) {
   });
 }
 
-export function debounce(fn, ms) {
-  let timer = null;
-  const run = () => { timer = null; fn(); };
-  const d = () => { clearTimeout(timer); timer = setTimeout(run, ms); };
-  d.flush = () => { if (timer !== null) { clearTimeout(timer); run(); } };
-  return d;
-}
-
 export function fmtMinutes(ms) {
   const m = Math.round(ms / 60000);
   if (m < 60) return `${m} min`;

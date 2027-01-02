@@ -1,6 +1,6 @@
 // Interface pieces shared by exercises and screens.
 
-import { h, clear, toast, dayKey } from './util.js';
+import { h, clear, toast } from './util.js';
 import { chunks, plain, reading, isKanji, toRomaji } from './kana.js';
 import { speak, canSpeak, autoSpeak } from './audio.js';
 import { item as itemById } from './content.js';
@@ -67,7 +67,7 @@ export function autoplay(marked) {
  * The panel under an answer. onContinue receives true when the learner overrides a "wrong"
  * verdict, which is offered wherever grading can misread a right answer.
  */
-export function feedback(host, { correct, model, say, note, override, onContinue, extra }) {
+export function feedback(host, { correct, model, say, note, override, onContinue, extra, flag }) {
   clear(host);
   const title = correct ? 'Right' : 'Not quite';
   const next = button('Continue', () => onContinue(false));
@@ -82,7 +82,7 @@ export function feedback(host, { correct, model, say, note, override, onContinue
     h('div', { class: 'row' },
       !correct && override ? button('I was right', () => onContinue(true), 'ghost') : null,
       next),
-  ));
+  ), flag ?? '');
   chime(correct ? 'right' : 'wrong');
   next.focus({ preventScroll: true });
   next.scrollIntoView({ block: 'nearest' });

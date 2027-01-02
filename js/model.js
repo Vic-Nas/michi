@@ -96,6 +96,7 @@ const today = () => Math.floor(Date.now() / DAY);
 const short = text => hash(text).toString(36);
 
 /** Day number a sentence was last shown, or 0. */
+export const daysSince = day => Math.max(0, today() - day);
 export const seenOn = text => read().seen[short(text)] ?? 0;
 
 export function noteSeen(text) {
@@ -105,6 +106,20 @@ export function noteSeen(text) {
     keys.sort((a, b) => seen[a] - seen[b]).slice(0, keys.length - SEEN_LIMIT).forEach(k => delete seen[k]);
   }
   write({ seen });
+}
+
+const DOUBTS = 600;
+
+/** What this learner flagged as wrong, and how strongly. See doubts.js. */
+export const doubts = () => read().doubts ?? {};
+export function noteDoubt(keys, weight) {
+  const all = { ...doubts() };
+  for (const key of keys) {
+    const n = (all[key] ?? 0) + weight;
+    delete all[key]; // put last, as the newest
+    all[key] = n;
+  }
+  write({ doubts: Object.fromEntries(Object.entries(all).slice(-DOUBTS)) });
 }
 
 /** A sentence judged "not yet" is kept until it comes out. */

@@ -3,7 +3,7 @@
 //
 // With firebaseConfig set to null the app works fully on the device, without accounts or AI.
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 export const firebaseConfig = {
   apiKey: 'AIzaSyDnyBdxxb7rTXN8EKzTc4JQcfGySQvBUwE',
   authDomain: 'michi-japanese.firebaseapp.com',

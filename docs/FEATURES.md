@@ -37,8 +37,8 @@
 Nine units cover spoken Japanese: contractions, set phrases and the ways characters talk.
 Longer stories, in `content/side/`, open along the way.
 
-Content runs from kana to about the top JLPT level: roughly 8,000 words, 2,400 kanji and 500
-grammar points, with about 7,900 tagged example sentences. Stages 0 to 2 are written for
+Content runs from kana to about the top JLPT level: roughly 8,000 words, 2,400 kanji and 540
+grammar points, with about 7,800 tagged example sentences. Stages 0 to 2 are written for
 Michi. The lessons of stages 3 to 6 are built from open data, so they are less polished, and
 their stories are written for Michi, one per unit. Words come in the order anime, drama and
 books use them most. Composed sentences practise the grammar of

@@ -3,6 +3,7 @@
 
 import * as kana from './kana.js';
 import * as fsrs from './fsrs.js';
+import * as db from './db.js';
 import * as hw from './grading/handwriting.js';
 import * as state from './state.js';
 import * as content from './content.js';
@@ -14,6 +15,7 @@ import * as ears from './ears.js';
 import { analyse } from './text.js';
 import * as model from './model.js';
 import * as sentences from './sentences.js';
+import * as doubts from './doubts.js';
 import * as session from './session.js';
 import * as q from './ex/questions.js';
 import * as maker from './maker.js';
@@ -730,6 +732,143 @@ export async function run() {
     session.grade(it.id, 'say', 3, 'type');
     ok(srs.cardOf(it, 'mean').due > Date.now(), 'the meaning is not asked as well');
     session.abandon();
+  });
+
+  await state.wipe();
+  await doubts.share('');
+  test('what is flagged as wrong comes up less, and practice does not run out', () => {
+    const rows = sentences.rows();
+    const [row] = rows;
+    doubts.flag(doubts.keysOf(row[0]));
+    equal([sentences.rows().length, sentences.rows().includes(row)], [rows.length - 1, false], 'a real sentence is gone');
+    apply(content.course.units.filter(u => u.stage <= 2).length);
+    const frames = ['act', 'go', 'there', 'describe', 'like'];
+    const share = () => [5, 6, 7].reduce((sum, seed) => sum + maker.compose(100, { random: rng(seed), frames }).filter(s => s.frame === 'act').length, 0) / 300;
+    const before = share();
+    for (let i = 0; i < 4; i++) doubts.flag(doubts.keysOf('x' + i, 'act', []));
+    const then = share();
+    ok(before > 0.1 && then < before * 0.6, `a pattern flagged again and again: ${before} then ${then}`);
+    equal(maker.compose(20, { random: rng(6), frames: ['act'] }).length, 20, 'still there when nothing else is');
+    const ate = list => list.filter(s => s.words.includes('食べる') || s.words.includes('たべる')).length;
+    const meals = () => ate(maker.compose(150, { random: rng(7), frames: ['act'] }));
+    const usual = meals();
+    const verb = maker.compose(150, { random: rng(7), frames: ['act'] }).flatMap(s => s.words).find(w => w === '食べる' || w === 'たべる');
+    for (let i = 0; i < 6; i++) doubts.flag([`p:act+${verb}`]);
+    ok(usual > 3 && meals() < usual, `one verb in one pattern: ${usual} then ${meals()}`);
+  });
+
+  await state.wipe();
+  await doubts.share(JSON.stringify({ [doubts.keysOf(sentences.rows()[0][0])[0]]: 2, bad: 'x' }));
+  test('what others flagged is chosen last, not hidden', () => {
+    const some = sentences.rows().slice(0, 6);
+    const order = sentences.choose(6, { from: some, random: rng(3) });
+    ok(!sentences.choose(3, { from: some, random: rng(3) }).includes(some[0]) && sentences.rows().includes(some[0]), 'last');
+    ok(order.length >= 4, 'still enough');
+  });
+  await doubts.share('');
+
+  // Storage full for a moment: what could not be written goes along with the next change.
+  const put = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = () => { throw new DOMException('full', 'QuotaExceededError'); };
+  await db.set('test:kept', 1);
+  IDBObjectStore.prototype.put = put;
+  await db.set('test:later', 2);
+  const kept = [await db.get('test:kept'), await db.get('test:later')];
+  await Promise.all([db.del('test:kept'), db.del('test:later')]);
+  test('a change that could not be saved is saved with the next one', () => equal(kept, [1, 2]));
+
+  await state.wipe();
+  test('“I” may be said wherever it can stand', () => {
+    const say = (clauses, mine = true) => maker.acceptedFor({ jp: '', clauses, mine });
+    const one = say([{ free: ['{昨日|きのう}', 'うちで'], end: '{食|た}べました' }]);
+    for (const x of ['{私|わたし}は{昨日|きのう}うちで', '{昨日|きのう}{私|わたし}はうちで', 'うちで{昨日|きのう}{私|わたし}は']) ok(one.includes(x + '{食|た}べました'), x);
+    const two = say([{ free: [], end: ['{寒|さむ}い', 'から'] }, { free: ['まどを'], end: '{閉|し}めます' }]);
+    ok(two.includes('{寒|さむ}いから{私|わたし}はまどを{閉|し}めます') && two.includes('{私|わたし}は{寒|さむ}いからまどを{閉|し}めます'), 'in either clause');
+    ok(!two.some(x => x.split('{私|わたし}は').length > 2), 'but only once');
+    ok(!say([{ free: ['{母|はは}は'], end: '{来|き}ます' }], false).some(x => x.includes('{私|わたし}')), 'not when it is about somebody else');
+  });
+
+  test('a skipped unit is judged by first answers, not by later forgetting', () => {
+    const unit = content.course.units[40];
+    const cards = unit.items.slice(0, 4).map(it => [it.id, srs.skillsOf(it)[0]]);
+    const skip = () => {
+      state.markPassed([unit.id], unit.lessonIds);
+      state.putCards(unit.id, Object.fromEntries(cards.map(([id, skill]) => [srs.cardId(id, skill), { s: 9, d: 5, t: Date.now() - 9 * DAY, due: Date.now(), n: 2, l: 0, u: 1, sk: 1 }])));
+      session.start(10);
+    };
+    skip();
+    for (const grade of [3, 1, 1]) cards.forEach(([id, skill]) => session.grade(id, skill, grade, 'choose'));
+    ok(state.checkpoint(unit.id), 'known at first, forgotten later: still passed');
+    state.reopen(unit.id);
+    skip();
+    cards.forEach(([id, skill]) => session.grade(id, skill, 1, 'choose'));
+    ok(!state.checkpoint(unit.id), 'not known at first: taught');
+    session.abandon();
+  });
+
+  await state.wipe();
+  test('the sentence banks follow the furthest stage reached', () => {
+    equal(srs.bankStage(), 1);
+    const far = content.course.units.find(u => u.stage === 4);
+    state.markPassed(content.course.units.filter(u => u.order <= far.order).map(u => u.id), []);
+    state.reopen(content.course.units[0].id);
+    equal([srs.currentUnit().stage, srs.bankStage()], [0, 5]);
+  });
+
+  test('a card due tomorrow is due all of tomorrow, and one from the future now', () => {
+    const noon = new Date(2030, 5, 10, 12).getTime();
+    const card = { s: 1, d: 5, t: noon, due: noon + DAY, n: 1, l: 0 };
+    equal([11, 20, 21, 24].map(h => srs.isDue(card, noon + h * DAY / 24)), [false, true, true, true]);
+    ok(srs.isDue({ ...card, t: noon + 400 * DAY, due: noon + 430 * DAY }, noon), 'answered while the clock was ahead');
+  });
+
+  test('romaji as the app shows it, and kanji as a phone writes it, are right', () => {
+    for (const [given, form] of [['tsuzuku', 'つづく'], ['paatii', 'パーティー'], ['tetsudau', '{手伝|てつだ}う'], ['飲みます', 'のみます'], ['面白かった', 'おもしろかった'], ['美味しくない', 'おいしくない'], ['高くない', 'たかくない']]) ok(kana.matchesJapanese(given, [form]), given);
+    ok(!kana.matchesJapanese('つずく', ['つづく']), 'in kana the spelling counts');
+    const sound = (given, k) => q.checkTyped({ romaji: true, accept: [k] }, given);
+    equal([sound('wa', 'わ'), sound('ha', 'わ'), sound('ha', 'は'), sound('wa', 'は'), sound('si', 'し'), sound('ti', 'ティ'), sound('ji', 'ぢ'), sound('o', 'を')], [true, false, true, false, true, true, true, true]);
+  });
+
+  const drawn = await (await fetch('./content/strokes.json')).json();
+  test('a well drawn look-alike does not pass, whatever the order where that is forgiven', () => {
+    const of = ch => drawn[ch].map(d => hw.samplePath(d));
+    const as = (asked, drew, more = {}) => hw.grade(drew, of(asked), { char: asked, ...more });
+    for (const [asked, other] of [['る', 'そ'], ['五', '王'], ['天', '元'], ['忘', '忌']]) {
+      const rivals = [[other, of(other)]];
+      equal([as(asked, of(other), { rivals }).issues[0]?.twin ?? 'shape', as(asked, of(asked), { rivals }).pass], [as(asked, of(other)).pass ? other : 'shape', true], asked + other);
+    }
+    const [a, b, c] = of('土');
+    for (const strokes of [[c, b, a], [b, a, c], [[...a].reverse(), c, b]]) ok(as('土', strokes, { strict: 'lenient' }).pass, 'gentle forgives the order of 土');
+    equal(as('土', of('士'), { strict: 'lenient' }).issues[0].twin, '士');
+  });
+
+  test('する is found in pasted text, and endings said to children', () => {
+    const found = (text, piece) => analyse(text)[0].tokens.find(t => t.text === piece);
+    for (const form of ['しました', 'しません', 'しよう', 'しなければ', 'しなくて']) equal(kana.plain(found('宿題を' + form, form)?.item?.jp ?? ''), 'する', form);
+    equal(kana.reading(found('早く食べなさい', '食べなさい')?.item?.jp ?? ''), 'たべる');
+    ok(found('お金がなかった', 'なかった')?.small, 'なかった');
+  });
+
+  test('sentences not seen for longest come first', () => {
+    const some = sentences.rows().slice(50, 90);
+    const old = some.slice(0, 20);
+    const before = Date.now;
+    try {
+      Date.now = () => before() - 300 * DAY;
+      old.forEach(row => model.noteSeen(kana.plain(row[0])));
+      Date.now = () => before() - DAY;
+      some.slice(20).forEach(row => model.noteSeen(kana.plain(row[0])));
+    } finally { Date.now = before; }
+    const picked = sentences.choose(10, { from: some, random: rng(4) });
+    ok(picked.filter(row => old.includes(row)).length >= 9, 'old ones');
+  });
+
+  await state.wipe();
+  test('verbs are asked only for forms they have', () => {
+    const word = jp => content.course.byType.word.find(w => kana.plain(w.jp) === jp);
+    ok(!maker.formsFor(word('見える')).includes('tekudasai') && !maker.formsFor(word('愛する')).includes('potential'), 'no “please be visible”');
+    ok(maker.formsFor(word('書く')).includes('tekudasai'), 'the others keep theirs');
+    equal([conjugate('{問|と}う', 'v5', 'te'), conjugate('{買|か}う', 'v5', 'te')], ['{問|と}うて', '{買|か}って'], 'て form of 問う');
   });
 
   await state.wipe();

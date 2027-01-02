@@ -196,7 +196,6 @@ const SCENES = {
 
 const RAIN = '<g stroke="#eef3f8" stroke-width="1.500" opacity="0.6">' + Array.from({ length: 46 }, (_, i) => `<path d="M${(i * 53) % 372} ${(i * 37) % 166}l-6 14"/>`).join('') + '</g>';
 
-export const sceneNames = () => Object.keys(SCENES);
 
 let drawn = 0;
 export function scene(name, time = 'day') {

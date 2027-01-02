@@ -51,15 +51,17 @@ const SUBJECTS = [
   W('法律', 'law', { mass: 'much' }), W('文学', 'literature', { mass: 'much' }), W('地理', 'geography', { mass: 'much' }), W('医学', 'medicine', { mass: 'much' }), W('政治', 'politics', { mass: 'much' }), W('化学', 'chemistry', { mass: 'much' }), W('物理', 'physics', { mass: 'much' }), W('哲学', 'philosophy', { mass: 'much' }),
 ];
 
+// outdoor: not done or seen at home. away: nor at a hotel or an inn. inside: at home or nowhere
+// in particular. small: a matter of seconds, so never what an evening is spent on.
 export const NOUNS = {
   food: [much('すし', 'sushi'), bread, much('ラーメン', 'ramen'), curry, much('ピザ', 'pizza'), cake, much('にく', 'meat'), much('さかな', 'fish'), many('やさい', 'vegetables'), many('たまご', 'eggs'), much('そば', 'soba'), much('てんぷら', 'tempura'), much('果物', 'fruit'), much('チョコレート', 'chocolate'), much('メロン', 'melon'), many('もも', 'peaches'), many('えび', 'prawns'), many('トマト', 'tomatoes'), much('ハム', 'ham'),
     sandwich, salad, much('ステーキ', 'steak'), sweets, N('お弁当', 'a packed lunch', { gen: 'packed lunches' }), much('豚肉', 'pork'), much('牛肉', 'beef'), much('鶏肉', 'chicken'), many('ぶどう', 'grapes'), much('アイスクリーム', 'ice cream'), much('チーズ', 'cheese'), many('豆', 'beans'),
     W('朝ご飯', 'breakfast', { meal: 'morning' }), W('昼ご飯', 'lunch', { meal: 'noon' }), W('晩ご飯', 'dinner', { meal: 'evening' })],
   drink: [much('みず', 'water'), much('おちゃ', 'green tea'), much('コーヒー', 'coffee'), much('ぎゅうにゅう|ミルク', 'milk'), much('ジュース', 'juice'), much('ビール', 'beer', { adult: true }), much('ワイン', 'wine', { adult: true }), much('紅茶', 'black tea'), much('ココア', 'cocoa'), much('ウイスキー', 'whisky', { adult: true })],
   reading: [book, N('新聞', 'the newspaper'), N('ざっし', 'a magazine'), letter, N('小説', 'a novel'), N('漫画', 'a comic'), N('記事', 'an article'), N('論文', 'a paper'), postcard, N('詩', 'a poem'), N('物語', 'a story'), documents, N('教科書', 'the textbook')],
-  writing: [letter, mine('なまえ', 'name'), mine('住所', 'address'), mine('日記', 'diary'), N('作文', 'a composition'), N('レポート', 'a report'), N('論文', 'a paper'), N('小説', 'a novel'), postcard, N('詩', 'a poem'), N('記事', 'an article')],
+  writing: [letter, mine('なまえ', 'name', { small: true }), mine('住所', 'address', { small: true }), mine('日記', 'diary'), N('作文', 'a composition'), N('レポート', 'a report'), N('論文', 'a paper'), N('小説', 'a novel'), postcard, N('詩', 'a poem'), N('記事', 'an article')],
   watching: [N('映画', 'a film'), much('テレビ', 'TV'), many('写真|しゃしん', 'photos', { look: true }), N('絵', 'the picture', { look: true, gen: 'pictures' }), much('サッカー', 'football'),
-    N('番組', 'a programme'), N('ドラマ', 'a drama'), N('試合', 'the match', { gen: 'matches' }), N('芝居', 'a play'), N('ビデオ', 'a video'), N('花火', 'the fireworks', { gen: 'fireworks' }), N('景色', 'the view', { look: true, gen: 'the scenery' }), N('絵画', 'the paintings', { look: true, gen: 'paintings' })],
+    N('番組', 'a programme'), N('ドラマ', 'a drama'), N('試合', 'the match', { gen: 'matches' }), N('芝居', 'a play', { outdoor: true, away: true }), N('ビデオ', 'a video'), N('花火', 'the fireworks', { gen: 'fireworks', outdoor: true }), N('景色', 'the view', { look: true, gen: 'the scenery', outdoor: true }), N('絵画', 'the paintings', { look: true, gen: 'paintings', outdoor: true, away: true })],
   sound: [much('音楽', 'music'), many('歌|うた', 'songs'), N('ニュース', 'the news'), N('放送', 'the broadcast', { gen: 'broadcasts' }), N('講義', 'a lecture'), N('講演', 'a talk'), much('クラシック', 'classical music')],
   language: LANGUAGES,
   study: [...LANGUAGES, ...SUBJECTS],
@@ -74,14 +76,14 @@ export const NOUNS = {
   removable: [mine('コート', 'coat'), mine('上着', 'jacket'), mine('靴下', 'socks'), mine('くつ', 'shoes'), mine('セーター', 'sweater')],
   belongings: [mine('傘', 'umbrella'), mine('かぎ', 'key'), mine('財布', 'wallet'), mine('かばん', 'bag'), mine('パスポート', 'passport'), mine('切符|きっぷ', 'ticket'), mine('眼鏡', 'glasses'), mine('手袋', 'gloves'), mine('荷物', 'luggage'), mine('宿題', 'homework'), mine('お弁当', 'packed lunch')],
   instrument: [N('ギター', 'the guitar', { gen: 'the guitar' }), N('ピアノ', 'the piano', { gen: 'the piano' })],
-  sport: [much('テニス', 'tennis', { outdoor: true }), much('サッカー', 'football', { outdoor: true }), many('ゲーム', 'games')],
+  sport: [much('テニス', 'tennis', { outdoor: true }), much('サッカー', 'football', { outdoor: true }), many('ゲーム', 'games', { inside: true })],
   goods: [many('ほん', 'books'), bread, flowers, many('やさい', 'vegetables'), much('果物', 'fruit'), many('お土産', 'souvenirs'), many('おもちゃ', 'toys'), many('人形', 'dolls'), many('きって', 'stamps'), much('家具', 'furniture')],
   shopping: [bread, book, flowers, many('やさい', 'vegetables'), much('果物', 'fruit'), souvenir, N('おもちゃ', 'a toy'), N('人形', 'a doll'), many('きって', 'stamps'), present, clothes, umbrella, N('時計', 'a watch'), N('パソコン', 'a computer'), much('家具', 'furniture'), N('指輪', 'a ring'), N('花瓶', 'a vase'), much('アクセサリー', 'jewellery'), N('ステレオ', 'a stereo'), dictionary, camera],
   someone: [friend, teacher, mother, father, senior, bestFriend, colleague, brother, sister],
   friendly: [friend, teacher, senior, bestFriend, colleague],
   praisable: [brother, sister, N('生徒', 'the pupil'), N('子供|子ども', 'the child', { gen: 'children' })],
   welcomable: [N('客', 'the guests', { gen: 'guests' }), friend, mother, father],
-  words: [N('言葉', 'the words', { gen: 'words' }), N('歌|うた', 'the song', { gen: 'songs' }), N('なまえ', 'the name', { gen: 'names' }), N('漢字', 'the kanji', { gen: 'kanji' }), N('番号', 'the number', { gen: 'numbers' }), N('住所', 'the address', { gen: 'addresses' }), N('意味', 'the meaning', { gen: 'meanings' })],
+  words: [N('言葉', 'the words', { gen: 'words' }), N('歌|うた', 'the song', { gen: 'songs' }), N('なまえ', 'the name', { gen: 'names' }), N('漢字', 'the kanji', { gen: 'kanji' }), N('番号', 'the number', { gen: 'numbers' })],
   taxi: [N('タクシー', 'a taxi')],
   dish: [N('料理', 'a meal'), curry, salad, sandwich, N('お弁当', 'a packed lunch', { gen: 'packed lunches' }), sweets, wholeCake, much('すし', 'sushi'), much('てんぷら', 'tempura'), W('朝ご飯', 'breakfast', { meal: 'morning' }), W('晩ご飯', 'dinner', { meal: 'evening' })],
   baked: [bread, wholeCake],
@@ -93,6 +95,7 @@ export const NOUNS = {
   collectable: [many('きって', 'stamps'), many('石', 'stones'), many('絵', 'pictures'), many('人形', 'dolls'), many('葉書', 'postcards')],
   choosable: [present, souvenir, clothes, book, wholeCake, flowers],
   borrowable: [book, dictionary, umbrella, N('自転車|じてんしゃ', 'a bicycle'), camera, N('漫画', 'a comic'), N('小説', 'a novel')],
+  returnable: [N('ほん', 'the book', { gen: 'books' }), N('辞典', 'the dictionary', { gen: 'dictionaries' }), N('傘', 'the umbrella', { gen: 'umbrellas' }), N('自転車|じてんしゃ', 'the bicycle', { gen: 'bicycles' }), N('カメラ', 'the camera', { gen: 'cameras' }), N('漫画', 'the comic', { gen: 'comics' }), N('小説', 'the novel', { gen: 'novels' })],
   handover: [N('てがみ', 'the letter', { gen: 'letters' }), documents, N('プレゼント', 'the present', { gen: 'presents' }), N('切符|きっぷ', 'the ticket', { gen: 'tickets' })],
   carryable: [N('荷物', 'the luggage', { gen: 'luggage' }), N('箱', 'the box', { gen: 'boxes' }), many('いす|椅子', 'the chairs', { gen: 'chairs' }), N('机', 'the desk', { gen: 'desks' })],
   deliverable: [N('荷物', 'the parcel', { gen: 'parcels' }), N('てがみ', 'the letter', { gen: 'letters' }), documents, N('プレゼント', 'the present', { gen: 'presents' }), many('お土産', 'the souvenirs', { gen: 'souvenirs' })],
@@ -173,13 +176,13 @@ export const TRANSPORT = [W('バス', 'by bus'), W('電車|でんしゃ', 'by tr
 
 // when: which tense the time fits. ni: takes に (days). topic: said with は when it is a habit.
 export const TIMES = [
-  W('昨日', 'yesterday', { when: 'past' }), W('ゆうべ', 'last night', { when: 'past', night: true }), W('先週', 'last week', { when: 'past' }), W('一昨日', 'the day before yesterday', { when: 'past' }),
-  W('明日|あした', 'tomorrow', { when: 'future' }), W('来週', 'next week', { when: 'future' }), W('週末', 'this weekend', { when: 'future' }),
+  W('昨日', 'yesterday', { when: 'past' }), W('ゆうべ', 'last night', { when: 'past', night: true }), W('先週', 'last week', { when: 'past', wide: true }), W('一昨日', 'the day before yesterday', { when: 'past' }),
+  W('明日|あした', 'tomorrow', { when: 'future' }), W('来週', 'next week', { when: 'future', wide: true }), W('週末', 'this weekend', { when: 'future' }),
   W('まいにち', 'every day', { when: 'habit' }), W('毎朝', 'every morning', { when: 'habit', morning: true }), W('日曜日', 'on Sundays', { when: 'habit', topic: true }),
   W('去年', 'last year', { when: 'past', big: true }), W('来年', 'next year', { when: 'future', big: true }),
-  W('今朝', 'this morning', { when: 'past', morning: true }), W('さっき', 'a little while ago', { when: 'past' }), W('このあいだ', 'the other day', { when: 'past' }), W('先月', 'last month', { when: 'past' }),
-  W('今夜', 'tonight', { when: 'future', night: true }), W('あさって', 'the day after tomorrow', { when: 'future' }), W('来月', 'next month', { when: 'future' }),
-  W('毎晩', 'every night', { when: 'habit', night: true }), W('毎週', 'every week', { when: 'habit' }),
+  W('今朝', 'this morning', { when: 'past', morning: true }), W('さっき', 'a little while ago', { when: 'past' }), W('このあいだ', 'the other day', { when: 'past' }), W('先月', 'last month', { when: 'past', wide: true }),
+  W('今夜', 'tonight', { when: 'future', night: true }), W('あさって', 'the day after tomorrow', { when: 'future' }), W('来月', 'next month', { when: 'future', wide: true }),
+  W('毎晩', 'every night', { when: 'habit', night: true }), W('毎週', 'every week', { when: 'habit', wide: true }),
 ];
 
 // en: present, he-form, past, -ing, past participle. obj: what it takes. at: where it makes sense.
@@ -199,7 +202,7 @@ export const VERBS = {
   teach: V('教える', ['teach', 'teaches', 'taught', 'teaching', 'taught'], { obj: 'study', at: ['school', 'university', 'home', 'classroom'], tags: 'act offer duty' }),
   sing: V('歌う', ['sing', 'sings', 'sang', 'singing', 'sung'], { obj: 'song', at: ['room', 'park', 'home', 'garden'], tags: 'act offer' }),
   photo: V('撮る', ['take', 'takes', 'took', 'taking', 'taken'], { obj: 'photo', at: ['park', 'sea', 'mountain', 'temple', 'kyoto', 'shrine', 'zoo', 'lake', 'forest', 'coast', 'harbour'], tags: 'act offer' }),
-  use: V('使う', ['use', 'uses', 'used', 'using', 'used'], { obj: 'tool', at: ['library', 'school', 'home', 'office', 'classroom', 'lab'] }),
+  use: V('使う', ['use', 'uses', 'used', 'using', 'used'], { obj: 'tool', at: ['home'] }),
   show: V('見せる', ['show', 'shows', 'showed', 'showing', 'shown'], { obj: 'showable', at: ['school', 'home', 'station', 'airport'] }),
   open: V('開ける', ['open', 'opens', 'opened', 'opening', 'opened'], { obj: 'openable', at: [], tags: 'offer' }),
   close: V('閉める', ['close', 'closes', 'closed', 'closing', 'closed'], { obj: 'openable', at: [], tags: 'offer' }),
@@ -221,30 +224,30 @@ export const VERBS = {
   polish: V('磨く', ['polish', 'polishes', 'polished', 'polishing', 'polished'], { obj: 'polishable', at: ['home'], tags: 'act duty' }),
   fix: V('直す', ['repair', 'repairs', 'repaired', 'repairing', 'repaired'], { obj: 'fixable', at: ['home'], tags: 'act offer duty' }),
   lookup: V('調べる', ['look up', 'looks up', 'looked up', 'looking up', 'looked up'], { obj: 'lookup', at: ['library', 'school', 'home', 'office', 'university'], tags: 'act offer duty' }),
-  collect: V('集める', ['collect', 'collects', 'collected', 'collecting', 'collected'], { obj: 'collectable', at: [], tags: 'act' }),
+  collect: V('集める', ['collect', 'collects', 'collected', 'collecting', 'collected'], { obj: 'collectable', at: [] }),
   choose: V('選ぶ', ['choose', 'chooses', 'chose', 'choosing', 'chosen'], { obj: 'choosable', at: ['store'], tags: 'act offer' }),
   borrow: V('借りる', ['borrow', 'borrows', 'borrowed', 'borrowing', 'borrowed'], { obj: 'borrowable', at: [], tags: 'act' }),
-  giveback: V('返す', ['return', 'returns', 'returned', 'returning', 'returned'], { obj: 'borrowable', at: [], tags: 'act duty' }),
+  giveback: V('返す', ['return', 'returns', 'returned', 'returning', 'returned'], { obj: 'returnable', at: [], tags: 'act duty' }),
   lend: V('貸す', ['lend', 'lends', 'lent', 'lending', 'lent'], { obj: 'borrowable', at: [], tags: 'act offer' }),
   hand: V('渡す', ['hand over', 'hands over', 'handed over', 'handing over', 'handed over'], { obj: 'handover', at: ['school', 'office', 'station'], tags: 'act duty' }),
   carry: V('運ぶ', ['carry', 'carries', 'carried', 'carrying', 'carried'], { obj: 'carryable', at: ['home', 'office', 'station', 'hotel'], tags: 'act offer' }),
   deliver: V('届ける', ['deliver', 'delivers', 'delivered', 'delivering', 'delivered'], { obj: 'deliverable', at: [], tags: 'act offer duty' }),
-  send: V('送る', ['send', 'sends', 'sent', 'sending', 'sent'], { obj: 'sendable', at: ['post'], tags: 'act offer' }),
+  send: V('送る', ['send', 'sends', 'sent', 'sending', 'sent'], { obj: 'sendable', at: [], tags: 'act offer' }),
   post: V('出す', ['post', 'posts', 'posted', 'posting', 'posted'], { obj: 'postable', at: ['post'], tags: 'act duty' }),
   pick: V('拾う', ['pick up', 'picks up', 'picked up', 'picking up', 'picked up'], { obj: 'pickup', at: ['park', 'sea', 'coast', 'forest'], tags: 'act' }),
   throwaway: V('捨てる', ['throw away', 'throws away', 'threw away', 'throwing away', 'thrown away'], { obj: 'trash', at: [], tags: 'act' }),
   learn: V('習う', ['learn', 'learns', 'learnt', 'learning', 'learnt'], { obj: 'lesson', at: ['school'], tags: 'act duty' }),
   studydeep: V('学ぶ', ['study', 'studies', 'studied', 'studying', 'studied'], { obj: 'study', at: ['school', 'university', 'library'], tags: 'act duty' }),
   order: V('頼む', ['order', 'orders', 'ordered', 'ordering', 'ordered'], { obj: 'orderable', at: ['restaurant', 'cafe', 'canteen'], tags: 'act' }),
-  enjoy: V('楽しむ', ['enjoy', 'enjoys', 'enjoyed', 'enjoying', 'enjoyed'], { obj: 'enjoyable', at: [], tags: 'act' }),
+  enjoy: V('楽しむ', ['enjoy', 'enjoys', 'enjoyed', 'enjoying', 'enjoyed'], { obj: 'enjoyable', at: [] }),
   ponder: V('考える', ['think about', 'thinks about', 'thought about', 'thinking about', 'thought about'], { obj: 'ponder', at: ['home', 'school', 'office', 'cafe'], tags: 'act duty' }),
   grow: V('育てる', ['grow', 'grows', 'grew', 'growing', 'grown'], { obj: 'growable', at: ['home', 'garden'] }),
   plant: V('植える', ['plant', 'plants', 'planted', 'planting', 'planted'], { obj: 'plantable', at: ['park', 'garden'], tags: 'act' }),
-  wrap: V('包む', ['wrap', 'wraps', 'wrapped', 'wrapping', 'wrapped'], { obj: 'wrappable', at: ['store', 'home'], tags: 'act offer' }),
+  wrap: V('包む', ['wrap', 'wraps', 'wrapped', 'wrapping', 'wrapped'], { obj: 'wrappable', at: ['home'], tags: 'act offer' }),
   arrange: V('並べる', ['set out', 'sets out', 'set out', 'setting out', 'set out'], { obj: 'arrangeable', at: ['home', 'school', 'office', 'classroom'], tags: 'act offer' }),
   legs: V('はく', ['put on', 'puts on', 'put on', 'putting on', 'put on'], { obj: 'legwear', at: ['home', 'room'], worn: true }),
   takeoff: V('脱ぐ', ['take off', 'takes off', 'took off', 'taking off', 'taken off'], { obj: 'removable', at: ['home', 'room'] }),
-  welcome: V('迎える', ['go to meet', 'goes to meet', 'went to meet', 'going to meet', 'gone to meet'], { obj: 'welcomable', at: ['station', 'airport'], tags: 'act' }),
+  welcome: V('迎える', ['welcome', 'welcomes', 'welcomed', 'welcoming', 'welcomed'], { obj: 'welcomable', at: ['station', 'airport'], tags: 'act' }),
   praise: V('ほめる', ['praise', 'praises', 'praised', 'praising', 'praised'], { obj: 'praisable', at: ['school', 'home'], tags: 'act' }),
   invitehome: V('招く', ['invite', 'invites', 'invited', 'inviting', 'invited'], { obj: 'friendly', at: [], tags: 'act' }),
   askout: V('誘う', ['ask along', 'asks along', 'asked along', 'asking along', 'asked along'], { obj: 'friendly', at: ['school', 'office'], tags: 'act' }),
@@ -268,8 +271,34 @@ export const MOTION = {
   come: V('来る', ['come', 'comes', 'came', 'coming', 'come']),
 };
 
-// Verbs that happen to you rather than being done: nobody wants to, or is asked to.
-export const HAPPENS = ['ある', '降る', '始まる', '終わる', 'わかる', 'つづく', '疲れる', 'できる', '気になる', 'ばれる'];
+// Verbs that happen to you rather than being done, and deeds nobody should be invited to:
+// nobody wants to, or is asked to.
+export const HAPPENS = new Set(`
+  ある 降る 始まる 終わる わかる 分かる かかる 曇る 閉まる 要る 亡くなる 困る なる 決まる 鳴る 下がる 見つかる
+  治る 光る 直る 無くなる 起こる 当たる 至る 凍る 積もる 減る 劣る 腐る 異なる 広がる 捕まる 散る 纏まる 転がる
+  溜まる 流行る 固まる 足る 繋がる 載る 余る 映る 刺さる 仕上がる 茂る 静まる 迫る 助かる 濁る 塞がる ぶつかる
+  混ざる 儲かる 重なる 湿る 散らかる 突き当たる 伝わる 詰まる 照る 出来上がる 尖る 留まる 挟まる
+  深まる 混じる 実る 蘇る 暖まる あてはまる 写る 片寄る 透き通る 反る 引っ掛かる 引っ繰り返る 交ざる 交じる
+  はまる 広まる 受かる 備わる 募る 治まる 嵩張る 高まる 鈍る 捗る 盛り上がる 弱まる 改まる 収まる 返る 定まる
+  染まる 強まる 遠ざかる 滞る 漏る 弱る ダブる 埋まる 上回る 植わる 納まる 偏る 煙る 差し掛かる 障る 縮まる
+  連なる 隔たる 気になる 手に入る 罹る 居る 消える 晴れる 見える 聞こえる 過ぎる 落ちる 壊れる 似る 増える
+  足りる 汚れる 倒れる 冷える 焼ける 割れる ぬれる 暮れる 揺れる 折れる 通じる 流れる 切れる 取れる 燃える 溺れる
+  欠ける 優れる 生じる 解ける 抜ける 伸びる 震える 満ちる 明ける 売れる 外れる 枯れる 逸れる あふれる しびれる
+  冷める 生える 分かれる 売り切れる 崩れる 砕ける こぼれる 錆びる 更ける 恵まれる くたびれる 潰れる 溶ける 破れる
+  焦げる 凍える ずれる 縮れる 煮える 延びる 放れる 殖える 染みる 絶える 紛れる 尽きる 途絶える 剥げる 乱れる
+  持てる 漏れる 老いる 衰える 帯びる かぶれる 冴える 栄える 聳える 果てる 腫れる ばてる 膨れる 老ける 綻びる
+  ぼやける 揉める 涸れる 朽ちる 拗れる 裂ける 差し支える 湿気る 萎びる 廃れる 擦れる 跡切れる とろける 捻じれる
+  映える 経る 滅びる 知れる ばれる くれる 疲れる できる 遅れる 飢える 飽きる つづく 続く 鳴く 違う 咲く 吹く
+  込む 付く 役に立つ 済む すく 空く 乾く 沸く 似合う 届く 育つ 効く 基づく 経つ 狂う 輝く 浮く 匂う 片付く
+  傾く 渇く しぼむ 澄む 建つ 縮む 長引く 響く 膨らむ 湧く 凹む 痛む 成り立つ 及ぶ 霞む 叶う 混む 漂う
+  賑わう 役立つ 富む 懐く 軋む 食い違う 病む 歪む 揺らぐ 赤らむ 潤う 嵩む 傷付く 弛む 似通う 滲む 弾む 緩む
+  気がつく 気付く 驚く 目立つ
+  降り出す 止む 開く 合う 限る 生まれる 乗り遅れる 覚める 目覚める 垂れる 占める 超える 準じる 気に入る あきれる 怯える 切らす
+  寝過ごす 無くす 失う 亡くす 懲りる 見掛ける 転じる びっくりする けがする 寝落ちする 含む 増す 整う 揃う 遭う くっつく
+  落ち込む 沈む 浮かぶ 点く つく 射す 及ぼす もたらす 損なう 大きくなる 大人になる 生き残る 絡む しくじる 見落とす 見逃す 誤る
+  間違う 出くわす 通り掛かる すれちがう 思い込む 沿う 欠く 勝る 群がる つまずく 転ぶ こぼす 焦がす 酔う 釣り合う 溶け込む
+  結び付く 照り返す 囀る 伴う 次ぐ 勤まる 物語る まごつく 突っ張る 悔やむ
+  死ぬ 殺す 盗む 奪う 轢く 刺す 斬る 撃つ 襲う 犯す さらう 脅す なぐる 欺く 滅ぼす`.trim().split(/\s+/));
 export const LOOK = ['look at', 'looks at', 'looked at', 'looking at', 'looked at'];
 
 // Adjectives: how to say it of a thing, and the comparative.
@@ -279,7 +308,7 @@ export const ADJ = {
   sweet: A('甘い', 'sweet', 'sweeter'), spicy: A('辛い', 'spicy', 'spicier'), good: A('いい', 'good', 'better'),
   interesting: A('おもしろい', 'interesting'), old: A('ふるい', 'old', 'older'), famous: A('有名', 'famous'),
   quiet: A('静か', 'quiet', 'quieter'), lively: A('にぎやか', 'lively', 'livelier'), useful: A('便利', 'convenient'),
-  wide: A('広い', 'spacious', 'more spacious'), narrow: A('狭い', 'cramped'), pretty: A('きれい', 'beautiful'),
+  wide: A('広い', 'spacious', 'more spacious'), narrow: A('狭い', 'cramped'), broad: A('広い', 'wide', 'wider'), slim: A('狭い', 'narrow', 'narrower'), pretty: A('きれい', 'beautiful'),
   bright: A('明るい', 'bright', 'brighter'), dark: A('暗い', 'dark', 'darker'), fast: A('速い', 'fast', 'faster'),
   slow: A('遅い', 'slow', 'slower'), big: A('おおきい', 'big', 'bigger'), small: A('ちいさい', 'small', 'smaller'),
   white: A('しろい', 'white'), black: A('くろい|黒い', 'black'),
@@ -294,21 +323,21 @@ export const ADJ = {
 
 // Things that can be described, one of each, with the adjectives that suit them.
 const D = (ids, en, adj) => W(ids, en, { adj });
-const TASTE = ['tasty', 'expensive', 'cheap', 'sweet', 'spicy', 'good'];
-const PLACEY = ['quiet', 'lively', 'famous', 'pretty', 'wide', 'narrow', 'old'];
+const PRICED = ['tasty', 'expensive', 'cheap'];
+const PLACEY = ['quiet', 'lively', 'famous', 'pretty', 'old'];
 export const THINGS = [
-  D('すし', 'sushi', TASTE), D('ラーメン', 'ramen', TASTE), D('カレー', 'curry', TASTE), D('ピザ', 'pizza', TASTE), D('ケーキ', 'cake', [...TASTE, 'soft']), D('パン', 'bread', ['tasty', 'expensive', 'cheap', 'sweet', 'good', 'soft']),
-  D('コーヒー', 'coffee', ['tasty', 'expensive', 'cheap', 'sweet', 'good', 'bitter', 'chilled']), D('ワイン', 'wine', ['tasty', 'expensive', 'cheap', 'sweet', 'good']),
+  D('すし', 'sushi', PRICED), D('ラーメン', 'ramen', [...PRICED, 'spicy']), D('カレー', 'curry', [...PRICED, 'spicy']), D('ピザ', 'pizza', PRICED), D('ケーキ', 'cake', [...PRICED, 'sweet', 'soft']), D('パン', 'bread', [...PRICED, 'sweet', 'soft']),
+  D('コーヒー', 'coffee', [...PRICED, 'sweet', 'bitter', 'chilled']), D('ワイン', 'wine', [...PRICED, 'sweet']),
   D('ほん', 'book', ['interesting', 'old', 'good', 'expensive', 'famous', 'new', 'thick', 'thin', 'difficult']), D('映画', 'film', ['interesting', 'old', 'good', 'famous', 'new', 'long', 'wonderful']),
-  D('公園', 'park', PLACEY), D('町', 'town', PLACEY), D('レストラン', 'restaurant', ['quiet', 'lively', 'famous', 'expensive', 'cheap', 'good', 'new']), D('ホテル', 'hotel', ['quiet', 'famous', 'expensive', 'cheap', 'useful', 'old', 'pretty', 'new', 'splendid']),
+  D('公園', 'park', [...PLACEY, 'wide']), D('町', 'town', PLACEY), D('レストラン', 'restaurant', ['quiet', 'lively', 'famous', 'expensive', 'cheap', 'good', 'new']), D('ホテル', 'hotel', ['quiet', 'famous', 'expensive', 'cheap', 'useful', 'old', 'pretty', 'new', 'splendid']),
   D('部屋', 'room', ['wide', 'narrow', 'bright', 'dark', 'quiet', 'pretty', 'new', 'dirty']), D('くるま|車', 'car', ['fast', 'slow', 'old', 'big', 'small', 'white', 'black', 'expensive', 'new', 'sturdy']),
   D('自転車|じてんしゃ', 'bicycle', ['fast', 'useful', 'old', 'cheap', 'white', 'black', 'new', 'light', 'sturdy']), D('いぬ', 'dog', ['big', 'small', 'white', 'black', 'cute']), D('ねこ', 'cat', ['big', 'small', 'white', 'black', 'cute']),
   D('建物', 'building', ['new', 'old', 'big', 'small', 'pretty', 'splendid', 'famous']), D('時計', 'clock', ['new', 'old', 'expensive', 'cheap', 'pretty', 'heavy', 'rare']),
   D('荷物', 'luggage', ['heavy', 'light', 'big', 'small']), D('コート', 'coat', ['warm', 'new', 'long', 'heavy', 'expensive', 'dirty', 'thick', 'thin']),
-  D('橋', 'bridge', ['long', 'old', 'new', 'narrow', 'famous', 'sturdy']), D('川', 'river', ['wide', 'narrow', 'deep', 'long', 'pretty', 'dirty']),
-  D('道', 'road', ['wide', 'narrow', 'long', 'dark', 'quiet', 'new']), D('番組', 'programme', ['interesting', 'long', 'good', 'famous', 'new']),
-  D('試合', 'match', ['interesting', 'long', 'good', 'wonderful']), D('宿題', 'homework', ['difficult', 'easy', 'long', 'interesting', 'simple']),
-  D('問題', 'problem', ['difficult', 'easy', 'simple', 'complicated', 'interesting']), D('料理', 'dish', ['tasty', 'expensive', 'cheap', 'spicy', 'good', 'rare', 'wonderful']),
+  D('橋', 'bridge', ['long', 'old', 'new', 'slim', 'famous', 'sturdy']), D('川', 'river', ['broad', 'slim', 'deep', 'long', 'pretty', 'dirty']),
+  D('道', 'road', ['broad', 'slim', 'long', 'dark', 'quiet', 'new']), D('番組', 'programme', ['interesting', 'long', 'good', 'famous', 'new']),
+  D('試合', 'match', ['interesting', 'long', 'good', 'wonderful']), D('宿題', 'homework', ['difficult', 'easy', 'interesting']),
+  D('問題', 'problem', ['difficult', 'easy', 'complicated', 'interesting']), D('料理', 'dish', [...PRICED, 'spicy', 'rare', 'wonderful']),
   D('湖', 'lake', ['deep', 'pretty', 'quiet', 'famous', 'big']), D('庭', 'garden', ['wide', 'narrow', 'pretty', 'quiet', 'small', 'wonderful']),
   D('辞典', 'dictionary', ['thick', 'heavy', 'useful', 'new', 'old', 'expensive']), D('景色', 'view', ['pretty', 'wonderful', 'famous', 'rare']),
   D('人形', 'doll', ['cute', 'old', 'rare', 'pretty', 'expensive']), D('布団', 'futon', ['warm', 'soft', 'thick', 'light', 'new']),
@@ -324,6 +353,18 @@ export const COMPARE = [
   { more: ['big'], less: ['small'], things: [W('象', 'elephants'), W('馬', 'horses'), W('いぬ', 'dogs'), W('ねこ', 'cats'), W('鼠', 'mice')] },
 ];
 
+// What is also true when the narrower thing is, so it is never offered as a wrong answer to it.
+const BROADER = {
+  果物: ['もも', 'メロン', 'ぶどう'], にく: ['豚肉', '牛肉', '鶏肉', 'ステーキ', 'ハム'], 音楽: ['クラシック', '歌|うた'],
+  ほん: ['小説', '漫画', '教科書', '物語', '辞典', 'じしょ'], 物語: ['小説'], 番組: ['ドラマ', 'ニュース'], テレビ: ['番組', 'ドラマ'], 試合: ['サッカー'], 絵: ['絵画'],
+  放送: ['ニュース'], 講演: ['講義'], 講義: ['講演'], お菓子: ['チョコレート', 'ケーキ', 'アイスクリーム'], 科学: ['物理', '化学', '医学'],
+  ペン: ['万年筆', 'ボールペン'], おもちゃ: ['人形'], アクセサリー: ['指輪'], プレゼント: ['お土産'],
+  料理: ['カレー', 'サラダ', 'サンドイッチ', 'お弁当', 'ケーキ', 'すし', 'てんぷら'],
+  まいにち: ['毎朝', '毎晩'], 毎週: ['日曜日'], このあいだ: ['昨日', 'ゆうべ', '一昨日', '先週'], '友達|ともだち': ['親友'],
+  動物: ['いぬ', 'ねこ', 'とり'], 建物: ['いえ', 'てら|お寺', 'みせ', 'がっこう|学校', 'ホテル', 'レストラン', '神社', 'えき|駅'], みせ: ['レストラン'],
+};
+export const alsoTrue = (broad, narrow) => (BROADER[broad] ?? []).includes(narrow);
+
 export const LIKES = [W('いぬ', 'dogs'), W('ねこ', 'cats'), W('とり', 'birds'), W('音楽', 'music'), W('映画', 'films'), W('旅行', 'travelling'), W('料理', 'cooking'), W('テニス', 'tennis'), W('サッカー', 'football'), W('海|うみ', 'the sea'), W('やま', 'the mountains'), W('すし', 'sushi'), W('ラーメン', 'ramen'), W('コーヒー', 'coffee'), W('おちゃ', 'green tea'), W('果物', 'fruit'), W('やさい', 'vegetables'), W('歌|うた', 'songs'), W('絵', 'pictures'), W('ゲーム', 'games'), W('ダンス', 'dancing'),
   W('はな', 'flowers'), W('漫画', 'comics'), W('小説', 'novels'), W('歴史', 'history'), W('温泉', 'hot springs'), W('花火', 'fireworks'), W('動物', 'animals'), W('お祭り', 'festivals'), W('景色', 'beautiful views')];
 export const SKILLS = [W('テニス', 'tennis'), W('サッカー', 'football'), W('料理', 'cooking'), W('歌|うた', 'singing'), W('絵', 'drawing'), W('ピアノ', 'the piano'), W('ギター', 'the guitar'), W('日本語', 'Japanese'), W('英語', 'English'), W('ダンス', 'dancing'), W('スキー', 'skiing'),
@@ -336,6 +377,9 @@ export const OBJECTS = [
   ['ねこ', 'a cat'], ['いぬ', 'a dog'], ['ほん', 'a book'], ['くるま|車', 'a car'], ['いす|椅子', 'a chair'], ['かばん', 'a bag'], ['ぼうし', 'a hat'], ['えんぴつ', 'a pencil'], ['ペン', 'a pen'], ['カメラ', 'a camera'], ['テレビ', 'a TV'], ['ドア', 'a door'], ['まど', 'a window'], ['はな', 'a flower'], ['き', 'a tree'], ['とり', 'a bird'], ['さかな', 'a fish'], ['えき|駅', 'a station'], ['いえ', 'a house'], ['てら|お寺', 'a temple'], ['みせ', 'a shop'], ['がっこう|学校', 'a school'], ['ホテル', 'a hotel'], ['レストラン', 'a restaurant'], ['ノート', 'a notebook'], ['セーター', 'a sweater'], ['シャツ', 'a shirt'], ['てがみ', 'a letter'], ['ざっし', 'a magazine'], ['じしょ', 'a dictionary'], ['きって', 'a stamp'], ['きっぷ|切符', 'a ticket'], ['でんしゃ|電車', 'a train'], ['じてんしゃ|自転車', 'a bicycle'], ['バス', 'a bus'], ['タクシー', 'a taxi'], ['コンピューター', 'a computer'], ['ギター', 'a guitar'], ['ピアノ', 'a piano'], ['アルバム', 'an album'], ['トマト', 'a tomato'], ['レモン', 'a lemon'], ['メロン', 'a melon'], ['たまご', 'an egg'],
   ['時計', 'a clock'], ['花瓶', 'a vase'], ['封筒', 'an envelope'], ['ハンカチ', 'a handkerchief'], ['ナイフ', 'a knife'], ['スプーン', 'a spoon'], ['石', 'a stone'], ['鏡', 'a mirror'], ['人形', 'a doll'], ['おもちゃ', 'a toy'], ['カレンダー', 'a calendar'], ['布団', 'a futon'], ['葉書', 'a postcard'], ['建物', 'a building'], ['橋', 'a bridge'], ['湖', 'a lake'], ['神社', 'a shrine'],
 ].map(([ids, en]) => W(ids, en));
+
+// Nobody owns these, or not so that one would say so.
+export const PUBLIC = new Set(['えき|駅', 'てら|お寺', 'がっこう|学校', 'みせ', 'レストラン', 'ホテル', 'バス', 'でんしゃ|電車', 'タクシー', '建物', '橋', '湖', '神社', 'き', 'まど', 'ドア']);
 
 export const OWNERS = [W('友達|ともだち', 'my friend’s'), W('先生|せんせい', 'the teacher’s'), W('母|おかあさん', 'my mother’s'), W('父|おとうさん', 'my father’s'), W('わたし|私', 'my'), W('先輩', 'my senior’s'), W('社長', 'the company president’s')];
 export const POINTERS = [W('これ', 'this'), W('それ', 'that'), W('あれ', 'that over there')];
