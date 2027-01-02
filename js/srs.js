@@ -1,6 +1,7 @@
 // Which skills of which items are open, which are due, and how well they are known.
 
 import { course, item as itemById } from './content.js';
+import { reading } from './kana.js';
 import * as state from './state.js';
 import { recall, review } from './fsrs.js';
 import { hash, dayKey, DAY } from './util.js';
@@ -65,6 +66,15 @@ export function openSkills(it, prefs = state.prefs()) {
 }
 
 export const introduced = it => !!cardOf(it, skillsOf(it)[0]);
+
+/**
+ * Does every kana in this text pass the test? By default: has it been met? The marks っ and ー are
+ * no characters of the course in their own right and are passed over.
+ */
+export const kanaAll = (text, test = introduced) => (reading(text).match(/[\u3041-\u30fa][ゃゅょャュョ]?/g) ?? [])
+  .every(c => { const it = itemById('k:' + c); return !it || test(it); });
+/** Kana read without effort by now, so no Roman letters are needed beside them. */
+export const settled = it => (cardOf(it, 'see')?.s ?? 0) >= 7;
 
 /**
  * Is it time for this card? One wait of a day or more ends with the day it falls on, so that

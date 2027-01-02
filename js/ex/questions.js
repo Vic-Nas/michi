@@ -25,18 +25,28 @@ function pickSome(list, count, random, fits = () => true) {
   return [...out];
 }
 
-/** Other items to draw wrong answers from: look-alikes first, then neighbours, then anything. */
+/**
+ * Other items to draw wrong answers from: look-alikes first, then neighbours, then anything. Where
+ * the choices are in Japanese, those in characters already met go before all others: a choice that
+ * cannot be read teaches nothing, and gives the answer away.
+ */
 export function distractors(it, label, count, random) {
   const all = course.byType[it.type];
   const twins = alike(it.jp);
   const near = [it.unit, course.units[it.order - 1]?.id, course.units[it.order + 1]?.id]
     .flatMap(id => unitById(id)?.items ?? []).filter(x => x.type === it.type);
-  const ranked = [
+  const drawn = [
     ...(twins ? shuffle(all.filter(x => twins.includes(x.jp)), random) : []),
     ...shuffle(near.filter(x => srs.introduced(x) || x.unit === it.unit), random),
     ...shuffle(near, random),
     ...pickSome(all, count * 4, random),
   ];
+  let ranked = drawn;
+  if (label(it) === it.jp) {
+    const legible = x => srs.kanaAll(x.jp);
+    const met = drawn.filter(legible);
+    ranked = [...met, ...(met.length < count * 2 ? pickSome(all, count * 2, random, legible) : []), ...drawn.filter(x => !met.includes(x))];
+  }
   // Compare what is actually shown: readings above kanji can be hidden.
   const shown = x => plain(String(label(x))).toLowerCase();
   const answer = shown(it);

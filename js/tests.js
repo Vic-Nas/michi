@@ -864,6 +864,30 @@ export async function run() {
   });
 
   await state.wipe();
+  test('a beginner is shown only characters already met', () => {
+    const units = content.course.units.filter(u => u.stage === 0);
+    const meet = u => u.items.forEach(it => srs.record(it.id, srs.skillsOf(it)[0], 3, 'choose'));
+    const vowels = content.course.byType.kana.slice(0, 5);
+    vowels.forEach(it => srs.record(it.id, 'see', 3, 'choose'));
+    for (let seed = 1; seed < 40; seed++) {
+      for (const it of vowels) {
+        const built = q.build({ f: 'choose', item: it.id, skill: 'hear', seed });
+        ok(built.options.length > 1 && built.options.every(o => srs.kanaAll(o.label)), built.options.map(o => o.label).join(' '));
+      }
+    }
+    ok(!ears.ready(), 'no ear gym yet');
+    for (const u of units) {
+      meet(u);
+      const word = u.items.filter(i => i.type === 'word').at(-1);
+      for (let seed = 1; word && seed < 20; seed++) {
+        ok(q.build({ f: 'choose', item: word.id, skill: 'say', seed }).options.every(o => srs.kanaAll(o.label)), u.id + ' ' + word.jp);
+        if (ears.ready()) for (const step of ears.round(state.prefs(), rng(seed))) ok(ears.GROUPS[step.group].pairs[step.n].every(([w]) => srs.kanaAll(w)), u.id + ' ear gym');
+      }
+    }
+    ok(ears.ready(), 'ear gym open by the end of hiragana');
+  });
+
+  await state.wipe();
   test('verbs are asked only for forms they have', () => {
     const word = jp => content.course.byType.word.find(w => kana.plain(w.jp) === jp);
     ok(!maker.formsFor(word('見える')).includes('tekudasai') && !maker.formsFor(word('愛する')).includes('potential'), 'no “please be visible”');

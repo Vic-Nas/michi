@@ -33,10 +33,10 @@ export function prose(text, tag = 'p') {
   return h(tag, null, chunks(text).map(c => (c.r ? h('ruby', { lang: 'ja' }, c.t, h('rp', null, '('), h('rt', null, c.r), h('rp', null, ')')) : c.t)));
 }
 
-/** Romaji under Japanese text: always, never, or by default only while kana are new. */
+/** Romaji under Japanese text: always, never, or by default only while its kana are new. */
 export function romaji(marked, unitOrder = 0) {
   const mode = state.prefs().romaji;
-  if (mode === 'never' || (mode === 'auto' && unitOrder > 5)) return null;
+  if (mode === 'never' || (mode === 'auto' && unitOrder > 5 && srs.kanaAll(marked, srs.settled))) return null;
   return h('div', { class: 'romaji' }, toRomaji(reading(marked)));
 }
 

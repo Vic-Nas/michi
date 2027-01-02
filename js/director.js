@@ -293,7 +293,7 @@ const OFFERS = {
   },
 
   ears({ prefs, random }) {
-    if (prefs.silent || !canSpeak() || course.byType.kana.filter(srs.introduced).length < 10) return null;
+    if (prefs.silent || !canSpeak() || course.byType.kana.filter(srs.introduced).length < 10 || !ears.ready()) return null;
     const group = ears.chooseGroup(prefs, random);
     return { title: 'Ear gym', why: ears.GROUPS[group].title, score: 0.65, build: () => ears.round(prefs, random, group) };
   },

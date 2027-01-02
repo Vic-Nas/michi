@@ -3,6 +3,8 @@
 
 import * as model from './model.js';
 import { shuffle } from './util.js';
+import { kanaAll, introduced } from './srs.js';
+import { course } from './content.js';
 
 const pairs = text => text.split(';').map(p => p.split('|').map(w => w.split('=')));
 
@@ -42,10 +44,20 @@ export const GROUPS = {
 export const nativeLang = prefs => prefs.native
   || ((globalThis.navigator?.languages ?? []).some(l => l.toLowerCase().startsWith('fr')) ? 'fr' : 'en');
 
+// A group needs a few pairs in characters already met.
+const FEW = 3;
+const legible = key => {
+  // っ is taught with the first words that have it.
+  const small = course.byType.word.some(w => w.kana.includes('っ') && introduced(w));
+  return GROUPS[key].pairs.flatMap((pair, n) => (pair.every(([w]) => kanaAll(w) && (small || !w.includes('っ'))) ? [n] : []));
+};
+export const ready = () => Object.keys(GROUPS).some(key => legible(key).length >= FEW);
+
 /** The group that most deserves practice now, with some chance for the others. */
 export function chooseGroup(prefs, random = Math.random) {
   const lang = nativeLang(prefs) === 'fr' ? 'fr' : 'en';
-  const scored = Object.entries(GROUPS).map(([key, group]) => {
+  const open = Object.entries(GROUPS).filter(([key]) => legible(key).length >= FEW);
+  const scored = (open.length ? open : Object.entries(GROUPS)).map(([key, group]) => {
     const a = model.accuracy('ear:' + key);
     const need = a.n ? 0.15 + 2.5 * (1 - a.p) : 0.8;
     return [key, group.weight[lang] * need * (0.5 + random())];
@@ -54,7 +66,8 @@ export function chooseGroup(prefs, random = Math.random) {
 }
 
 export function round(prefs, random = Math.random, group = chooseGroup(prefs, random), count = 10) {
-  const list = shuffle([...GROUPS[group].pairs.keys()], random);
+  const met = legible(group);
+  const list = shuffle(met.length >= FEW ? met : [...GROUPS[group].pairs.keys()], random);
   return Array.from({ length: count }, (_, i) => ({
     f: 'ears', group, n: list[i % list.length], which: random() < 0.5 ? 0 : 1, first: i === 0,
   }));
