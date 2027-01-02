@@ -3,12 +3,14 @@
 //
 // A plan is plain data (a list of steps), so a sitting can be stopped and resumed exactly.
 
-import { course, item as itemById } from './content.js';
+import { course, item as itemById, unitById } from './content.js';
 import * as state from './state.js';
 import * as srs from './srs.js';
 import * as model from './model.js';
 import * as sentences from './sentences.js';
 import * as maker from './maker.js';
+import * as pitch from './pitch.js';
+import { reading } from './kana.js';
 import { sample } from './placement.js';
 import { shuffle, rng, hash, DAY } from './util.js';
 import { canSpeak } from './audio.js';
@@ -177,11 +179,20 @@ export function checkpointSteps(unit, prefs = state.prefs()) {
 
 const unitsTouched = () => course.units.filter(u => u.lessonIds.some(l => state.lessonDone(l)));
 
-/** The story heard or read longest ago among units already begun. */
+/** The longer stories whose unit has been done. */
+export const openedSide = () => course.side.filter(s => {
+  const unit = unitById(s.after);
+  return unit && (state.checkpoint(unit.id) || unit.lessonIds.every(l => state.lessonDone(l)));
+});
+
+/** The story heard or read longest ago among those open: { id, story }, or null. */
 function pickStory() {
-  const done = unitsTouched().filter(u => u.story && u.lessonIds.every(l => state.lessonDone(l)));
-  if (!done.length) return null;
-  return done.sort((a, b) => state.lastSeen('story:' + a.id) - state.lastSeen('story:' + b.id) || b.order - a.order)[0];
+  const open = [
+    ...unitsTouched().filter(u => u.story && u.lessonIds.every(l => state.lessonDone(l)))
+      .map(u => ({ id: u.id, story: u.story, order: u.order })),
+    ...openedSide().map(s => ({ id: s.id, story: s, order: unitById(s.after).order })),
+  ];
+  return open.sort((a, b) => state.lastSeen('story:' + a.id) - state.lastSeen('story:' + b.id) || b.order - a.order)[0] ?? null;
 }
 
 function writingSteps(budget, prefs, random) {
@@ -210,6 +221,8 @@ function writingSteps(budget, prefs, random) {
   return steps;
 }
 
+const melodyKnown = it => pitch.accentOf(it.jp) !== null && pitch.morae(reading(it.jp)).length > 1;
+
 function speakingSteps(budget, prefs, random) {
   if (prefs.quiet) return [];
   const units = unitsTouched();
@@ -222,10 +235,13 @@ function speakingSteps(budget, prefs, random) {
   const composed = maker.compose(4, { random }).map((gen, i) => ({ f: i % 2 ? 'shadow' : 'talk', gen }));
   // Sentences that did not come out last time get another go.
   const again = shuffle(model.unsaid(), random).slice(0, 2).map(x => ({ f: 'talk', gen: x }));
-  const pool = [...again, ...composed, ...shuffle(talks, random).slice(0, 3), ...shuffle(lines, random).slice(0, 4)];
+  // A word or two alone, where the melody can be checked: the newest ones.
+  const tuned = words.filter(w => melodyKnown(itemById(w.item))).slice(-20);
+  const first = [...again, ...shuffle(tuned, random).slice(0, 2)];
+  const pool = [...first, ...composed, ...shuffle(talks, random).slice(0, 3), ...shuffle(lines, random).slice(0, 4)];
   if (pool.length < 4) pool.push(...shuffle(words, random).slice(0, 5));
   const steps = [];
-  for (const s of [...again, ...shuffle(pool.slice(again.length), random)]) {
+  for (const s of [...first, ...shuffle(pool.slice(first.length), random)]) {
     if (seconds(steps) >= budget) break;
     steps.push({ ...s, seed: Math.floor(random() * 1e9) });
   }

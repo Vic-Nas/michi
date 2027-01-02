@@ -9,7 +9,7 @@
    ["ぼーっとする", "to space out, stare into nothing"], ["だらだらする", "to laze around"], ["{散歩|さんぽ}する", "to take a walk"], ["{迷|まよ}う", "to get lost, to be unable to decide"], ["{気|き}になる", "to be on your mind, to make you curious"], ["{気|き}にする", "to mind, to worry about"]
   ]},
   {"t": "Out and about", "words": [
-   ["{鍵|かぎ}", "key, lock"], ["{地図|ちず}", "map"], ["{充電|じゅうでん}", "charge (of a battery)"], ["{圏外|けんがい}", "no signal"], ["{画面|がめん}", "screen"], ["{近道|ちかみち}", "shortcut"]
+   ["{鍵|かぎ}", "key, lock"], ["{地図|ちず}", "map (in kanji)"], ["{充電|じゅうでん}", "charge (of a battery)"], ["{圏外|けんがい}", "no signal"], ["{画面|がめん}", "screen"], ["{近道|ちかみち}", "shortcut"]
   ]},
   {"t": "Squeezed ている", "grammar": [
    {

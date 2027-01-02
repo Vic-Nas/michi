@@ -50,12 +50,43 @@ def main(only_existing=False):
             counts["stories"] += 1
             check_unit(uid, unit, taught, kanji, ids, counts)
     check_sentences(ids)
+    check_side(index, counts)
     for w in warnings:
         print("warning:", w)
     for e in errors:
         print("ERROR:", e)
     print(counts, f"{len(errors)} errors, {len(warnings)} warnings")
     return 1 if errors else 0
+
+
+def check_side(index, counts):
+    """The longer stories: a known unit to open after, and well formed lines and questions."""
+    units = set()
+    for stage in index["stages"]:
+        if stage.get("file"):
+            units |= {u["id"] for u in json.loads((ROOT / stage["file"]).read_text())["units"]}
+        else:
+            units |= set(stage["units"])
+    seen = set()
+    counts["longer stories"] = 0
+    for path in sorted((ROOT / "side").glob("*.json")):
+        for story in json.loads(path.read_text()):
+            sid = story.get("id")
+            counts["longer stories"] += 1
+            if not sid or sid in seen:
+                errors.append(f"{path.name}: missing or repeated id {sid}")
+            seen.add(sid)
+            if story.get("after") not in units:
+                errors.append(f"{sid}: opens after an unknown unit")
+            if not story.get("title") or len(story.get("lines", [])) < 20:
+                errors.append(f"{sid}: no title or too short")
+            for _, jp, en in story.get("lines", []):
+                check_marked(jp, sid)
+                if not en:
+                    errors.append(f"{sid}: a line has no translation")
+            for question, right, wrong in story.get("questions", []):
+                if not question or not right or right in wrong or len(set(wrong)) != len(wrong):
+                    errors.append(f"{sid}: bad question {question}")
 
 
 def check_marked(s, where):

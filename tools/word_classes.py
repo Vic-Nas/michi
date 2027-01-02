@@ -16,7 +16,11 @@ DATA = Path(sys.argv[1]) / "data" / "json"
 MARK = re.compile(r"\{([^|{}]+)\|([^|{}]+)\}")
 U_ROW = "うくぐすつぬぶむる"
 # Where the lists are missing a word or mean another one with the same spelling.
-OVERRIDES = {"きる": "v1", "いる": "v1", "くれる": "v1", "かえる": "v5", "はいる": "v5", "はしる": "v5", "しる": "v5", "わかる": "v5", "つづく": "v5", "きれい": "na", "いい": "ii"}
+OVERRIDES = {"きる": "v1", "いる": "v1", "くれる": "v1", "かえる": "v5", "はいる": "v5", "はしる": "v5", "しる": "v5", "わかる": "v5", "つづく": "v5", "きれい": "na", "いい": "ii",
+             # Spoken words the lists do not have.
+             "ぼーっとする": "suru", "だらだらする": "suru", "散歩する": "suru", "気にする": "suru", "寝落ちする": "suru",
+             "変身する": "suru", "迷う": "v5", "気になる": "v5", "落とす": "v5", "やらかす": "v5", "寝過ごす": "v5",
+             "切らす": "v5", "びびる": "v5", "起こす": "v5", "乗り遅れる": "v1", "ばれる": "v1"}
 
 
 def course_words():

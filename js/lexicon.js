@@ -30,7 +30,7 @@ const flowers = many('はな', 'flowers');
 const sweets = many('お菓子', 'sweets');
 const salad = much('サラダ', 'salad');
 const sandwich = N('サンドイッチ', 'a sandwich');
-const cake = much('ケーキ', 'cake');
+const cake = N('ケーキ', 'a cake', { gen: 'cake', mass: 'much' });
 const bread = much('パン', 'bread');
 const curry = much('カレー', 'curry');
 
@@ -86,7 +86,7 @@ export const NOUNS = {
   baked: [bread, cake],
   washable: [many('お皿', 'the dishes', { gen: 'dishes' }), many('服', 'the clothes', { gen: 'clothes' }), N('くるま|車', 'the car', { gen: 'cars' }), many('靴下', 'the socks', { gen: 'socks' }), many('タオル', 'the towels', { gen: 'towels' }), mine('髪', 'hair')],
   tidyable: [mine('部屋', 'room'), N('机', 'the desk', { gen: 'desks' }), N('本棚', 'the bookshelf', { gen: 'bookshelves' }), N('台所', 'the kitchen'), N('引き出し', 'the drawer', { gen: 'drawers' })],
-  polishable: [mine('歯', 'teeth'), mine('くつ', 'shoes'), N('鏡', 'the mirror', { gen: 'mirrors' })],
+  polishable: [mine('くつ', 'shoes'), N('鏡', 'the mirror', { gen: 'mirrors' })],
   fixable: [N('自転車|じてんしゃ', 'the bicycle', { gen: 'bicycles' }), N('時計', 'the clock', { gen: 'clocks' }), N('テレビ', 'the TV', { gen: 'TVs' }), N('机', 'the desk', { gen: 'desks' }), N('くるま|車', 'the car', { gen: 'cars' }), N('おもちゃ', 'the toy', { gen: 'toys' })],
   lookup: [N('意味', 'the meaning', { gen: 'meanings' }), N('言葉', 'the word', { gen: 'words' }), N('番号', 'the number', { gen: 'numbers' }), N('住所', 'the address', { gen: 'addresses' }), N('歴史', 'the history', { gen: 'history' }), N('原因', 'the cause', { gen: 'causes' })],
   collectable: [many('きって', 'stamps'), many('石', 'stones'), many('絵', 'pictures'), many('人形', 'dolls'), many('葉書', 'postcards')],
@@ -127,7 +127,7 @@ export const PLACES = {
   park: P('公園', 'the park'),
   sea: P('海|うみ', 'the sea'),
   mountain: P('やま', 'the mountains', 'in the mountains'),
-  room: P('部屋', 'my room', 'in my room'),
+  room: P('部屋', 'the room', 'in the room'),
   hotel: P('ホテル', 'the hotel'),
   store: P('デパート', 'the department store'),
   cinema: P('映画館', 'the cinema'),
@@ -232,7 +232,7 @@ export const VERBS = {
   post: V('出す', ['post', 'posts', 'posted', 'posting', 'posted'], { obj: 'postable', at: ['post'], tags: 'act duty' }),
   pick: V('拾う', ['pick up', 'picks up', 'picked up', 'picking up', 'picked up'], { obj: 'pickup', at: ['park', 'sea', 'coast', 'forest'], tags: 'act' }),
   throwaway: V('捨てる', ['throw away', 'throws away', 'threw away', 'throwing away', 'thrown away'], { obj: 'trash', at: [], tags: 'act' }),
-  learn: V('習う', ['take lessons in', 'takes lessons in', 'took lessons in', 'taking lessons in', 'taken lessons in'], { obj: 'lesson', at: ['school'], tags: 'act duty' }),
+  learn: V('習う', ['learn', 'learns', 'learnt', 'learning', 'learnt'], { obj: 'lesson', at: ['school'], tags: 'act duty' }),
   studydeep: V('学ぶ', ['study', 'studies', 'studied', 'studying', 'studied'], { obj: 'study', at: ['school', 'university', 'library'], tags: 'act duty' }),
   order: V('頼む', ['order', 'orders', 'ordered', 'ordering', 'ordered'], { obj: 'orderable', at: ['restaurant', 'cafe', 'canteen'], tags: 'act' }),
   enjoy: V('楽しむ', ['enjoy', 'enjoys', 'enjoyed', 'enjoying', 'enjoyed'], { obj: 'enjoyable', at: [], tags: 'act' }),
@@ -268,7 +268,7 @@ export const MOTION = {
 };
 
 // Verbs that happen to you rather than being done: nobody wants to, or is asked to.
-export const HAPPENS = ['ある', '降る', '始まる', '終わる', 'わかる', 'つづく', '疲れる'];
+export const HAPPENS = ['ある', '降る', '始まる', '終わる', 'わかる', 'つづく', '疲れる', 'できる', '気になる', 'ばれる'];
 export const LOOK = ['look at', 'looks at', 'looked at', 'looking at', 'looked at'];
 
 // Adjectives: how to say it of a thing, and the comparative.
@@ -319,7 +319,7 @@ export const THINGS = [
 export const COMPARE = [
   { more: ['fast'], less: ['slow'], things: [W('飛行機', 'planes'), W('電車|でんしゃ', 'trains'), W('バス', 'buses'), W('自転車|じてんしゃ', 'bicycles')] },
   { more: ['expensive'], less: ['cheap'], things: [W('飛行機', 'planes'), W('バス', 'buses'), W('くるま|車', 'cars'), W('自転車|じてんしゃ', 'bicycles')] },
-  { more: ['expensive'], less: ['cheap'], things: [W('すし', 'sushi'), W('ピザ', 'pizza'), W('ラーメン', 'ramen'), W('パン', 'bread')] },
+  { more: ['expensive'], less: ['cheap'], mass: true, things: [W('すし', 'sushi'), W('ピザ', 'pizza'), W('ラーメン', 'ramen'), W('パン', 'bread')] },
   { more: ['big'], less: ['small'], things: [W('象', 'elephants'), W('馬', 'horses'), W('いぬ', 'dogs'), W('ねこ', 'cats'), W('鼠', 'mice')] },
 ];
 

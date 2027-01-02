@@ -7,7 +7,7 @@
    ["{当|あ}たり{前|まえ}", "obvious, of course"], ["ウケる", "that's hilarious (slang)"], ["びびる", "to get scared, to chicken out (casual)"], ["ださい", "uncool, tacky"], ["かっこ{悪|わる}い", "uncool, looking bad"], ["きもい", "gross (harsh slang)"]
   ]},
   {"t": "Things that go bump", "words": [
-   ["{声|こえ}", "voice"], ["{顔|かお}", "face"], ["お{化|ば}け", "ghost, monster"], ["{正体|しょうたい}", "true identity"], ["{気|き}のせい", "just your imagination"], ["{内緒|ないしょ}", "a secret between us"]
+   ["{声|こえ}", "voice (in kanji)"], ["{顔|かお}", "face (in kanji)"], ["お{化|ば}け", "ghost, monster"], ["{正体|しょうたい}", "true identity"], ["{気|き}のせい", "just your imagination"], ["{内緒|ないしょ}", "a secret between us"]
   ]},
   {"t": "Endings that look for you", "grammar": [
    {

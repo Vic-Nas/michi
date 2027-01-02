@@ -439,7 +439,7 @@ export const FRAMES = {
     const cls = classOf(met(adj));
     return one(
       [t.w(b) + 'より', t.w(a) + 'のほうが'], conjugate(word, cls ?? 'i', 'pres'),
-      `${cap(a.en)} are ${adj.er} than ${b.en}.`, ['yori'], [t.w(a) + 'より', t.w(b) + 'のほうが'],
+      `${cap(a.en)} ${set.mass ? 'is' : 'are'} ${adj.er} than ${b.en}.`, ['yori'], [t.w(a) + 'より', t.w(b) + 'のほうが'],
     );
   },
 
@@ -521,13 +521,14 @@ export const FRAMES = {
       { key: 'home', verb: L.MOTION.back, to: L.PLACES.home, en: 'get home' },
       { key: 'up', verb: L.VERBS.getup, en: 'get up' },
       { key: 'park', verb: { ids: ['着く'] }, to: L.PLACES.park, en: 'get to the park' },
-      { key: 'library', verb: { ids: ['着く'] }, to: L.PLACES.library, en: 'get to the library' },
+      { key: 'library', verb: { ids: ['着く'] }, to: L.PLACES.library, en: 'get to the library', does: ['reading'] },
       { key: 'station', verb: { ids: ['着く'] }, to: L.PLACES.station, en: 'get to the station' },
       { key: 'office', verb: { ids: ['着く'] }, to: L.PLACES.office, en: 'get to the office' },
     ].filter(x => met(x.verb) && (!x.to || met(x.to)));
     const start = t.pick('start', START, () => 1);
-    const verb = t.pick('verb', verbsWith(v => v.obj && ['food', 'drink', 'reading', 'watching', 'sound'].includes(v.obj)));
-    const obj = t.pick('obj', known(L.NOUNS[verb.obj]).filter(o => !o.meal));
+    const verb = t.pick('verb', verbsWith(v => v.obj && (start.does ?? ['food', 'drink', 'reading', 'watching', 'sound']).includes(v.obj)));
+    // Nobody starts the day with a beer.
+    const obj = t.pick('obj', known(L.NOUNS[verb.obj]).filter(o => !o.meal && !(o.adult && start.key === 'up')));
     const cls = classOf(met(start.verb));
     const word = t.w(start.verb);
     const before = start.to ? [t.w(start.to) + 'に'] : [];
@@ -691,6 +692,8 @@ function make(count, random, grammar, frames) {
       if (fails.get(id) >= 6) pool = pool.filter(f => f !== id);
       continue;
     }
+    // Only failures in a row count: some patterns reject many draws and still have plenty to say.
+    fails.delete(id);
     tries++;
     if (used.has(s.en) || used.has(s.jp) || (model.seenOn(plain(s.jp)) && tries < count * 18)) continue;
     // A misread of the grammar (alt) comes first, then misread words.

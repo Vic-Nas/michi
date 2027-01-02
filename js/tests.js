@@ -20,6 +20,7 @@ import * as maker from './maker.js';
 import { conjugate, mistakes } from './conjugate.js';
 import { createPlacement, apply } from './placement.js';
 import * as dict from './dict.js';
+import * as pitch from './pitch.js';
 import { measure } from './audio.js';
 import { unknownShare } from './ai.js';
 import * as fluency from './fluency.js';
@@ -41,6 +42,34 @@ function equal(got, want, label = '') {
 function ok(value, label = 'assertion') {
   if (!value) throw new Error(label + ' failed');
 }
+
+test('melody: beats, patterns and a traced voice', () => {
+  equal(pitch.morae('きょうと').length, 3, 'small kana join');
+  equal(pitch.morae('がっこう').length, 4, 'small tsu counts');
+  equal(pitch.pattern(3, 0).map(Number).join(''), '011', 'no fall');
+  equal(pitch.pattern(3, 1).map(Number).join(''), '100', 'falls at once');
+  equal(pitch.pattern(4, 2).map(Number).join(''), '0100', 'falls in the middle');
+  // A voice-like tone that changes pitch from beat to beat, with silence around it.
+  const sung = (...tones) => {
+    const rate = 24000, out = [...new Array(2400).fill(0)];
+    let phase = 0;
+    for (const hz of tones) {
+      for (let i = 0; i < 3600; i++) {
+        phase += 2 * Math.PI * hz / rate;
+        out.push(0.4 * Math.sin(phase) + 0.2 * Math.sin(2 * phase));
+      }
+    }
+    return [Float32Array.from([...out, ...new Array(2400).fill(0)]), rate];
+  };
+  const heard = (...tones) => pitch.perMora(pitch.track(...sung(...tones)), tones.length);
+  ok(Math.abs(pitch.track(...sung(220, 220)).filter(Boolean)[5] - 220) < 3, 'finds the pitch');
+  equal(pitch.judge(heard(120, 150, 150), 0).verdict, 'good', 'low then high');
+  equal(pitch.judge(heard(240, 300, 300), 0).verdict, 'good', 'the same from a higher voice');
+  equal(pitch.judge(heard(150, 120, 118), 0).verdict, 'other', 'fell where it should rise');
+  equal(pitch.judge(heard(150, 120, 118), 1).verdict, 'good', 'high then low');
+  equal(pitch.judge(heard(130, 131, 130), 1).verdict, 'flat', 'no movement');
+  equal(pitch.judge([null, null, 1], 1).verdict, 'unclear', 'too little');
+});
 
 export async function run() {
   await content.load('./content/');

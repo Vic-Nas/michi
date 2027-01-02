@@ -1,6 +1,6 @@
 // Builds the content of a question from a planned step. No DOM here, so it can be tested.
 
-import { course, item as itemById, unitById } from '../content.js';
+import { course, item as itemById, unitById, storyOf } from '../content.js';
 import { plain, reading, isKanji, toRomaji, matchesJapanese, romajiToKana, soundOf } from '../kana.js';
 import * as srs from '../srs.js';
 import * as sentences from '../sentences.js';
@@ -220,6 +220,4 @@ export function checkTyped(q, given) {
 
 export const checkOrder = (q, chosen) => q.answers.some(a => a.join('') === chosen.join(''));
 
-export function storyOf(unitId) {
-  return unitById(unitId)?.story ?? null;
-}
+export { storyOf };

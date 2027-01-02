@@ -40,13 +40,17 @@ NOT_OFFERED = re.compile(
     r"suicide|behead\w*|torture[ds]?|massacre|corpse|nigger|negro|retard\w*|cripple)\b", re.I)
 
 
-def bucket(key):
+def fnv(key):
     """FNV-1a over UTF-16 units, as hash() in js/util.js."""
     n = 2166136261
     units = key.encode("utf-16-le")
     for i in range(0, len(units), 2):
         n = ((n ^ (units[i] | units[i + 1] << 8)) * 16777619) & 0xFFFFFFFF
-    return n % BUCKETS
+    return n
+
+
+def bucket(key):
+    return fnv(key) % BUCKETS
 
 
 def odd(element, tag):
@@ -144,7 +148,9 @@ def main(source):
     for n in range(BUCKETS):
         write(f"{n}.json", files.get(n, {}))
     seen, listed = set(), []
-    for _, _, head, reading, meaning, also in sorted(common, key=lambda c: c[:2]):
+    # Equally common words come in no particular order: JMdict's own is by sound, and words that
+    # start alike are the hardest to learn together.
+    for _, _, head, reading, meaning, also in sorted(common, key=lambda c: (c[0], fnv(c[2]))):
         if head not in seen:
             seen.add(head)
             listed.append([head, reading, meaning] + ([also] if also else []))

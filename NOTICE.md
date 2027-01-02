@@ -38,5 +38,5 @@ common words kept with unsuitable ones removed. See `tools/build_dictionary.py`.
 ## The rest
 
 The lessons, explanations and stories of stages 0 to 2 (`content/units/`), and the stories of
-stages 3 to 6 (`content/stories/`), were written for Michi and are covered by
+stages 3 to 6 (`content/stories/` and `content/side/`), were written for Michi and are covered by
 [LICENSE](LICENSE).

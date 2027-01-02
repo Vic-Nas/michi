@@ -235,14 +235,14 @@ const OFFERS = {
   },
 
   story({ prefs, random, now }) {
-    const unit = steps.pickStory();
-    if (!unit) return null;
-    const last = state.lastSeen('story:' + unit.id);
+    const scene = steps.pickStory();
+    if (!scene) return null;
+    const last = state.lastSeen('story:' + scene.id);
     const listen = !prefs.silent && canSpeak() && random() < 0.6;
     return {
-      title: `Story: ${unit.story.title}`, why: last ? 'Hear it again with less effort' : 'A new scene is ready',
+      title: `Story: ${scene.story.title}`, why: last ? 'Hear it again with less effort' : 'A new scene is ready',
       score: !last ? 1.7 : now - last > 4 * DAY ? 0.6 : 0.15,
-      build: () => [{ f: 'story', unit: unit.id, listen }],
+      build: () => [{ f: 'story', unit: scene.id, listen }],
     };
   },
 

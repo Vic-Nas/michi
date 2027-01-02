@@ -403,8 +403,17 @@ def build_drill(marked, en, lex, longest):
     tiles = slice_markup(body, chunks)
     if not tiles or len(set(tiles)) != len(tiles):
         return None
-    # Japanese lets these phrases trade places, with the verb last. Accept every such order.
-    others = [list(p) + [tiles[-1]] for p in itertools.permutations(tiles[:-1]) if list(p) != tiles[:-1]]
+    # Objects, places and means can trade places before the verb. A topic, a subject or a joined
+    # pair cannot without changing or breaking the sentence, so only those particles may move.
+    idiom = any(re.match(r"(対|つい|つき|よっ|より|関|とっ|わたっ|基づ|応じ|加え|沿っ|際|従|伴|比べ|反し)", plain(t)) for t in tiles)
+
+    def free(tile):
+        t = plain(tile)
+        return bool(re.search(r"(に|を|へ|で)$", t)) and not re.search(r"(んで|いで)$", t)
+
+    others = [] if idiom else [
+        list(p) + [tiles[-1]] for p in itertools.permutations(tiles[:-1])
+        if list(p) != tiles[:-1] and all(free(a) for a, c in zip(p, tiles) if a != c)]
     return [tiles, en, others] if others else [tiles, en]
 
 

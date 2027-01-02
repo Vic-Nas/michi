@@ -4,7 +4,7 @@
 import { plain, reading, toRomaji, isKanji } from './kana.js';
 
 // classes: how each verb and adjective changes its ending (tools/word_classes.py).
-export const course = { stages: [], units: [], items: new Map(), lessons: new Map(), byType: {}, classes: {} };
+export const course = { stages: [], units: [], items: new Map(), lessons: new Map(), byType: {}, classes: {}, side: [] };
 
 const json = async url => {
   const res = await fetch(url);
@@ -26,6 +26,10 @@ export async function load(base = './content/') {
     return units.map(u => ({ ...u, story: stories[u.id], lessons: u.lessons.map(drilled) }));
   }));
   course.classes = await json(base + 'classes.json').catch(() => ({}));
+  course.accents = index.accents ? await json(base + 'accent.json').catch(() => ({})) : {};
+  // Longer stories that stand beside the units, each opening after one.
+  const side = await Promise.all([2, 3, 4, 5, 6].map(n => json(`${base}side/stage${n}.json`).catch(() => [])));
+  course.side = side.flatMap(s => Object.values(s));
   build(index, stages);
   return course;
 }
@@ -94,6 +98,8 @@ function writingTask(unit) {
 
 export const item = id => course.items.get(id);
 export const unitById = id => course.units.find(u => u.id === id);
+/** A unit's story, or one of the longer ones, by id. */
+export const storyOf = id => unitById(id)?.story ?? course.side.find(s => s.id === id) ?? null;
 
 /** Example sentences containing an item, from units up to the given order. */
 export function sentencesFor(target, maxOrder = Infinity) {

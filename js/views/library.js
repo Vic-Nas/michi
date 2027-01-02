@@ -7,7 +7,7 @@ import * as srs from '../srs.js';
 import * as session from '../session.js';
 import * as sentences from '../sentences.js';
 import * as ai from '../ai.js';
-import { readStep } from '../planner.js';
+import { readStep, openedSide } from '../planner.js';
 import { plain } from '../kana.js';
 import { jp, sayButton, button } from '../ui.js';
 import { canSpeak } from '../audio.js';
@@ -86,6 +86,7 @@ export function show(root, { go }) {
   const older = open.slice(0, -6).reverse();
   const more = h('button', { type: 'button', class: 'link', onclick: () => { shelf.append(...older.map(book)); more.remove(); } }, `Show ${older.length} earlier scenes`);
   let shelf;
+  const longer = openedSide();
   main.append(h('h2', null, 'Stories'),
     h('p', { class: 'note' }, 'One continuing story, a little harder each time. Each scene opens when you finish its unit.'),
     shelf = h('div', { class: 'shelf' },
@@ -93,6 +94,9 @@ export function show(root, { go }) {
       open.slice(-6).reverse().map(book),
       next ? h('button', { type: 'button', class: 'book', disabled: true }, scene(next.story.scene, next.story.time), h('span', null, `After “${next.title}”`)) : ''),
     older.length ? more : '',
+    longer.length ? h('h3', null, 'Longer stories') : '',
+    longer.length ? h('div', { class: 'shelf' }, longer.slice().reverse().map(s => h('button', { type: 'button', class: 'book', onclick: () => run('Story', [{ f: 'story', unit: s.id, listen: false }]) },
+      scene(s.scene, s.time), h('span', null, s.title, state.lastSeen('story:' + s.id) ? '' : ' · new')))) : '',
     stories.length - open.length > 1 ? h('p', { class: 'note' }, `${stories.length - open.length - (next ? 1 : 0)} more scenes further along.`) : '');
 
   // A new text written by the model, when that is switched on.

@@ -5,9 +5,10 @@
 //   ctx.drop(reason)                          leave out this kind of step for today
 
 import { h, clear, shuffle, rng, toast } from '../util.js';
-import { item as itemById, unitById, sentencesFor, course } from '../content.js';
+import { item as itemById, unitById, sentencesFor, course, storyOf } from '../content.js';
 import { plain, reading, matchesJapanese, likeness, toRomaji, romajiToKana, withEnding } from '../kana.js';
 import { jp, romaji, sayButton, button, autoplay, feedback, prose } from '../ui.js';
+import * as pitch from '../pitch.js';
 import { speak, autoSpeak, quiet, stopSpeaking, canSpeak, canRecord, record, canRecognise, recognise } from '../audio.js';
 import { scene, portrait, icon, maru, batsu } from '../art.js';
 import { chime } from '../sfx.js';
@@ -564,9 +565,8 @@ const renderers = {
   },
 
   story(host, step, ctx) {
-    const unit = unitById(step.unit);
-    const story = unit.story;
-    state.see('story:' + unit.id);
+    const story = storyOf(step.unit);
+    state.see('story:' + step.unit);
     const listen = step.listen && canSpeak() && !quiet();
     const last = story.lines.length - 1;
     let at = 0;
@@ -665,7 +665,7 @@ const renderers = {
       canSpeak() && !state.prefs().silent ? all : '',
       listen ? skipRow(ctx, "Can't listen now", 'listen') : '',
       ask);
-    host.append(h('h2', null, story.title), stage, questions, reportLink('story:' + unit.id));
+    host.append(h('h2', null, story.title), stage, questions, reportLink('story:' + step.unit));
     show(0, true);
     return () => { stopped = true; };
   },
@@ -685,6 +685,7 @@ const renderers = {
       before: canSpeak() ? h('div', { class: 'row' },
         button('🔊 Model', () => speak(text), 'ghost'), button('🐢 Slower', () => speak(text, { rate: 0.6 }), 'ghost')) : null,
       reveal: false,
+      word: it?.type === 'word',
     });
   },
 
@@ -904,9 +905,38 @@ function remember(target, en, said) {
 // both at once, and then the check matters more than the recording.
 let deaf = 0;
 
+// The expected melody as dots, high or low, and the learner's own drawn over it. It is advice:
+// nothing is graded on it.
+function melodyCard({ beats, k, values, verdict, best }) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (name, attrs, ...kids) => {
+    const node = document.createElementNS(NS, name);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    node.append(...kids);
+    return node;
+  };
+  const x = i => 30 + i * 52;
+  const shape = pitch.pattern(beats.length, k);
+  // Only the shape matters, so the line is centred on the dots.
+  const heard = values.filter(v => v !== null);
+  const average = list => list.reduce((a, b) => a + b, 0) / (list.length || 1);
+  const level = average(heard), middle = average(shape.map(high => (high ? 20 : 68)));
+  const got = values.map((v, i) => (v === null ? null : [x(i), Math.max(6, Math.min(82, middle - (v - level) * 10))]));
+  const svg = el('svg', { viewBox: `0 0 ${beats.length * 52 + 8} 104`, class: 'melody', role: 'img', 'aria-label': 'Your melody and the expected one', style: `max-width:${beats.length * 52 + 8}px;width:100%` },
+    ...shape.map((high, i) => el('circle', { cx: x(i), cy: high ? 20 : 68, r: 9, fill: 'currentColor', opacity: '.25' })),
+    el('polyline', { points: got.filter(Boolean).map(p => p.join(',')).join(' '), fill: 'none', stroke: 'currentColor', 'stroke-width': '3', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }),
+    ...beats.map((beat, i) => el('text', { x: x(i), y: 98, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': '16' }, beat)));
+  const said = verdict === 'good' ? 'Melody: that’s it.'
+    : verdict === 'flat' ? `Melody: your voice stayed level. ${pitch.describe(beats, k)}`
+    : verdict === 'other' ? `Melody: not quite. ${pitch.describe(beats, k)}`
+    : 'Melody: too little came through to compare.';
+  return h('div', { class: 'card' }, h('p', null, h('strong', null, said)), svg,
+    h('p', { class: 'note' }, 'Dots are the melody to aim for, the line is yours. This check is new and can be wrong.'));
+}
+
 // Record, and have the phone write down what it heard: understood or not is its call, with the
 // learner able to overrule it. Timing is measured and graded for flow.
-function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal }) {
+function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, word }) {
   const after = h('div');
   const text = plain(target);
   const opened = Date.now();
@@ -978,6 +1008,8 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal }) {
     const understood = came >= 0.9;
     const own = () => [h('p', null, result ? 'Compare the two. How close were you?' : 'How close were you?'), judge(measured, result?.heard ? result : null)];
     const verdict = h('div');
+    const melody = h('div');
+    if (word && result?.heard) pitch.analyse(result.blob, target).then(m => { if (m) melody.append(melodyCard(m)); });
     if (understood) {
       const accept = button('Continue', () => { remember(target, en, true); ctx.done({ counted: true, ungraded: true, correct: true, measured: measured && { ...measured, close: 1 }, fluency: result?.heard ? result : null }); });
       const overrule = button('That is not what I said', () => clear(verdict).append(...own()), 'ghost');
@@ -994,6 +1026,7 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal }) {
       reveal ? answer() : '',
       result ? h('audio', { controls: true, src: result.url }) : '',
       flow ? h('p', null, 'Flow: ', h('strong', null, flow.level)) : '',
+      melody,
       facts.length ? h('p', { class: 'note' }, facts.join(' · ')) : '',
       verdict,
       result ? aiSpeechButton(result.blob, target) ?? '' : '',

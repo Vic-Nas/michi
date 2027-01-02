@@ -33,11 +33,13 @@ speaking and writing. Open the link, choose how much time you have, and start.
   AI comments. AI never grades, and the course is complete without it.
 
 Nine units cover spoken Japanese: contractions, set phrases and the ways characters talk.
+Longer stories, in `content/side/`, open along the way.
 
 Content runs from kana to about the top JLPT level: roughly 7,900 words, 2,400 kanji and 500
 grammar points, with about 7,900 tagged example sentences. Stages 0 to 2 are written for
 Michi. The lessons of stages 3 to 6 are built from open data, so they are less polished, and
-their stories are written for Michi, one per unit. Composed sentences practise the grammar of
+their stories are written for Michi, one per unit, and words are ordered by how often
+they are used. Composed sentences practise the grammar of
 stages 0 to 2 and much of the later grammar; verb drills cover the course's verbs, including
 the later endings. The reasoning behind the design is in [docs/DESIGN.md](docs/DESIGN.md).
 
