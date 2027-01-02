@@ -15,6 +15,39 @@ export async function installed() {
 
 export const remove = () => { worker?.terminate(); worker = null; return caches.delete(STORE); };
 
+// A phone short of memory may kill the page rather than report an error, and loading again would
+// kill it again. A mark is left while the model works; found twice at start-up, the check stays off.
+const BUSY = 'michi.earBusy';
+const CRASHES = 'michi.earCrashes';
+const store = {
+  get: key => { try { return localStorage.getItem(key); } catch { return null; } },
+  set: (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } },
+  remove: key => { try { localStorage.removeItem(key); } catch { /* private mode */ } },
+};
+if (store.get(BUSY)) {
+  store.set(CRASHES, Number(store.get(CRASHES)) + 1);
+  store.remove(BUSY);
+}
+export const crashed = () => Number(store.get(CRASHES)) >= 2;
+export const forgive = () => store.remove(CRASHES);
+
+let busy = 0;
+async function marked(work) {
+  busy++;
+  store.set(BUSY, '1');
+  try {
+    return await work();
+  } finally {
+    if (!--busy) store.remove(BUSY);
+  }
+}
+// Closing the page or leaving it in the background is no crash.
+globalThis.addEventListener?.('pagehide', () => store.remove(BUSY));
+globalThis.document?.addEventListener('visibilitychange', () => {
+  if (document.hidden) store.remove(BUSY);
+  else if (busy) store.set(BUSY, '1');
+});
+
 let worker = null;
 let next = 0;
 const waiting = new Map();
@@ -50,7 +83,7 @@ export async function load(onProgress) {
   try {
     // Ask the browser not to clear it away when space runs low.
     navigator.storage?.persist?.().catch(() => {});
-    await ask({ type: 'load' });
+    await marked(() => ask({ type: 'load' }));
   } finally {
     watching.delete(onProgress);
   }
@@ -78,6 +111,9 @@ export async function samplesOf(blob) {
 export async function listen(blob, kana) {
   const samples = await samplesOf(blob);
   const copy = Float32Array.from(samples);
-  const { logp } = await ask({ type: 'run', samples: copy }, [copy.buffer]);
+  // A listener that has stopped answering must not leave the exercise waiting.
+  let timer;
+  const late = new Promise((_, reject) => { timer = setTimeout(() => { worker?.terminate(); worker = null; waiting.clear(); reject(new Error('the listener took too long')); }, 60000); });
+  const { logp } = await marked(() => Promise.race([ask({ type: 'run', samples: copy }, [copy.buffer]), late])).finally(() => clearTimeout(timer));
   return { ...judge(kana, logp, VOCAB), samples };
 }

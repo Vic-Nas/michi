@@ -1089,7 +1089,10 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, wor
   if (canRecord()) {
     hear.installed().then(there => {
       if (gone) return;
-      if (there) {
+      if (there && hear.crashed()) {
+        offers.append(h('p', { class: 'note' }, 'The sound check stopped this page twice on this phone, so it is off. You can try it again in settings.'));
+        askRecognition();
+      } else if (there) {
         ears = !earFailed;
         // Ready the model while the learner reads the line.
         if (ears) hear.load().catch(() => {});

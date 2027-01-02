@@ -43,12 +43,15 @@ export function found({ beats, notes }) {
 export function setting() {
   const detail = h('small', null, `On this phone, after a ${hear.SIZE} MB download. Your voice goes nowhere.`);
   const box = h('input', { type: 'checkbox', disabled: true });
-  hear.installed().then(yes => { box.checked = yes; box.disabled = !hear.canHear(); });
+  hear.installed().then(yes => { box.checked = yes && !hear.crashed(); box.disabled = !hear.canHear(); });
   box.addEventListener('change', async () => {
     box.disabled = true;
     answered();
     try {
-      if (box.checked) await hear.load((got, total) => { clear(detail).append(progress(got, total)); });
+      if (box.checked) {
+        hear.forgive();
+        await hear.load((got, total) => { clear(detail).append(progress(got, total)); });
+      }
       else await hear.remove();
       detail.textContent = box.checked ? 'Ready.' : 'Removed.';
     } catch (err) {
