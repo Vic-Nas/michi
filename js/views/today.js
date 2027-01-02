@@ -6,7 +6,7 @@ import * as cloud from '../cloud.js';
 import * as db from '../db.js';
 import * as sentences from '../sentences.js';
 import { gapDays } from '../planner.js';
-import { button, sayButton } from '../ui.js';
+import { button, sayButton, googleButton } from '../ui.js';
 import { scene, stageScene, portrait } from '../art.js';
 import { canSpeak } from '../audio.js';
 import { course } from '../content.js';
@@ -74,16 +74,16 @@ export function show(root, { go, app }) {
       button(goal === 0 || left === 0 ? 'Study 10 minutes' : 'Start', () => begin(goal === 0 || left === 0 ? 10 : left)),
     );
   }
-  hero.append(h('div', { class: 'chips', 'aria-label': 'Or choose how long you have now' },
-    h('span', null, 'I have'),
-    [5, 15, 30, 60].map(m => h('button', { type: 'button', class: 'chip', onclick: () => (pending ? resume(m) : begin(m)) }, `${m} min`))));
+  hero.append(h('p', { class: 'label' }, 'Or say how long you have'),
+    h('div', { class: 'seg' },
+      [5, 15, 30, 60].map(m => h('button', { type: 'button', onclick: () => (pending ? resume(m) : begin(m)) }, `${m} min`))));
   main.append(hero);
 
   main.append(h('div', { class: 'stats' },
     stat(fmtMinutes(today.ms), 'today'),
     // Until there is a sentence to boast of, count what has been met.
-    readable ? stat(String(readable), readable === 1 ? 'sentence made of your words' : 'sentences made of your words')
-      : stat(String([...course.items.values()].filter(srs.introduced).length), 'signs and words met'),
+    readable ? stat(String(readable), readable === 1 ? 'sentence to read' : 'sentences to read')
+      : stat(String([...course.items.values()].filter(srs.introduced).length), 'words met'),
     stat(`${weekDays()} / 7`, 'days this week'),
   ));
 
@@ -105,7 +105,7 @@ export function show(root, { go, app }) {
   if (cloud.configured() && !cloud.currentUser() && srs.skillSummary() && Object.keys(srs.skillSummary()).length) {
     extras.append(h('div', { class: 'card' },
       h('p', null, 'Your progress is only on this phone. Sign in to keep it safe and use it anywhere.'),
-      button('Sign in with Google', () => cloud.signIn().catch(err => toast(err.message)), 'ghost')));
+      googleButton(() => cloud.signIn().catch(err => toast(err.message)))));
   }
   if (cloud.currentUser() && (today.n > 0 || srs.due().old.length)) keepCard(extras);
   if (!canSpeak() && !prefs.silent) {
@@ -121,7 +121,7 @@ export function show(root, { go, app }) {
     if (!ios || seen) return;
     const card = h('div', { class: 'card' },
       h('p', null, 'To open Michi like an app: tap the Share button, then “Add to Home Screen”.'),
-      button('OK', () => { db.set('seen-ios-hint', true); card.remove(); }, 'ghost'));
+      button('OK', () => { db.set('seen-ios-hint', true); card.remove(); }, 'text'));
     extras.append(card);
   });
 

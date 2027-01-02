@@ -7,7 +7,7 @@ import * as sentences from '../sentences.js';
 import * as srs from '../srs.js';
 import { render } from '../ex/render.js';
 import { stopSpeaking } from '../audio.js';
-import { button } from '../ui.js';
+import { button, iconButton } from '../ui.js';
 import { icon, hanamaru, hanko } from '../art.js';
 import { chime } from '../sfx.js';
 import { stamps } from '../stamps.js';
@@ -29,16 +29,16 @@ export function show(root, { go }) {
   const host = h('div', { class: 'step' });
   clear(root).append(h('div', { class: 'sitting' },
     h('header', null,
-      h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Pause', onclick: () => go('today') }, '⏸'),
+      iconButton('pause', 'Pause', () => go('today'), 'plain'),
       h('div', { class: 'grow' }, title, bar),
       h('button', {
-        type: 'button', class: 'link small skip', onclick: () => {
+        type: 'button', class: 'link muted skip', onclick: () => {
           const at = session.current();
           if (!at) return;
           if (['lesson', 'check'].includes(at.block.kind) && !confirm('Leave this for now? It will come up again.')) return;
           after(session.skipBlock());
         },
-      }, 'Skip this')),
+      }, 'Skip')),
     host));
 
   const stop = () => { cleanup?.(); cleanup = null; stopSpeaking(); };
@@ -67,6 +67,7 @@ export function show(root, { go }) {
     const left = session.minutesLeft(s);
     title.textContent = `${label} · ${left ? `${left} min left` : 'goal reached'}`;
     bar.value = session.progress(s);
+    root.querySelector('.sitting header .iconbtn').hidden = false;
   }
 
   function step(notice) {
@@ -111,7 +112,7 @@ export function show(root, { go }) {
     if (clean) chime('done');
     const more = h('div', { class: 'choices' }, rest.slice(0, 2).map(row));
     const showAll = h('button', {
-      type: 'button', class: 'link', onclick: () => { more.append(...rest.slice(2).map(row)); showAll.remove(); },
+      type: 'button', class: 'link muted block', onclick: () => { more.append(...rest.slice(2).map(row)); showAll.remove(); },
     }, 'Something else');
 
     clear(host).append(
@@ -121,13 +122,13 @@ export function show(root, { go }) {
         button('Finish here', () => summary(session.finish()))) : '',
       tired && !reached ? h('p', { class: 'banner' }, 'You have been at it a while. A short pause helps it settle.') : '',
       h('div', { class: 'card next' },
-        h('div', { class: 'tag' }, reached ? 'If you like' : 'Next'),
+        h('div', { class: 'tag' }, reached ? 'If you like' : 'Up next'),
         badge(best.type), h('h2', null, best.title), h('p', null, best.why),
         button('Go', () => { if (reached) session.extend(best.minutes); take(best); }, reached ? 'ghost' : 'primary')),
       rest.length ? h('p', { class: 'or' }, 'or') : '',
       more,
       rest.length > 2 ? showAll : '',
-      reached ? '' : button('Stop for now', () => summary(session.finish()), 'ghost'),
+      reached ? '' : button('Stop for now', () => summary(session.finish()), 'text'),
     );
     scrollTo(0, 0);
   }
@@ -137,6 +138,8 @@ export function show(root, { go }) {
     cloud.saveNow(true);
     root.querySelector('.skip').hidden = true;
     title.textContent = 'Done';
+    // The sitting is over, so there is nothing left to pause.
+    root.querySelector('.sitting header .iconbtn').hidden = true;
     bar.value = 1;
     const accuracy = s.answered ? Math.round(100 * s.right / s.answered) : null;
     const readable = sentences.withinReach().length;
@@ -145,7 +148,7 @@ export function show(root, { go }) {
     chime('done');
     clear(host).append(h('div', { class: 'card center' },
       h('h2', null, 'Well done'),
-      h('p', null, `${fmtMinutes(s.activeMs)} of practice, ${s.answered} answers${accuracy === null ? '' : `, ${accuracy}% right`}.`),
+      h('p', null, `${s.activeMs < 60000 ? 'Less than a minute' : fmtMinutes(s.activeMs)} of practice, ${s.answered} answer${s.answered === 1 ? '' : 's'}${accuracy === null ? '' : `, ${accuracy}% right`}.`),
       s.learned ? h('p', null, `${s.learned} new things met.`) : '',
       readable ? h('p', { class: 'reach' }, h('strong', null, String(readable)),
         ` sentences are now made of words you know${gained > 0 ? `, ${gained} more than when you started` : ''}.`) : '',

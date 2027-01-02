@@ -1,4 +1,4 @@
-import { h, clear, toast, dayKey } from '../util.js';
+import { h, clear, toast } from '../util.js';
 import * as state from '../state.js';
 import * as cloud from '../cloud.js';
 import * as ai from '../ai.js';
@@ -8,139 +8,158 @@ import * as session from '../session.js';
 import { leapSteps } from '../planner.js';
 import { voices, speak } from '../audio.js';
 import { setting as hearSetting } from '../ex/heard.js';
-import { button, goalChips, saveCopy, restoreCopy } from '../ui.js';
+import { button, goalChips, googleButton, switchRow, topbar } from '../ui.js';
+import { icon } from '../art.js';
 import { PACES } from '../director.js';
 import { VERSION } from '../config.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+// A week as people read it, starting on Monday.
+const WEEK = [1, 2, 3, 4, 5, 6, 0];
+const GOALS_IN_MINUTES = [10, 20, 30, 45, 60, 90];
 
-function select(label, value, options, onchange) {
+function selectRow(label, value, options, onchange) {
   const el = h('select', { onchange: () => onchange(el.value) },
     options.map(([v, text]) => h('option', { value: v, selected: v === value }, text)));
-  return h('label', { class: 'field' }, h('span', null, label), el);
+  return h('label', { class: 'item' }, h('span', { class: 'grow' }, label), el);
 }
 
-function toggle(label, checked, onchange, detail) {
-  const box = h('input', { type: 'checkbox', checked, onchange: () => onchange(box.checked) });
-  return h('label', { class: 'toggle' }, box, h('span', null, label, detail ? h('small', null, detail) : null));
-}
+const linkRow = (label, onclick, cls = '') => h('button', { type: 'button', class: ('item nav ' + cls).trim(), onclick },
+  h('span', { class: 'grow' }, label), icon('next'));
+
+const dayButtons = (on, press) => h('div', { class: 'daybtns' }, WEEK.map(i => h('button', {
+  type: 'button', class: on(i) ? 'on' : '', 'aria-pressed': String(on(i)), 'aria-label': DAYS[i], onclick: () => press(i),
+}, DAYS[i].slice(0, 2))));
 
 export function show(root, ctx) {
   const { go, app } = ctx;
   const prefs = state.prefs();
   const set = patch => { state.setPrefs(patch); app.applyTheme(); };
-  const again = () => show(root, ctx);
-  const main = h('div', null, h('h1', null, 'Settings'));
-  const section = (title, ...kids) => main.append(h('section', { class: 'card' }, h('h2', null, title), ...kids));
-
-  section('Time',
-    h('p', { class: 'note' }, 'Minutes you aim for on each day. Zero is a rest day.'),
-    h('div', { class: 'chips' }, h('span', null, 'Every study day:'), [10, 20, 30, 45, 60, 90].map(m => h('button', {
-      type: 'button', class: 'chip',
-      onclick: () => {
-        const now = state.prefs().minutes;
-        set({ minutes: now.some(x => x > 0) ? now.map(x => (x > 0 ? m : 0)) : now.map(() => m) });
-        again();
-      },
-    }, `${m} min`))),
-    h('div', { class: 'week' }, DAYS.map((day, i) => {
-      const input = h('input', {
-        type: 'number', min: 0, max: 300, step: 5, value: prefs.minutes[i], inputmode: 'numeric', 'aria-label': `Minutes on ${day}`,
-        onchange: () => {
-          const minutes = [...state.prefs().minutes];
-          minutes[i] = Math.max(0, Math.min(300, Number(input.value) || 0));
-          set({ minutes });
-        },
-      });
-      return h('label', null, h('span', null, day.slice(0, 2)), input);
-    })),
-    cloud.currentUser() ? toggle('Holiday', !!state.profile()?.holiday, on => state.setProfile({ holiday: on }), 'No reminder emails until you switch it off.') : null,
-  );
-
-  section('How you learn',
-    h('p', { class: 'note' }, 'What you want Japanese for. It decides what comes up more often.'),
-    goalChips(() => state.prefs().goals, goals => { set({ goals }); again(); }),
-    select('Pace of new things', prefs.pace, Object.entries(PACES).map(([k, [label]]) => [k, label]), v => set({ pace: v })),
-    toggle('I can’t speak aloud', prefs.quiet, v => set({ quiet: v }), 'Leaves out speaking.'),
-    hearSetting(),
-    toggle('Check with my phone’s recognition', prefs.recognise, v => set({ recognise: v, recogniseAsked: true }), 'Used without the sound check. Sends your voice to Apple or Google.'),
-    toggle('I can’t play sound', prefs.silent, v => set({ silent: v }), 'Leaves out listening.'),
-    toggle('No handwriting', prefs.noDraw, v => set({ noDraw: v }), 'Leaves out drawing characters.'),
-    select('Handwriting check', prefs.strict, [['lenient', 'Gentle: shape only'], ['normal', 'Normal: shape, order, direction'], ['strict', 'Strict']], v => set({ strict: v })),
-  );
-
-  const voiceList = voices();
-  section('Your first language',
-    h('p', { class: 'note' }, 'Decides which sounds the ear gym works on first.'),
-    (() => {
-      const select = h('select', { 'aria-label': 'Your first language' },
-        [['', 'Detect from my phone'], ['fr', 'French'], ['en', 'English'], ['other', 'Another language']].map(([value, label]) => h('option', { value }, label)));
-      select.value = prefs.native;
-      select.addEventListener('change', () => set({ native: select.value }));
-      return select;
-    })(),
-  );
-  section('Feel',
-    toggle('Answer sounds', prefs.sounds, v => set({ sounds: v })),
-    toggle('Vibration', prefs.vibrate, v => set({ vibrate: v }), 'On phones that allow it.'),
-  );
-  section('Reading and sound',
-    select('Readings above kanji', prefs.furigana, [['auto', 'Until you know them'], ['always', 'Always'], ['never', 'Never']], v => set({ furigana: v })),
-    select('Roman letters under words', prefs.romaji, [['auto', 'Only at the start'], ['always', 'Always'], ['never', 'Never']], v => set({ romaji: v })),
-    select('Speaking speed', String(prefs.rate), [['0.7', 'Slow'], ['0.9', 'Normal'], ['1', 'Natural'], ['1.15', 'Fast']], v => { set({ rate: Number(v) }); speak('こんにちは。よろしくおねがいします。'); }),
-    voiceList.length > 1 ? select('Voice', prefs.voice, [['', 'Default'], ...voiceList.map(v => [v.name, v.name])], v => { set({ voice: v }); speak('こんにちは。'); }) : null,
-    voiceList.length ? button('Test the voice', () => speak('日本語の勉強を始めましょう。'), 'ghost')
-      : h('p', { class: 'note' }, 'This device has no Japanese voice yet. On Android, add Japanese under the system’s text-to-speech settings.'),
-    h('p', { class: 'note' }, 'No sound on an iPhone? Check the silent switch on its side.'),
-    select('Appearance', prefs.theme, [['auto', 'Like the phone'], ['light', 'Light'], ['dark', 'Dark']], v => set({ theme: v })),
-    select('Text size', String(prefs.textScale), [['0.9', 'Smaller'], ['1', 'Normal'], ['1.15', 'Larger'], ['1.3', 'Largest']], v => set({ textScale: Number(v) })),
-  );
-
+  const again = () => { const at = scrollY; show(root, ctx); scrollTo(0, at); };
+  const main = h('div', { class: 'settings' }, topbar('Settings', () => go('progress')));
+  const group = (title, ...kids) => main.append(
+    title ? h('h2', { class: 'grouptitle' }, title) : '',
+    h('div', { class: 'group' }, ...kids));
   const user = cloud.currentUser();
-  if (cloud.configured()) {
-    section('Account',
-      user
-        ? h('p', null, `Signed in as ${user.email ?? user.displayName}. `, cloud.status.error ? 'Sync is not working right now. Your progress is safe on this phone.' : 'Your progress syncs on its own.',
-          cloud.status.lastSync ? ` Last saved online at ${new Date(cloud.status.lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.` : '',
-          cloud.waiting() ? ' Some changes are still to be sent.' : '')
-        : h('p', null, 'Sign in to keep your progress safe and continue on any phone.'),
-      user ? button('Sign out', () => cloud.signOut().then(again), 'ghost')
-        : button('Sign in with Google', () => cloud.signIn().catch(err => toast(err.message))),
-    );
+  const online = cloud.configured();
 
-    const r = prefs.reminder;
-    section('Email reminder',
-      user ? toggle('Email me when I have not practised', r.on, on => { cloud.setReminder({ on }); again(); })
-        : h('p', { class: 'note' }, 'Sign in to get reminders.'),
-      user && r.on ? h('div', null,
-        select('Around', String(r.hour), Array.from({ length: 24 }, (_, i) => [String(i), `${String(i).padStart(2, '0')}:00`]), v => cloud.setReminder({ hour: Number(v) })),
-        h('div', { class: 'chips days' }, DAYS.map((d, i) => h('button', {
-          type: 'button', class: 'chip' + (r.days.includes(i) ? ' on' : ''), 'aria-pressed': String(r.days.includes(i)),
-          onclick: () => {
-            const now = state.prefs().reminder;
-            cloud.setReminder({ days: now.days.includes(i) ? now.days.filter(x => x !== i) : [...now.days, i] });
+  const studied = prefs.minutes.filter(m => m > 0);
+  const usual = studied[0] ?? 30;
+  const same = studied.every(m => m === usual);
+  group('Daily goal',
+    h('div', { class: 'item block' },
+      h('div', { class: 'seg', role: 'group', 'aria-label': 'Minutes a day' }, GOALS_IN_MINUTES.map(m => h('button', {
+        type: 'button', class: same && m === usual ? 'on' : '', 'aria-pressed': String(same && m === usual),
+        onclick: () => {
+          const now = state.prefs().minutes;
+          set({ minutes: now.some(x => x > 0) ? now.map(x => (x > 0 ? m : 0)) : now.map(() => m) });
+          again();
+        },
+      }, String(m)))),
+      h('small', null, same ? `${usual} minutes on study days` : 'A different time on different days')),
+    h('div', { class: 'item block' }, h('span', null, 'Study days'), dayButtons(i => prefs.minutes[i] > 0, i => {
+      const minutes = [...state.prefs().minutes];
+      minutes[i] = minutes[i] > 0 ? 0 : usual;
+      set({ minutes });
+      again();
+    })),
+    h('details', { class: 'item more', open: !same },
+      h('summary', null, 'Set each day separately'),
+      h('div', { class: 'week' }, WEEK.map(i => {
+        const input = h('input', {
+          type: 'number', min: 0, max: 300, step: 5, value: prefs.minutes[i], inputmode: 'numeric', 'aria-label': `Minutes on ${DAYS[i]}`,
+          onchange: () => {
+            const minutes = [...state.prefs().minutes];
+            minutes[i] = Math.max(0, Math.min(300, Number(input.value) || 0));
+            set({ minutes });
             again();
           },
-        }, d.slice(0, 2))))) : null,
-    );
+        });
+        return h('label', null, h('span', null, DAYS[i].slice(0, 2)), input);
+      }))),
+    user ? switchRow('Holiday', !!state.profile()?.holiday, on => state.setProfile({ holiday: on }), 'No reminder emails until you switch it off.') : '',
+  );
 
-    section('AI feedback',
-      toggle('Let me ask AI for comments', !!prefs.ai, on => { set({ ai: on }); again(); },
-        'By switching this on you confirm that you are 18 or older and not in the European Economic Area, Switzerland or the United Kingdom. '
-        + 'What you send to the AI (your sentence or recording) may be used by Google to improve its products and may be read by people. Do not include personal details.'),
-      prefs.ai ? h('p', { class: 'note' }, ai.blockedBy() || `${ai.remaining()} requests left today.`) : h('p', { class: 'note' }, 'The course is complete without it. AI never grades your progress.'),
+  if (online) {
+    const r = prefs.reminder;
+    group('Account',
+      user ? h('div', { class: 'item' },
+        h('span', { class: 'grow' }, user.email ?? user.displayName,
+          h('small', null, cloud.status.error ? 'Sync is not working right now. Your progress is safe on this phone.'
+            : cloud.waiting() ? 'Some changes are still to be sent.'
+              : cloud.status.lastSync ? `Saved online at ${new Date(cloud.status.lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Your progress syncs on its own.')),
+        h('button', { type: 'button', class: 'link', onclick: () => cloud.signOut().then(again) }, 'Sign out'))
+        : h('div', { class: 'item block' },
+          h('small', null, 'Keep your progress safe, carry on from any phone and get reminders.'),
+          googleButton(() => cloud.signIn().catch(err => toast(err.message)))),
+      user ? switchRow('Email reminders', r.on, on => { cloud.setReminder({ on }); again(); }, 'Only on days you have not practised.') : '',
+      user && r.on ? selectRow('Around', String(r.hour), Array.from({ length: 24 }, (_, i) => [String(i), `${String(i).padStart(2, '0')}:00`]), v => cloud.setReminder({ hour: Number(v) })) : '',
+      user && r.on ? h('div', { class: 'item block' }, dayButtons(i => r.days.includes(i), i => {
+        const now = state.prefs().reminder;
+        cloud.setReminder({ days: now.days.includes(i) ? now.days.filter(x => x !== i) : [...now.days, i] });
+        again();
+      })) : '',
     );
   }
 
-  section('Your data',
-    button('Save a copy of my progress', saveCopy, 'ghost'),
-    ...restoreCopy(again),
-    button('Check my level again', () => {
+  group('Learning',
+    h('div', { class: 'item block' }, h('span', null, 'What you want Japanese for'),
+      goalChips(() => state.prefs().goals, goals => { set({ goals }); again(); })),
+    selectRow('Pace of new things', prefs.pace, Object.entries(PACES).map(([k, [label]]) => [k, label]), v => set({ pace: v })),
+    selectRow('My first language', prefs.native, [['', 'As on my phone'], ['fr', 'French'], ['en', 'English'], ['other', 'Another']], v => set({ native: v })),
+    switchRow('Speaking', !prefs.quiet, on => set({ quiet: !on })),
+    switchRow('Listening', !prefs.silent, on => set({ silent: !on })),
+    switchRow('Handwriting', !prefs.noDraw, on => set({ noDraw: !on })),
+    selectRow('Handwriting check', prefs.strict, [['lenient', 'Gentle'], ['normal', 'Normal'], ['strict', 'Strict']], v => set({ strict: v })),
+    linkRow('Skip what I already know', () => {
       const at = srs.currentUnit();
       if (at && session.startWith([{ kind: 'leap', title: 'Skip ahead', steps: leapSteps(at.order, 4) }])) go('sitting');
       else toast('Nothing left to skip');
-    }, 'ghost'),
-    button('Delete everything', async () => {
+    }),
+  );
+
+  group('Checking your speech',
+    hearSetting(),
+    switchRow('Use my phone’s recognition', prefs.recognise, on => set({ recognise: on, recogniseAsked: true }), 'When the sound check is off. Sends your voice to Apple or Google.'),
+  );
+
+  group('Reading',
+    selectRow('Readings above kanji', prefs.furigana, [['auto', 'Until known'], ['always', 'Always'], ['never', 'Never']], v => set({ furigana: v })),
+    selectRow('Roman letters', prefs.romaji, [['auto', 'At the start'], ['always', 'Always'], ['never', 'Never']], v => set({ romaji: v })),
+  );
+
+  const voiceList = voices();
+  group('Sound',
+    selectRow('Speaking speed', String(prefs.rate), [['0.7', 'Slow'], ['0.9', 'Normal'], ['1', 'Natural'], ['1.15', 'Fast']], v => { set({ rate: Number(v) }); speak('こんにちは。よろしくおねがいします。'); }),
+    voiceList.length > 1 ? selectRow('Voice', prefs.voice, [['', 'Default'], ...voiceList.map(v => [v.name, v.name])], v => { set({ voice: v }); speak('こんにちは。'); }) : '',
+    voiceList.length ? linkRow('Test the voice', () => speak('日本語の勉強を始めましょう。'))
+      : h('p', { class: 'item' }, 'This device has no Japanese voice yet. On Android, add Japanese under the system’s text-to-speech settings.'),
+    switchRow('Answer sounds', prefs.sounds, on => set({ sounds: on })),
+    switchRow('Vibration', prefs.vibrate, on => set({ vibrate: on })),
+  );
+  if (/iphone|ipad/i.test(navigator.userAgent)) main.append(h('p', { class: 'caption' }, 'No sound? Check the silent switch on the side of the iPhone.'));
+
+  group('Appearance',
+    selectRow('Theme', prefs.theme, [['auto', 'Like the phone'], ['light', 'Light'], ['dark', 'Dark']], v => set({ theme: v })),
+    selectRow('Text size', String(prefs.textScale), [['0.9', 'Smaller'], ['1', 'Normal'], ['1.15', 'Larger'], ['1.3', 'Largest']], v => set({ textScale: Number(v) })),
+  );
+
+  if (online) {
+    group('AI comments',
+      switchRow('Let me ask AI for comments', !!prefs.ai, on => { set({ ai: on }); again(); },
+        'By switching this on you confirm that you are 18 or older and not in the European Economic Area, Switzerland or the United Kingdom. '
+        + 'What you send to the AI (your sentence or recording) may be used by Google to improve its products and may be read by people. Do not include personal details.'),
+    );
+    main.append(h('p', { class: 'caption' }, prefs.ai ? ai.blockedBy() || `${ai.remaining()} requests left today.` : 'The course is complete without it. AI never grades your progress.'));
+  }
+
+  const owner = linkRow('Owner page', () => { location.href = './admin.html'; });
+  owner.hidden = true;
+  cloud.isOwner().then(yes => { owner.hidden = !yes; });
+  group('',
+    linkRow('Privacy and credits', () => go('about')),
+    owner,
+    linkRow('Delete everything', async () => {
       const where = user ? 'on this phone and on the server, including your account' : 'on this phone';
       if (!confirm(`Delete all your progress ${where}? This cannot be undone.`)) return;
       try {
@@ -155,13 +174,7 @@ export function show(root, ctx) {
     }, 'danger'),
   );
 
-  const owner = h('div');
-  main.append(owner);
-  cloud.isOwner().then(yes => { if (yes) owner.append(h('a', { class: 'btn ghost', href: './admin.html' }, 'Owner page')); });
-
-  main.append(h('p', { class: 'small center' },
-    h('button', { type: 'button', class: 'link', onclick: () => go('about') }, 'Privacy and credits'),
-    ` · version ${VERSION}`));
+  main.append(h('p', { class: 'caption center' }, `Version ${VERSION}`));
   clear(root).append(main);
 }
 
@@ -177,7 +190,7 @@ export function showOff(root, { go, param }) {
 
 export function showAbout(root, { go }) {
   clear(root).append(h('div', null,
-    h('button', { type: 'button', class: 'link', onclick: () => go(state.profile()?.onboarded ? 'settings' : 'welcome') }, '← Back'),
+    topbar('', () => go(state.profile()?.onboarded ? 'settings' : 'welcome')),
     h('h1', null, 'Privacy'),
     h('p', null, 'Without an account, your progress stays on your phone and nothing about you is sent to us or to Google. The app itself comes from GitHub, and stroke-order drawings from the jsDelivr network, which see your address as any website does.'),
     h('p', null, 'If you sign in with Google, these are stored on Google’s Firebase service: your name and email address, your settings, your progress and study time, the memory hooks you write and texts you paste in, error reports from the app and mistakes you report in the course. The person running this copy of the app can see your name, email, study time, place in the course and reports, and could read stored progress and texts in the database.'),
@@ -187,7 +200,7 @@ export function showAbout(root, { go }) {
     h('p', null, 'When you sign in, the site is protected by reCAPTCHA: Google’s ',
       h('a', { href: 'https://policies.google.com/privacy', rel: 'noopener' }, 'Privacy Policy'), ' and ',
       h('a', { href: 'https://policies.google.com/terms', rel: 'noopener' }, 'Terms of Service'), ' apply.'),
-    h('p', null, 'You can save a copy of your data or delete all of it in Settings. Questions: open an issue on ',
+    h('p', null, 'You can delete all of your data in Settings. Questions: open an issue on ',
       h('a', { href: 'https://github.com/Vic-Nas/michi', rel: 'noopener' }, 'the project page'), '.'),
     h('h1', null, 'Credits'),
     h('p', null, 'Stroke order data: ', h('a', { href: 'https://kanjivg.tagaini.net', rel: 'noopener' }, 'KanjiVG'), ', © Ulrich Apel, ',

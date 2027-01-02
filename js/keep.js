@@ -5,7 +5,7 @@ import { h, toast } from './util.js';
 import * as state from './state.js';
 import * as cloud from './cloud.js';
 import * as db from './db.js';
-import { button, saveCopy } from './ui.js';
+import { button, googleButton } from './ui.js';
 
 export function keepCard(host) {
   if (!cloud.configured()) return;
@@ -24,13 +24,12 @@ export function keepCard(host) {
         h('p', null, 'An email only when you have not practised, with a one-tap way to stop.'),
         h('label', null, 'Around ', hour),
         button('Yes, email me', () => { cloud.setReminder({ on: true, hour: Number(hour.value) }); toast('Reminders are on'); answered(); }),
-        button('No thanks', answered, 'ghost'));
+        button('No thanks', answered, 'text'));
     } else {
       card.append(h('h3', null, 'Keep your progress'),
         h('p', null, 'It lives only in this browser, which can clear it. Signing in keeps it safe and allows reminders.'),
-        button('Sign in with Google', () => cloud.signIn().catch(err => toast(err.message))),
-        button('Save a copy instead', () => { saveCopy(); answered(); }, 'ghost'),
-        button('Later', answered, 'ghost'));
+        googleButton(() => cloud.signIn().catch(err => toast(err.message))),
+        button('Later', answered, 'text'));
     }
     host.append(card);
   });

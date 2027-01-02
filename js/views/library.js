@@ -82,7 +82,7 @@ export function show(root, { go }) {
   const open = stories.filter(ready);
   const next = stories.find(u => !ready(u));
   const book = u => h('button', { type: 'button', class: 'book', onclick: () => run('Story', [{ f: 'story', unit: u.id, listen: false }]) },
-    scene(u.story.scene, u.story.time), h('span', null, u.story.title, state.lastSeen('story:' + u.id) ? '' : ' · new'));
+    scene(u.story.scene, u.story.time), h('span', null, u.story.title), state.lastSeen('story:' + u.id) ? '' : h('em', null, 'New'));
   const older = open.slice(0, -6).reverse();
   const more = h('button', { type: 'button', class: 'link', onclick: () => { shelf.append(...older.map(book)); more.remove(); } }, `Show ${older.length} earlier scenes`);
   let shelf;
@@ -96,7 +96,7 @@ export function show(root, { go }) {
     older.length ? more : '',
     longer.length ? h('h3', null, 'Longer stories') : '',
     longer.length ? h('div', { class: 'shelf' }, longer.slice().reverse().map(s => h('button', { type: 'button', class: 'book', onclick: () => run('Story', [{ f: 'story', unit: s.id, listen: false }]) },
-      scene(s.scene, s.time), h('span', null, s.title, state.lastSeen('story:' + s.id) ? '' : ' · new')))) : '',
+      scene(s.scene, s.time), h('span', null, s.title), state.lastSeen('story:' + s.id) ? '' : h('em', null, 'New')))) : '',
     stories.length - open.length > 1 ? h('p', { class: 'note' }, `${stories.length - open.length - (next ? 1 : 0)} more scenes further along.`) : '');
 
   // A new text written by the model, when that is switched on.

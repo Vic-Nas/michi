@@ -7,6 +7,7 @@ import { goalMinutes } from '../director.js';
 import { plain } from '../kana.js';
 import { toast } from '../util.js';
 import { hanko } from '../art.js';
+import { iconButton } from '../ui.js';
 import { stamps } from '../stamps.js';
 
 const bar = (label, value, detail) => h('div', { class: 'barrow' },
@@ -37,7 +38,7 @@ export function show(root, { go }) {
   const count = type => met.filter(i => i.type === type).length;
   const main = h('div', null,
     h('div', { class: 'titlerow' }, h('h1', null, 'Me'),
-      h('button', { type: 'button', class: 'link', onclick: () => go('settings') }, 'Settings')));
+      iconButton('gear', 'Settings', () => go('settings'))));
 
   main.append(h('div', { class: 'stats' },
     stat(fmtMinutes(totalMs), 'studied'),

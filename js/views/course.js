@@ -4,8 +4,8 @@ import * as state from '../state.js';
 import * as srs from '../srs.js';
 import * as session from '../session.js';
 import { checkpointSteps, lessonSteps, leapSteps } from '../planner.js';
-import { jp, sayButton, button, prose } from '../ui.js';
-import { scene, stageScene } from '../art.js';
+import { jp, sayButton, button, prose, topbar } from '../ui.js';
+import { scene, stageScene, icon } from '../art.js';
 import { shuffle, hash } from '../util.js';
 
 export function show(root, { go }) {
@@ -28,7 +28,7 @@ export function show(root, { go }) {
         const here = unit === current && !done;
         const kind = done ? ' passed' : here ? ' here' : srs.unitOpen(unit) ? '' : ' locked';
         return h('li', null, h('button', { type: 'button', class: 'stop' + kind, 'aria-current': here ? 'step' : null, onclick: () => go('unit', unit.id) },
-          h('b', null, done ? '✓' : String(i + 1)), h('span', { class: 'grow' }, unit.title)));
+          h('b', null, done ? icon('tick') : String(i + 1)), h('span', { class: 'grow' }, unit.title)));
       })));
     }
     main.append(section);
@@ -44,13 +44,13 @@ export function showUnit(root, { go, param }) {
   const passed = !!state.checkpoint(unit.id);
   const allDone = unit.lessonIds.every(id => state.lessonDone(id));
   const main = h('div', null,
-    h('button', { type: 'button', class: 'link', onclick: () => go('course') }, '← The road'),
+    topbar('', () => go('course')),
     h('h1', null, unit.title),
     h('h3', null, passed ? 'You can' : 'After this unit you can'),
     h('ul', null, (unit.cando ?? []).map(c => h('li', null, c))),
   );
 
-  const actions = h('div', { class: 'row' });
+  const actions = h('div', { class: 'actions' });
   const run = blocks => {
     if (session.startWith(blocks)) go('sitting');
     else toast('Nothing to practise yet');
@@ -80,7 +80,7 @@ export function showUnit(root, { go, param }) {
     const lesson = course.lessons.get(id);
     const done = state.lessonDone(id);
     const body = h('details', { class: 'lesson' },
-      h('summary', null, h('span', { class: 'mark' }, done ? '✓' : '○'), h('span', { class: 'grow' }, lesson.title)),
+      h('summary', null, h('span', { class: done ? 'mark done' : 'mark' }, done ? icon('tick') : ''), h('span', { class: 'grow' }, lesson.title)),
       lesson.notes.map(p => prose(p)),
       h('ul', { class: 'items' }, lesson.items.filter(i => i.type !== 'grammar').map(i => h('li', null,
         h('span', { class: 'itemjp' }, jp(i.jp, { ruby: 'always' })),
@@ -96,8 +96,7 @@ export function showUnit(root, { go, param }) {
   });
 
   if (unit.story && (passed || allDone)) {
-    main.append(h('div', { class: 'row' },
-      button(`Story: ${unit.story.title}`, () => run([{ kind: 'input', title: 'Story', steps: [{ f: 'story', unit: unit.id, listen: false }] }]), 'ghost')));
+    main.append(button(`Story: ${unit.story.title}`, () => run([{ kind: 'input', title: 'Story', steps: [{ f: 'story', unit: unit.id, listen: false }] }]), 'ghost'));
   }
   clear(root).append(main);
 }

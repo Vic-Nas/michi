@@ -7,7 +7,7 @@ import { item as itemById } from './content.js';
 import * as state from './state.js';
 import * as srs from './srs.js';
 import { GOALS } from './director.js';
-import { maru, batsu } from './art.js';
+import { maru, batsu, icon } from './art.js';
 import { chime } from './sfx.js';
 
 /** Is a kanji known well enough that its reading can be hidden? */
@@ -43,7 +43,7 @@ export function romaji(marked, unitOrder = 0) {
 export function sayButton(marked, label = 'Play') {
   if (!canSpeak() || state.prefs().silent) return null;
   const text = plain(marked);
-  return h('button', { class: 'say', type: 'button', 'aria-label': `${label}: ${text}`, onclick: () => speak(text) }, '🔊');
+  return h('button', { class: 'say', type: 'button', 'aria-label': `${label}: ${text}`, onclick: () => speak(text) }, icon('volume'));
 }
 
 export function button(label, onclick, cls = 'primary') {
@@ -85,25 +85,31 @@ export function feedback(host, { correct, model, say, note, override, onContinue
   next.scrollIntoView({ block: 'nearest' });
 }
 
-/** Download everything as a file. */
-export function saveCopy() {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(state.exportAll())], { type: 'application/json' }));
-  h('a', { href: url, download: `michi-${dayKey()}.json` }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+/** A round button that shows only a drawing; its name is for screen readers. */
+export function iconButton(name, label, onclick, cls = '') {
+  return h('button', { type: 'button', class: ('iconbtn ' + cls).trim(), 'aria-label': label, title: label, onclick }, icon(name));
 }
 
-/** A button that reads a saved file back. done is called once it is in. */
-export function restoreCopy(done, cls = 'ghost') {
-  const file = h('input', {
-    type: 'file', accept: 'application/json', hidden: true, onchange: async () => {
-      try {
-        state.importAll(JSON.parse(await file.files[0].text()));
-        toast('Progress restored');
-        done();
-      } catch {
-        toast('That file could not be read');
-      }
-    },
-  });
-  return [button('Restore from a copy', () => file.click(), cls), file];
+/** The head of a screen reached from another one: the way back, then what this is. */
+export function topbar(title, back) {
+  return h('header', { class: 'topbar' }, iconButton('prev', 'Back', back, 'plain'), title ? h('h1', null, title) : '');
+}
+
+const GOOGLE_MARK = '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>';
+
+/** Google's own look for its sign-in button, which people recognise. */
+export function googleButton(onclick) {
+  const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  mark.setAttribute('viewBox', '0 0 48 48');
+  mark.setAttribute('aria-hidden', 'true');
+  mark.innerHTML = GOOGLE_MARK;
+  return h('button', { type: 'button', class: 'btn google', onclick }, mark, 'Continue with Google');
+}
+
+/** An on/off row. Returns the row; its box is `row.box`. */
+export function switchRow(label, checked, onchange, detail) {
+  const box = h('input', { type: 'checkbox', role: 'switch', class: 'switch', checked, onchange: () => onchange?.(box.checked) });
+  const row = h('label', { class: 'item' }, h('span', { class: 'grow' }, label, detail ? h('small', null, detail) : null), box);
+  row.box = box;
+  return row;
 }

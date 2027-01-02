@@ -48,7 +48,7 @@ const input = (props = {}) => h('input', {
   autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'done', ...props,
 });
 
-const skipRow = (ctx, label, reason) => h('button', { type: 'button', class: 'link', onclick: () => ctx.drop(reason) }, label);
+const skipRow = (ctx, label, reason) => h('button', { type: 'button', class: 'link muted block', onclick: () => ctx.drop(reason) }, label);
 
 export function render(host, step, ctx) {
   clear(host);
@@ -112,7 +112,7 @@ const renderers = {
     const prompt = h('div', { class: 'prompt' }, h('div', { class: 'ask' }, data.ask));
     if (data.audio) {
       if (!canSpeak() || quiet()) return ctx.done({ counted: false });
-      prompt.append(h('button', { type: 'button', class: 'play', onclick: () => speak(data.audio) }, '🔊 Play'));
+      prompt.append(h('button', { type: 'button', class: 'play', onclick: () => speak(data.audio) }, icon('volume'), 'Play'));
       autoSpeak(data.audio);
     } else if (data.sentence) {
       prompt.append(h('div', { class: 'big' }, jp(data.sentence)), data.sub ? h('div', { class: 'en' }, data.sub) : '');
@@ -195,8 +195,8 @@ const renderers = {
       line.hidden = true;
       words.hidden = true;
       prompt.append(h('div', { class: 'row' },
-        button('🔊 Play', () => speak(text), 'ghost'),
-        button('🐢 Slower', () => speak(text, { rate: 0.6 }), 'ghost'),
+        button([icon('volume'), 'Play'], () => speak(text), 'ghost'),
+        button([icon('slow'), 'Slower'], () => speak(text, { rate: 0.6 }), 'ghost'),
         button('Show text', () => { line.hidden = false; words.hidden = false; }, 'ghost')));
       autoSpeak(text);
     }
@@ -445,7 +445,7 @@ const renderers = {
     });
     host.append(
       h('h2', null, 'Someone’s day'),
-      canSpeak() && !quiet() ? button(listen ? '🔊 Play' : '🔊 Read it to me', () => speak(whole), 'ghost') : '',
+      canSpeak() && !quiet() ? button([icon('volume'), listen ? 'Play' : 'Read it to me'], () => speak(whole), 'ghost') : '',
       show, list, listen ? skipRow(ctx, "Can't listen now", 'listen') : '', questions, reportLink('day:' + whole),
     );
     if (listen) autoSpeak(whole);
@@ -559,8 +559,8 @@ const renderers = {
     host.append(
       h('div', { class: 'prompt' }, h('div', { class: 'ask' }, 'Type what you hear'),
         h('div', { class: 'row' },
-          button('🔊 Play', () => speak(text), 'ghost'),
-          button('🐢 Slower', () => speak(text, { rate: 0.6 }), 'ghost'))),
+          button([icon('volume'), 'Play'], () => speak(text), 'ghost'),
+          button([icon('slow'), 'Slower'], () => speak(text, { rate: 0.6 }), 'ghost'))),
       form, skipRow(ctx, "Can't listen now", 'listen'), after,
     );
     autoSpeak(text);
@@ -685,7 +685,7 @@ const renderers = {
       target,
       // Without a Japanese voice there is nothing these could play.
       before: canSpeak() ? h('div', { class: 'row' },
-        button('🔊 Model', () => speak(text), 'ghost'), button('🐢 Slower', () => speak(text, { rate: 0.6 }), 'ghost')) : null,
+        button([icon('volume'), 'Model'], () => speak(text), 'ghost'), button([icon('slow'), 'Slower'], () => speak(text, { rate: 0.6 }), 'ghost')) : null,
       reveal: false,
       word: it?.type === 'word',
     });
@@ -794,7 +794,7 @@ const renderers = {
     host.append(
       h('p', { class: 'ask center' }, 'Which did you hear?'),
       step.first ? h('p', { class: 'hint' }, group.tip) : '',
-      button('🔊 Play again', () => speak(heard), 'ghost'),
+      button([icon('volume'), 'Play again'], () => speak(heard), 'ghost'),
       options, after,
       skipRow(ctx, "Can't listen now", 'listen'));
     autoSpeak(heard);
@@ -888,7 +888,7 @@ function tally(ctx, step, data, skill, correct, grade) {
 /** What a real-life task shows: something to hear, a line, a sign or a board. */
 function prompt(step) {
   return [
-    step.say ? button('🔊 Play again', () => speak(step.say), 'ghost') : '',
+    step.say ? button([icon('volume'), 'Play again'], () => speak(step.say), 'ghost') : '',
     step.big ? h('div', { class: 'big center' + (plain(step.big).length > 8 ? ' long' : '') }, jp(step.big, { ruby: 'always' })) : '',
     step.sign ? h('div', { class: 'signboard' }, jp(step.sign)) : '',
     step.hint ? h('details', { class: 'pattern-hint' }, h('summary', null, 'How dates are said'), h('p', null, step.hint)) : '',
@@ -968,9 +968,10 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, wor
   };
 
   const checking = () => !ears && canRecognise() && state.prefs().recognise;
-  const live = () => { mic.textContent = '⏹ Stop'; mic.classList.add('live'); };
+  const label = (name, text) => clear(mic).append(icon(name), text);
+  const live = () => { label('stop', 'Stop'); mic.classList.add('live'); };
 
-  const mic = button('🎙 Record', async () => {
+  const mic = button([icon('talk'), 'Record'], async () => {
     if (recording || listening) return finish();
     waited = Date.now() - opened;
     if (checking() && state.prefs().recogniseAlone) {
@@ -995,7 +996,7 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, wor
     const rec = recording;
     recording = null;
     mic.disabled = true;
-    mic.textContent = '🎙 Record';
+    label('talk', 'Record');
     mic.classList.remove('live');
     const result = rec ? await rec.stop() : null;
     const tried = !!listening;
@@ -1164,10 +1165,18 @@ function showAi(out, reply) {
 }
 
 function reportLink(target) {
-  return h('button', {
-    type: 'button', class: 'link small', onclick: () => {
-      const text = globalThis.prompt('What looks wrong here?');
-      if (text?.trim()) { report('content', { target, text: text.trim() }); toast('Thank you, noted.'); }
+  const box = h('div', { class: 'reportbox' });
+  const ask = h('button', {
+    type: 'button', class: 'link muted block', onclick: () => {
+      const text = h('textarea', { class: 'answer', rows: 2, maxlength: 500, 'aria-label': 'What looks wrong here?', placeholder: 'What looks wrong here?' });
+      clear(box).append(text, button('Send', () => {
+        if (!text.value.trim()) { clear(box).append(ask); return; }
+        report('content', { target, text: text.value.trim() });
+        clear(box).append(h('p', { class: 'note center' }, 'Thank you, noted.'));
+      }, 'ghost'));
+      text.focus();
     },
   }, 'Report a mistake');
+  box.append(ask);
+  return box;
 }

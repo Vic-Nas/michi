@@ -36,6 +36,11 @@ const ICONS = {
   play: '<path d="M8 5l11 7-11 7z"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',
   prev: '<path d="M15 5l-7 7 7 7"/>',
+  gear: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>',
+  volume: '<path d="M4 9h4l5-4v14l-5-4H4zM16.500 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
+  slow: '<path d="M4 9h4l5-4v14l-5-4H4zM17 10a3 3 0 0 1 0 4"/>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
+  tick: '<path d="M5 12.500l4.500 4.500L19 7"/>',
   next: '<path d="M9 5l7 7-7 7"/>',
 };
 

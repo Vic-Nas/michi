@@ -5,7 +5,8 @@ import * as q from '../ex/questions.js';
 import * as sentences from '../sentences.js';
 import * as srs from '../srs.js';
 import { createPlacement, apply } from '../placement.js';
-import { jp, button, autoplay, goalChips, restoreCopy } from '../ui.js';
+import { jp, button, autoplay, goalChips, googleButton, topbar } from '../ui.js';
+import { icon } from '../art.js';
 import { PACES } from '../director.js';
 import { speak } from '../audio.js';
 import { course } from '../content.js';
@@ -36,29 +37,28 @@ export function show(root, { go, param }) {
     const safari = /iphone|ipad|ipod/i.test(ua) && !navigator.standalone && !inApp;
     const google = cloud.configured() && !inApp;
     page(
-      h('div', { class: 'logo', lang: 'ja' }, '道'),
-      h('h1', null, 'Michi'),
-      h('p', null, 'Japanese from the very first sound to reading, listening, speaking and writing, in sittings as short or long as you like.'),
-      inApp ? h('p', { class: 'card', role: 'alert' }, 'You are inside another app’s browser. Open this page in Safari or Chrome: signing in does not work here, and progress could be lost.') : null,
-      safari ? h('p', { class: 'card' }, 'On an iPhone, first tap Share, then “Add to Home Screen”, and start from there. Without an account, what you do in Safari does not move over.') : null,
-      google ? button('Continue with Google', () => cloud.signIn().catch(err => toast(err.message))) : null,
-      button(google ? 'Try without an account' : 'Start', why, google ? 'ghost' : 'primary'),
-      h('p', { class: 'note' }, 'Free. Without an account, progress stays in this browser only.'),
-      ...restoreCopy(() => { if (state.profile()?.onboarded) go('today'); }, 'link'),
-      h('button', { type: 'button', class: 'link', onclick: () => go('about') }, 'Privacy'),
+      h('div', { class: 'welcome' },
+        h('div', { class: 'hero-mark' },
+          h('div', { class: 'logo', lang: 'ja' }, '道'),
+          h('h1', null, 'Michi'),
+          h('p', null, 'Japanese from your very first sound to reading, listening, speaking and writing.')),
+        h('div', { class: 'foot' },
+          inApp ? h('p', { class: 'banner', role: 'alert' }, 'You are inside another app’s browser. Open this page in Safari or Chrome: signing in does not work here, and progress could be lost.') : null,
+          safari ? h('p', { class: 'banner' }, 'On an iPhone, first tap Share, then “Add to Home Screen”, and start from there. Without an account, what you do in Safari does not move over.') : null,
+          google ? googleButton(() => cloud.signIn().catch(err => toast(err.message))) : null,
+          button(google ? 'Try without an account' : 'Start', why, google ? 'text' : 'primary'),
+          h('p', { class: 'legal' }, 'Free · ', h('a', { href: '#about' }, 'Privacy')))),
     );
   }
-
-  const back = to => h('button', { type: 'button', class: 'link', onclick: to }, '← Back');
 
   function why() {
     front = false;
     page(
-      back(welcome),
+      topbar('', welcome),
       h('h2', null, 'What is Japanese for, to you?'),
       h('p', null, 'Pick any that fit. It shapes what you are offered, and you can change it later.'),
       goalChips(() => state.prefs().goals, goals => { state.setPrefs({ goals }); why(); }),
-      button('Next', time),
+      button('Next', time, 'primary dock'),
     );
   }
 
@@ -86,17 +86,17 @@ export function show(root, { go, param }) {
     };
     paint();
     page(
-      back(why),
+      topbar('', why),
       h('h2', null, 'How much time, and when?'),
       h('p', null, 'A goal, not a contract. You can stop any time and pick up at the same question.'),
       chips, h('p', null, 'On these days:'), week, h('p', null, 'New things arrive at a pace that is:'), paces,
-      button('Next', () => { state.setPrefs({ minutes: days.map(on => (on ? minutes : 0)), pace }); level(); }),
+      button('Next', () => { state.setPrefs({ minutes: days.map(on => (on ? minutes : 0)), pace }); level(); }, 'primary dock'),
     );
   }
 
   function level() {
     page(
-      back(time),
+      topbar('', time),
       h('h2', null, 'Where are you now?'),
       button('I am new to Japanese', finish),
       button('I know some already', () => { state.setProfile({ knewSome: true }); test(); }, 'ghost'),
@@ -115,10 +115,10 @@ export function show(root, { go, param }) {
         h('div', { class: 'tag' }, 'Finding your level'),
         h('div', { class: 'prompt' },
           h('div', { class: 'ask' }, data.ask),
-          data.audio ? button('🔊 Play', () => speak(data.audio), 'ghost') : h('div', { class: 'big' }, jp(data.sentence ?? data.big, { ruby: 'never' }))),
+          data.audio ? button([icon('volume'), 'Play'], () => speak(data.audio), 'ghost') : h('div', { class: 'big' }, jp(data.sentence ?? data.big, { ruby: 'never' }))),
         h('div', { class: 'options' }, data.options.map(o => h('button', { type: 'button', class: 'option', onclick: () => choose(o.correct) }, jp(o.label, { ruby: 'never' })))),
         button('I don’t know', () => choose(false), 'ghost'),
-        button('Stop the test here', () => { placement.stop(); result(); }, 'ghost'),
+        button('Stop the test here', () => { placement.stop(); result(); }, 'text'),
       );
       if (data.audio) autoplay(data.audio);
     };

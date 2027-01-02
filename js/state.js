@@ -314,16 +314,8 @@ const stable = v => (Array.isArray(v) ? v.map(stable) : v && typeof v === 'objec
   ? Object.fromEntries(Object.keys(v).sort().map(k => [k, stable(v[k])])) : v);
 export const same = (a, b) => JSON.stringify(stable(a)) === JSON.stringify(stable(b));
 
+/** Everything kept on this device, in one object. */
 export const exportAll = () => ({ app: 'michi', version: 1, at: Date.now(), docs: Object.fromEntries(docs) });
-
-export function importAll(backup) {
-  if (backup?.app !== 'michi' || typeof backup.docs !== 'object') throw new Error('Not a Michi backup file');
-  for (const [id, value] of Object.entries(backup.docs)) {
-    // Restoring is a choice to have the saved settings back, even if this phone's are newer.
-    if (id === 'profile') save(id, { ...docs.get(id), ...value, u: Date.now() });
-    else save(id, merge(id, docs.get(id), value));
-  }
-}
 
 /** Replace a document outright, without merging, as when an account's own settings take over. */
 export const adopt = (id, value) => save(id, value, { quiet: true });

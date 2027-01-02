@@ -10,7 +10,7 @@ import { studySteps } from '../planner.js';
 import * as dict from '../dict.js';
 import { item as itemById } from '../content.js';
 import { plain } from '../kana.js';
-import { jp, sayButton, button } from '../ui.js';
+import { jp, sayButton, button, topbar } from '../ui.js';
 
 const LIMIT = 1500;
 const saved = () => state.getDoc('texts')?.list ?? [];
@@ -41,8 +41,7 @@ export function show(root, { go }) {
   };
 
   clear(root).append(h('div', null,
-    h('button', { type: 'button', class: 'link', onclick: () => go('library') }, '← Library'),
-    h('h1', null, 'Your own text'),
+    topbar('Your own text', () => go('library')),
     h('p', null, 'A line from a show, a song, a game or a message. Tap any word to see what it is.'),
     box, button('Read it', read), out, older));
   if (current) dict.loadCommon().then(() => render(out, current, go));

@@ -50,7 +50,8 @@ function render() {
   if (!ROUTES[route]) route = 'today';
   if (!state.profile()?.onboarded && route !== 'about' && route !== 'off') route = 'welcome';
   param = param ? decodeURIComponent(param) : undefined;
-  const chromeless = route === 'sitting' || route === 'welcome' || route === 'off';
+  // The tabs lead into the course, so they only show to someone who has started it.
+  const chromeless = !state.profile()?.onboarded || route === 'sitting' || route === 'welcome' || route === 'off';
   nav.hidden = chromeless;
   for (const a of nav.children) {
     const parent = { unit: 'course', text: 'library', about: 'progress', settings: 'progress' };

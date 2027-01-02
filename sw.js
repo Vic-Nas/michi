@@ -1,7 +1,7 @@
 // Offline support. Online, the network always wins, so updates arrive at once; the copy kept
 // here is used when the network is missing or slow.
 
-const CACHE = 'michi-v19';
+const CACHE = 'michi-v20';
 // The speech model and what runs it (js/hear.js): large, and unchanged by updates.
 const VOICE = 'michi-voice';
 const RUNTIME = /cdn\.jsdelivr\.net\/npm\/onnxruntime-web@/;

@@ -1,7 +1,7 @@
 // The screen side of the sound check (js/hear.js): the offer to download it, and what it found.
 
 import { h, clear } from '../util.js';
-import { button } from '../ui.js';
+import { button, switchRow } from '../ui.js';
 import * as hear from '../hear.js';
 
 const ASKED = 'michi.hearAsked';
@@ -41,25 +41,25 @@ export function found({ beats, notes }) {
 
 /** The switch in Settings: on downloads the model, off deletes it. */
 export function setting() {
-  const detail = h('small', null, `On this phone, after a ${hear.SIZE} MB download. Your voice goes nowhere.`);
-  const box = h('input', { type: 'checkbox', disabled: true });
-  hear.installed().then(yes => { box.checked = yes && !hear.crashed(); box.disabled = !hear.canHear(); });
-  box.addEventListener('change', async () => {
+  const detail = h('span', null, `On this phone, after a ${hear.SIZE} MB download. Your voice goes nowhere.`);
+  const row = switchRow('Check every sound I say', false, async on => {
     box.disabled = true;
     answered();
     try {
-      if (box.checked) {
+      if (on) {
         hear.forgive();
         await hear.load((got, total) => { clear(detail).append(progress(got, total)); });
-      }
-      else await hear.remove();
-      detail.textContent = box.checked ? 'Ready.' : 'Removed.';
+      } else await hear.remove();
+      detail.textContent = on ? 'Ready.' : 'Removed.';
     } catch (err) {
       console.warn('Sound check', err);
       box.checked = false;
       detail.textContent = 'It could not be set up on this phone.';
     }
     box.disabled = false;
-  });
-  return h('label', { class: 'toggle' }, box, h('span', null, 'Check every sound I say', detail));
+  }, detail);
+  const box = row.box;
+  box.disabled = true;
+  hear.installed().then(yes => { box.checked = yes && !hear.crashed(); box.disabled = !hear.canHear(); });
+  return row;
 }
