@@ -23,6 +23,8 @@ let timer = null;
 let syncing = null;
 let sending = null;
 let summarised = 0;
+let studied = ''; // the last study day the server knows of
+let ready = ''; // the account whose saved progress has been fetched at least once
 const watchers = new Set();
 // The owner page signs in without syncing, so it never touches anyone's progress.
 let learner = true;
@@ -39,6 +41,7 @@ export async function wasSignedIn() {
 }
 
 /** Give up waiting, not working: a write made offline or over quota may never answer. */
+const GIVE_UP = 15000;
 const within = (promise, ms) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error('Timed out')), ms))]);
 export const currentUser = () => user;
 export const handles = () => (fb ? { app: fb.app } : null);
@@ -132,7 +135,8 @@ export async function finishSignIn() {
   const { pending, token, error } = answer;
   if (error) throw new Error(error === 'access_denied' ? 'Sign-in was cancelled' : `Google refused the sign-in (${error})`);
   // Only an answer to a question this device asked is accepted.
-  if (!pending || pending.state !== answer.state || claims(token).nonce !== pending.nonce) throw new Error('That sign-in expired. Please try again.');
+  if (!pending) throw new Error('Google answered in another window than the one that asked. Go back to Michi where you started and try again.');
+  if (pending.state !== answer.state || claims(token).nonce !== pending.nonce) throw new Error('That sign-in expired. Please try again.');
   if (!(await start())) throw new Error('Sign-in is not available right now');
   const credential = fb.A.GoogleAuthProvider.credential(token);
   try {
@@ -171,8 +175,9 @@ async function pull() {
   const key = 'pulled:' + user.uid;
   // With nothing on the phone, everything is wanted, whatever was fetched before.
   const since = state.docIds().some(id => id !== 'session') ? (await db.get(key)) ?? 0 : 0;
-  const { collection, query, where, getDocs, Timestamp } = fb.F;
-  const snap = await getDocs(query(collection(fb.store, 'users', user.uid, 'data'), where('at', '>', Timestamp.fromMillis(since))));
+  const { collection, query, where, getDocsFromServer, Timestamp } = fb.F;
+  // From the server or not at all: an empty answer while offline would look like a new account.
+  const snap = await getDocsFromServer(query(collection(fb.store, 'users', user.uid, 'data'), where('at', '>', Timestamp.fromMillis(since))));
   let latest = since;
   const got = new Map();
   snap.forEach(d => {
@@ -210,9 +215,10 @@ export function sync() {
       if (state.mergeIn(id, theirs)) state.touch(id);
     }
     await done();
+    ready = user.uid;
     before.filter(id => !got.has(id)).forEach(state.touch);
     await honourOptOut();
-    await flush();
+    await send();
     // Written on every opening, so the owner page knows who signed up before they practise.
     if (!status.lastSync) await writeSummary();
     status.lastSync = Date.now();
@@ -225,14 +231,30 @@ export function sync() {
  * Send what changed. Each document is read, merged with the local copy and written in one step,
  * so that a second phone or window never has its work replaced.
  */
-function flush() {
+function send() {
   if (!user || !learner) return Promise.resolve();
   sending ??= (async () => {
-    const list = state.unsentDocs();
-    if (!list.length) return;
     const { runTransaction, serverTimestamp } = fb.F;
+    let refused = null;
+    const list = state.unsentDocs();
     for (const [id, rev] of list) {
       if (!state.getDoc(id)) { state.sent(id, rev); continue; }
+      try {
+        await sendOne(id, rev);
+      } catch (err) {
+        // One document the database will not take must not hold up the others.
+        if (!['permission-denied', 'invalid-argument'].includes(err?.code)) throw err;
+        refused ??= err;
+      }
+    }
+    // The small record changes little within a sitting, and every write counts on the free plan.
+    // The first practice of a day goes at once: a reminder may be due within the hour.
+    if ((list.length && Date.now() - summarised > FLUSH_MS) || lastStudyDay() !== studied) await writeSummary();
+    if (refused) throw refused;
+    status.lastSync = Date.now();
+    status.error = '';
+
+    async function sendOne(id, rev) {
       const merged = await runTransaction(fb.store, async tx => {
         const at = ref('users', user.uid, 'data', id);
         const snap = await tx.get(at);
@@ -245,13 +267,12 @@ function flush() {
       state.mergeIn(id, merged);
       state.sent(id, rev);
     }
-    // The small record changes little within a sitting, and every write counts on the free plan.
-    if (Date.now() - summarised > FLUSH_MS) await writeSummary();
-    status.lastSync = Date.now();
-    status.error = '';
   })().finally(() => { sending = null; });
   return sending;
 }
+
+/** Send, but never before this account's saved progress has been seen: a new phone would replace its settings. */
+const flush = () => (user && ready !== user.uid ? sync() : send());
 
 /** Reminders switched off from the link in an email are switched off in the app too. */
 async function honourOptOut() {
@@ -267,13 +288,14 @@ export function setReminder(patch) {
   if (!state.profile()?.optToken) state.setProfile({ optToken: crypto.randomUUID().replace(/-/g, '') });
   state.setPrefs({ reminder: { ...state.prefs().reminder, ...patch } });
   summarised = 0;
-  later();
+  // At once: the question comes at the end of a sitting, just before the app is closed.
+  flush().catch(noteError);
 }
 
 /** The link in an email: code is "account.secret". */
 export async function stopEmails(code) {
   const [uid, token] = String(code).split('.');
-  if (!uid || !token || !(await start({ learner: false }))) return false;
+  if (!uid || !token || !(await start())) return false;
   try {
     await within(fb.F.setDoc(ref('optout', uid), { token, at: fb.F.serverTimestamp() }), 10000);
     return true;
@@ -284,9 +306,13 @@ export async function stopEmails(code) {
 }
 
 async function writeSummary() {
-  await fb.F.setDoc(ref('users', user.uid), summary());
+  const record = summary();
+  await fb.F.setDoc(ref('users', user.uid), record);
   summarised = Date.now();
+  studied = record.lastStudyDay;
 }
+
+const lastStudyDay = () => state.days().filter(([, t]) => t.n > 0).at(-1)?.[0] ?? '';
 
 /** One small record per learner, for the owner page and the reminder emails. */
 function summary() {
@@ -302,7 +328,7 @@ function summary() {
     email: String(user.email ?? '').slice(0, 200),
     createdAt: profile.createdAt ?? (Date.parse(user.metadata?.creationTime ?? '') || Date.now()),
     lastActive: Date.now(),
-    lastStudyDay: days.filter(([, t]) => t.n > 0).at(-1)?.[0] ?? '',
+    lastStudyDay: lastStudyDay(),
     minutes7: Math.round(days.filter(([k]) => k >= since).reduce((s, [, t]) => s + t.ms, 0) / 60000),
     minutesTotal: Math.round(days.reduce((s, [, t]) => s + t.ms, 0) / 60000),
     activeDays: days.length,
@@ -368,12 +394,12 @@ export async function getConfig() {
 
 /** Shared daily counters, so the free AI quota is not spent by one busy afternoon. */
 export async function usage(name) {
-  const snap = await fb.F.getDoc(ref('usage', name));
+  const snap = await within(fb.F.getDoc(ref('usage', name)), 8000);
   return snap.exists() ? snap.data().n : 0;
 }
 export async function count(name) {
   const { setDoc, increment } = fb.F;
-  await setDoc(ref('usage', name), { n: increment(1) }, { merge: true });
+  await within(setDoc(ref('usage', name), { n: increment(1) }, { merge: true }), 8000);
 }
 
 /** Deleting an account needs a fresh sign-in, so this goes to Google first and finishes on return. */
@@ -382,14 +408,16 @@ export const deleteAccount = () => signIn('delete');
 /** Remove everything stored about this learner on the server, then the account itself. */
 async function removeEverything(credential) {
   if (!user) throw new Error('Not signed in');
-  const { collection, query, where, getDocs, deleteDoc } = fb.F;
+  const { collection, query, where, getDocsFromServer, deleteDoc } = fb.F;
+  const soon = promise => within(promise, GIVE_UP);
   await fb.A.reauthenticateWithCredential(user, credential);
   clearTimeout(timer);
-  const data = await getDocs(collection(fb.store, 'users', user.uid, 'data'));
-  const events = await getDocs(query(collection(fb.store, 'events'), where('uid', '==', user.uid)));
-  for (const d of [...data.docs, ...events.docs]) await deleteDoc(d.ref);
-  await deleteDoc(ref('optout', user.uid)).catch(noteError);
-  await deleteDoc(ref('users', user.uid));
+  // Listed by the server, never from this phone's copy, so that nothing is left behind unseen.
+  const data = await soon(getDocsFromServer(collection(fb.store, 'users', user.uid, 'data')));
+  const events = await soon(getDocsFromServer(query(collection(fb.store, 'events'), where('uid', '==', user.uid))));
+  for (const d of [...data.docs, ...events.docs]) await soon(deleteDoc(d.ref));
+  await soon(deleteDoc(ref('optout', user.uid))).catch(noteError);
+  await soon(deleteDoc(ref('users', user.uid)));
   await fb.A.deleteUser(user);
   await db.set(SIGNED, false);
   await state.wipe();

@@ -56,7 +56,8 @@ The app does not build a sitting in advance. After each activity of two to five 
 chooses the next one from what is possible now, weighing time left, what is about to be
 forgotten, the balance between taking in, producing, studying and speed, what you did last, how
 you are doing right now, your goals and your taste. It offers the choice with its reason, and
-alternatives. You can always take something else.
+alternatives. You can always take something else. A short sitting is balanced with the ones
+before it, so five minutes a day still brings speaking, writing and stories round.
 
 | Activity | What you do | Load |
 |---|---|---|
@@ -79,6 +80,7 @@ alternatives. You can always take something else.
 |---|---|
 | Success falling below 70% | Easier ways of asking, no new items |
 | Success above 92% | Harder ways of asking, new items sooner |
+| Nearly all right and answered at once | A look ahead, skipping what is shown to be known. One that finds nothing makes the next wait twice as long |
 | An item missed | Asked once more a few questions later |
 | Same confusion repeatedly | A contrast drill is queued |
 | An activity skipped repeatedly | Offered less often, never forced |
@@ -128,7 +130,7 @@ Asked in a short setup, changeable any time, and partly learned from use:
 - **Why Japanese:** shows and anime, reading, travel, talking, writing. Steers activities.
 - **Time:** minutes per weekday, and when you usually study.
 - **Experience:** new, or a placement check.
-- **First language:** French gets its own ear training and pronunciation notes.
+- **First language:** asked after the first sitting. French gets its own ear training.
 - **Pace:** gentle, steady, brisk.
 - **Right now:** no sound, no speaking, no handwriting, one tap from the home screen.
 - **Comfort:** readings above kanji, roman letters, text size, theme, sound effects, vibration.
@@ -137,7 +139,7 @@ Asked in a short setup, changeable any time, and partly learned from use:
 
 Vowel length (おばさん / おばあさん) and doubled consonants (きて / きって) carry meaning in
 Japanese, and French has neither contrast, so they are drilled first and checked against your
-results. Pitch is shown as a line above words once pitch data is added. Notes compare う, the
+results. Notes compare う, the
 tapped r and ん with their nearest French sounds.
 
 ## 9. Interface
@@ -163,10 +165,13 @@ voice the learner is, and the paid scoring services need a secret key, which a f
 cannot hold. Without the model, the phone's recognition and the learner's own ear do the job.
 For single words the pitch is drawn against the dictionary's melody, as advice only.
 
-What was measured, in a desktop browser, not yet on a phone: 16 recordings by five native
-speakers came through with every sound right and another line was rejected, each of a dozen
-slips planted in the expected line was named, and 11 of 12 words cut from those sentences
-matched their melody.
+What was measured, in a desktop browser, not yet on a phone. The rules were first adjusted on 16
+recordings, so they were then tried on 45 others, by four native speakers, that had never been
+used: 40 came through with nothing flagged, and 6 of their 584 beats (1%) were flagged wrongly.
+With slips planted in the expected line, 687 of 692 were caught: wrong sounds, a missed or added
+っ or ん, vowels too long or too short. These are native voices with slips made on paper. How it
+does with learners' voices is not known yet, and the melody check has only been tried on a
+handful of words.
 
 ## 11. AI, accounts and owner
 
@@ -195,4 +200,11 @@ Each part ends in a working app.
   judges that better.
 - Voices are the phone's own, and their quality varies.
 - Later stages come from open data and are less polished than the first three.
+- There is no certificate. Nobody watches who is answering, so a diploma from an app proves
+  nothing to an employer or a school, and a pretty one would pretend otherwise. What does count is
+  the JLPT, and the stages are named after its levels so that it is clear which to sit. It tests
+  no speaking or writing.
+- In the first months about six questions in ten are still "pick one of four", because that is how
+  new things are first asked. Typing, building, writing and speaking take over as words settle.
+- The course has been checked for mistakes by program and by AI, not by a native proofreader.
 - Anime itself cannot be shipped. Your own text is the bridge to it.

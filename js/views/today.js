@@ -1,4 +1,4 @@
-import { h, clear, dayKey, fmtMinutes, DAY, toast } from '../util.js';
+import { h, clear, dayKey, fmtMinutes, DAY } from '../util.js';
 import * as state from '../state.js';
 import * as srs from '../srs.js';
 import * as session from '../session.js';
@@ -6,7 +6,7 @@ import * as cloud from '../cloud.js';
 import * as db from '../db.js';
 import * as sentences from '../sentences.js';
 import { gapDays } from '../planner.js';
-import { button, sayButton, googleButton } from '../ui.js';
+import { button, sayButton } from '../ui.js';
 import { scene, stageScene, portrait } from '../art.js';
 import { canSpeak } from '../audio.js';
 import { course } from '../content.js';
@@ -83,8 +83,8 @@ export function show(root, { go, app }) {
     stat(fmtMinutes(today.ms), 'today'),
     // Until there is a sentence to boast of, count what has been met.
     readable ? stat(String(readable), readable === 1 ? 'sentence to read' : 'sentences to read')
-      : stat(String([...course.items.values()].filter(srs.introduced).length), 'words met'),
-    stat(`${weekDays()} / 7`, 'days this week'),
+      : stat(String([...course.items.values()].filter(srs.introduced).length), 'things met'),
+    stat(String(weekDays()), 'of the last 7 days'),
   ));
 
   if (unit) {
@@ -102,12 +102,7 @@ export function show(root, { go, app }) {
 
   const extras = h('div');
   main.append(extras);
-  if (cloud.configured() && !cloud.currentUser() && srs.skillSummary() && Object.keys(srs.skillSummary()).length) {
-    extras.append(h('div', { class: 'card' },
-      h('p', null, 'Your progress is only on this phone. Sign in to keep it safe and use it anywhere.'),
-      googleButton(() => cloud.signIn().catch(err => toast(err.message)))));
-  }
-  if (cloud.currentUser() && (today.n > 0 || srs.due().old.length)) keepCard(extras);
+  if (state.days().length) keepCard(extras);
   if (!canSpeak() && !prefs.silent) {
     extras.append(h('div', { class: 'card' },
       h('p', null, 'This device has no Japanese voice yet, so listening is left out for now.'),
@@ -119,8 +114,12 @@ export function show(root, { go, app }) {
   db.get('seen-ios-hint').then(seen => {
     const ios = /iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone;
     if (!ios || seen) return;
+    // The Home Screen app keeps its own storage: without an account it would start from nothing.
+    const safe = !!cloud.currentUser();
+    if (!safe && state.days().length) return;
     const card = h('div', { class: 'card' },
-      h('p', null, 'To open Michi like an app: tap the Share button, then “Add to Home Screen”.'),
+      h('p', null, 'To open Michi like an app: tap the Share button, then “Add to Home Screen”.',
+        safe ? ' Sign in there too, and your progress is waiting.' : ''),
       button('OK', () => { db.set('seen-ios-hint', true); card.remove(); }, 'text'));
     extras.append(card);
   });

@@ -1,7 +1,8 @@
 # [Michi (道)](https://vic-nas.github.io/michi/)
 
 A free Japanese course for your phone, from the first sound to advanced reading, listening,
-speaking and writing. [Open it](https://vic-nas.github.io/michi/), choose how much time you have, and start.
+speaking and writing. [Open it](https://vic-nas.github.io/michi/), tap Start, and
+you are learning a minute later.
 
 - Picks what comes next from what you are forgetting and what you want Japanese for.
 - Teaches kana, words, kanji and grammar to about the top exam level, then carries on from a

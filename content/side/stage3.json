@@ -39,7 +39,7 @@
   ["Mao", "おばあちゃん、コロが　{何|なん}でも　{手伝|てつだ}ってくれるよ。", "Grandma, Koro will help you with everything."],
   ["Grandma", "{料理|りょうり}も　できるの？", "Can it cook too?"],
   ["Koro", "はい。{作|つく}ってみます。", "Yes. I will try."],
-  ["Narrator", "{一時間|いちじかん}あと。{台所|だいどころ}から　{黒|くろ}い　{煙|けむり}が　{出|で}てきた。", "An hour later, black smoke came out of the kitchen."],
+  ["Narrator", "{一時間後|いちじかんご}。{台所|だいどころ}から　{黒|くろ}い　{煙|けむり}が　{出|で}てきた。", "An hour later, black smoke came out of the kitchen."],
   ["Koro", "{卵|たまご}を　{焼|や}きすぎてしまいました。", "I have badly overcooked the eggs."],
   ["Grandma", "しょうがないね。わたしが　{教|おし}えてあげる。", "Well, never mind. I'll teach you."],
   ["Narrator", "それから　{毎日|まいにち}、コロは　おばあちゃんに　{料理|りょうり}を　{教|おし}えてもらった。", "From then on, Koro had cooking lessons from Grandma every day."],
@@ -126,7 +126,7 @@
   ["Yamamoto", "「おじいちゃん、{読|よ}んで」と　{言|い}われたら、{読|よ}んであげたいんです。", "If I'm asked, \"Grandpa, read to me\", I want to be able to."],
   ["Narrator", "アヤは　しばらく　{何|なに}も　{言|い}えなかった。", "For a while Aya couldn't say anything."],
   ["Aya", "{山本|やまもと}さん、{毎週|まいしゅう}{水曜日|すいようび}に　いっしょに　{読|よ}みませんか。", "Mr Yamamoto, shall we read together every Wednesday?"],
-  ["Narrator", "{一|いっ}か{月|げつ}あと。{図書館|としょかん}の　{子|こ}どもの　{部屋|へや}から　{大|おお}きな　{声|こえ}が　した。", "A month later, a loud voice came from the children's room."],
+  ["Narrator", "{一|いっ}か{月後|げつご}。{図書館|としょかん}の　{子|こ}どもの　{部屋|へや}から　{大|おお}きな　{声|こえ}が　した。", "A month later, a loud voice came from the children's room."],
   ["Yamamoto", "「そして、くじらは　{海|うみ}へ　{帰|かえ}りました。」", "\"And so the whale went home to the sea.\""],
   ["Child", "おじいちゃん、もう{一回|いっかい}！", "Again, Grandpa!"]
  ], "questions": [

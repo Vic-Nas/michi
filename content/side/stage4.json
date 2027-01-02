@@ -66,7 +66,7 @@
   ["Aoi", "{止|と}めたいですか。", "Do you want to stop it?"],
   ["Watchmaker", "いや。", "No."],
   ["Watchmaker", "{実|じつ}は、{娘|むすめ}が{去年|きょねん}、{東京|とうきょう}へ{行|い}ったんだ。けんかをしたままね。", "The truth is, my daughter went to Tokyo last year. After a quarrel."],
-  ["Narrator", "{時計屋|とけいや}は{時計|とけい}の{針|はり}を、{三百六十五回|さんびゃくろくじゅうごかい}、ゆっくりと{前|まえ}に{戻|もど}しました。", "Slowly the watchmaker wound the hands on, three hundred and sixty-five turns."],
+  ["Narrator", "{時計屋|とけいや}は{時計|とけい}の{針|はり}を、{三百六十五回|さんびゃくろくじゅうごかい}、ゆっくりと{前|まえ}に{回|まわ}しました。", "Slowly the watchmaker wound the hands on, three hundred and sixty-five turns."],
   ["Watchmaker", "それから、{電話|でんわ}をかけるよ。{待|ま}っているだけでは、{母|かあ}さんと{同|おな}じだからね。", "And then I'll phone her. If I only wait, I'm no different from my mother."]
  ], "questions": [
   ["What is odd about the clock?", "It runs backwards but keeps perfect time", ["It strikes at midnight only", "It has no hands"]],

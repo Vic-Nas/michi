@@ -30,7 +30,8 @@ const flowers = many('はな', 'flowers');
 const sweets = many('お菓子', 'sweets');
 const salad = much('サラダ', 'salad');
 const sandwich = N('サンドイッチ', 'a sandwich');
-const cake = N('ケーキ', 'a cake', { gen: 'cake', mass: 'much' });
+const cake = N('ケーキ', 'cake', { gen: 'cake', mass: 'much' });
+const wholeCake = N('ケーキ', 'a cake', { gen: 'cakes' });
 const bread = much('パン', 'bread');
 const curry = much('カレー', 'curry');
 
@@ -82,15 +83,15 @@ export const NOUNS = {
   welcomable: [N('客', 'the guests', { gen: 'guests' }), friend, mother, father],
   words: [N('言葉', 'the words', { gen: 'words' }), N('歌|うた', 'the song', { gen: 'songs' }), N('なまえ', 'the name', { gen: 'names' }), N('漢字', 'the kanji', { gen: 'kanji' }), N('番号', 'the number', { gen: 'numbers' }), N('住所', 'the address', { gen: 'addresses' }), N('意味', 'the meaning', { gen: 'meanings' })],
   taxi: [N('タクシー', 'a taxi')],
-  dish: [N('料理', 'a meal'), curry, salad, sandwich, N('お弁当', 'a packed lunch', { gen: 'packed lunches' }), sweets, cake, much('すし', 'sushi'), much('てんぷら', 'tempura'), W('朝ご飯', 'breakfast', { meal: 'morning' }), W('晩ご飯', 'dinner', { meal: 'evening' })],
-  baked: [bread, cake],
+  dish: [N('料理', 'a meal'), curry, salad, sandwich, N('お弁当', 'a packed lunch', { gen: 'packed lunches' }), sweets, wholeCake, much('すし', 'sushi'), much('てんぷら', 'tempura'), W('朝ご飯', 'breakfast', { meal: 'morning' }), W('晩ご飯', 'dinner', { meal: 'evening' })],
+  baked: [bread, wholeCake],
   washable: [many('お皿', 'the dishes', { gen: 'dishes' }), many('服', 'the clothes', { gen: 'clothes' }), N('くるま|車', 'the car', { gen: 'cars' }), many('靴下', 'the socks', { gen: 'socks' }), many('タオル', 'the towels', { gen: 'towels' }), mine('髪', 'hair')],
   tidyable: [mine('部屋', 'room'), N('机', 'the desk', { gen: 'desks' }), N('本棚', 'the bookshelf', { gen: 'bookshelves' }), N('台所', 'the kitchen'), N('引き出し', 'the drawer', { gen: 'drawers' })],
   polishable: [mine('くつ', 'shoes'), N('鏡', 'the mirror', { gen: 'mirrors' })],
   fixable: [N('自転車|じてんしゃ', 'the bicycle', { gen: 'bicycles' }), N('時計', 'the clock', { gen: 'clocks' }), N('テレビ', 'the TV', { gen: 'TVs' }), N('机', 'the desk', { gen: 'desks' }), N('くるま|車', 'the car', { gen: 'cars' }), N('おもちゃ', 'the toy', { gen: 'toys' })],
   lookup: [N('意味', 'the meaning', { gen: 'meanings' }), N('言葉', 'the word', { gen: 'words' }), N('番号', 'the number', { gen: 'numbers' }), N('住所', 'the address', { gen: 'addresses' }), N('歴史', 'the history', { gen: 'history' }), N('原因', 'the cause', { gen: 'causes' })],
   collectable: [many('きって', 'stamps'), many('石', 'stones'), many('絵', 'pictures'), many('人形', 'dolls'), many('葉書', 'postcards')],
-  choosable: [present, souvenir, clothes, book, cake, flowers],
+  choosable: [present, souvenir, clothes, book, wholeCake, flowers],
   borrowable: [book, dictionary, umbrella, N('自転車|じてんしゃ', 'a bicycle'), camera, N('漫画', 'a comic'), N('小説', 'a novel')],
   handover: [N('てがみ', 'the letter', { gen: 'letters' }), documents, N('プレゼント', 'the present', { gen: 'presents' }), N('切符|きっぷ', 'the ticket', { gen: 'tickets' })],
   carryable: [N('荷物', 'the luggage', { gen: 'luggage' }), N('箱', 'the box', { gen: 'boxes' }), many('いす|椅子', 'the chairs', { gen: 'chairs' }), N('机', 'the desk', { gen: 'desks' })],
@@ -98,7 +99,7 @@ export const NOUNS = {
   sendable: [letter, postcard, N('荷物', 'a parcel'), many('写真|しゃしん', 'photos')],
   postable: [letter, postcard],
   pickup: [N('石', 'a stone'), much('ごみ', 'litter'), N('葉', 'a leaf', { gen: 'leaves' }), N('財布', 'a wallet')],
-  trash: [much('ごみ', 'the rubbish', { gen: 'rubbish' }), N('ざっし', 'an old magazine')],
+  trash: [much('ごみ', 'the rubbish', { gen: 'rubbish' }), N('ざっし', 'a magazine')],
   lesson: [N('ピアノ', 'the piano', { gen: 'the piano' }), N('ギター', 'the guitar', { gen: 'the guitar' }), ...LANGUAGES, N('料理', 'cooking'), N('水泳', 'swimming'), N('柔道', 'judo'), N('踊り', 'dancing', { gen: 'dancing' })],
   orderable: [N('コーヒー', 'a coffee'), N('ジュース', 'a juice'), N('紅茶', 'a black tea'), much('ステーキ', 'steak'), salad, sandwich, much('ラーメン', 'ramen'), curry],
   enjoyable: [N('料理', 'the food', { gen: 'food' }), much('音楽', 'music'), N('旅行', 'the trip', { gen: 'travel' }), N('景色', 'the view', { gen: 'the scenery' }), N('花火', 'the fireworks', { gen: 'fireworks' }), N('釣り|釣', 'fishing', { gen: 'fishing' })],
@@ -222,9 +223,9 @@ export const VERBS = {
   lookup: V('調べる', ['look up', 'looks up', 'looked up', 'looking up', 'looked up'], { obj: 'lookup', at: ['library', 'school', 'home', 'office', 'university'], tags: 'act offer duty' }),
   collect: V('集める', ['collect', 'collects', 'collected', 'collecting', 'collected'], { obj: 'collectable', at: [], tags: 'act' }),
   choose: V('選ぶ', ['choose', 'chooses', 'chose', 'choosing', 'chosen'], { obj: 'choosable', at: ['store'], tags: 'act offer' }),
-  borrow: V('借りる', ['borrow', 'borrows', 'borrowed', 'borrowing', 'borrowed'], { obj: 'borrowable', at: ['school', 'library', 'office'], tags: 'act' }),
-  giveback: V('返す', ['return', 'returns', 'returned', 'returning', 'returned'], { obj: 'borrowable', at: ['library', 'school'], tags: 'act duty' }),
-  lend: V('貸す', ['lend', 'lends', 'lent', 'lending', 'lent'], { obj: 'borrowable', at: ['school', 'home', 'office'], tags: 'act offer' }),
+  borrow: V('借りる', ['borrow', 'borrows', 'borrowed', 'borrowing', 'borrowed'], { obj: 'borrowable', at: [], tags: 'act' }),
+  giveback: V('返す', ['return', 'returns', 'returned', 'returning', 'returned'], { obj: 'borrowable', at: [], tags: 'act duty' }),
+  lend: V('貸す', ['lend', 'lends', 'lent', 'lending', 'lent'], { obj: 'borrowable', at: [], tags: 'act offer' }),
   hand: V('渡す', ['hand over', 'hands over', 'handed over', 'handing over', 'handed over'], { obj: 'handover', at: ['school', 'office', 'station'], tags: 'act duty' }),
   carry: V('運ぶ', ['carry', 'carries', 'carried', 'carrying', 'carried'], { obj: 'carryable', at: ['home', 'office', 'station', 'hotel'], tags: 'act offer' }),
   deliver: V('届ける', ['deliver', 'delivers', 'delivered', 'delivering', 'delivered'], { obj: 'deliverable', at: [], tags: 'act offer duty' }),
@@ -237,7 +238,7 @@ export const VERBS = {
   order: V('頼む', ['order', 'orders', 'ordered', 'ordering', 'ordered'], { obj: 'orderable', at: ['restaurant', 'cafe', 'canteen'], tags: 'act' }),
   enjoy: V('楽しむ', ['enjoy', 'enjoys', 'enjoyed', 'enjoying', 'enjoyed'], { obj: 'enjoyable', at: [], tags: 'act' }),
   ponder: V('考える', ['think about', 'thinks about', 'thought about', 'thinking about', 'thought about'], { obj: 'ponder', at: ['home', 'school', 'office', 'cafe'], tags: 'act duty' }),
-  grow: V('育てる', ['grow', 'grows', 'grew', 'growing', 'grown'], { obj: 'growable', at: ['home', 'garden'], tags: 'act' }),
+  grow: V('育てる', ['grow', 'grows', 'grew', 'growing', 'grown'], { obj: 'growable', at: ['home', 'garden'] }),
   plant: V('植える', ['plant', 'plants', 'planted', 'planting', 'planted'], { obj: 'plantable', at: ['park', 'garden'], tags: 'act' }),
   wrap: V('包む', ['wrap', 'wraps', 'wrapped', 'wrapping', 'wrapped'], { obj: 'wrappable', at: ['store', 'home'], tags: 'act offer' }),
   arrange: V('並べる', ['set out', 'sets out', 'set out', 'setting out', 'set out'], { obj: 'arrangeable', at: ['home', 'school', 'office', 'classroom'], tags: 'act offer' }),
@@ -245,7 +246,7 @@ export const VERBS = {
   takeoff: V('脱ぐ', ['take off', 'takes off', 'took off', 'taking off', 'taken off'], { obj: 'removable', at: ['home', 'room'] }),
   welcome: V('迎える', ['go to meet', 'goes to meet', 'went to meet', 'going to meet', 'gone to meet'], { obj: 'welcomable', at: ['station', 'airport'], tags: 'act' }),
   praise: V('ほめる', ['praise', 'praises', 'praised', 'praising', 'praised'], { obj: 'praisable', at: ['school', 'home'], tags: 'act' }),
-  invitehome: V('招く', ['invite', 'invites', 'invited', 'inviting', 'invited'], { obj: 'friendly', at: ['home'], tags: 'act' }),
+  invitehome: V('招く', ['invite', 'invites', 'invited', 'inviting', 'invited'], { obj: 'friendly', at: [], tags: 'act' }),
   askout: V('誘う', ['ask along', 'asks along', 'asked along', 'asking along', 'asked along'], { obj: 'friendly', at: ['school', 'office'], tags: 'act' }),
   visit: V('訪ねる', ['visit', 'visits', 'visited', 'visiting', 'visited'], { obj: 'friendly', at: [], tags: 'act' }),
   // Without an object.

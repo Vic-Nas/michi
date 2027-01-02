@@ -125,6 +125,7 @@ export function blank(marked, word) {
 /** A row in which this word can be blanked out. */
 export function withWord(it, random = Math.random) {
   const key = it.id.slice(2);
-  const fits = readable(1).filter(row => row[2].includes(key) && blank(row[0], it.jp));
+  const r = reach();
+  const fits = rows().filter(row => row[2].includes(key) && r.unknown(row).length <= 1 && r.letters(row) && blank(row[0], it.jp));
   return fits.length ? choose(1, { from: fits, random })[0] : null;
 }

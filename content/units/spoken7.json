@@ -15,7 +15,7 @@
     "explain": [
      "じゃん is a very casual form of じゃない？, said as a statement: いいじゃん, hey, that's good! It expects you to agree, or points out what you should have noticed.",
      "It sticks straight onto い adjectives and verbs: {寒|さむ}いじゃん, {言|い}ったじゃん (I told you!). Nouns and な words take it directly too: {雨|あめ}じゃん, {暇|ひま}じゃん.",
-     "It started around Tokyo and Yokohama and is now heard widely, among friends only."
+     "It spread through Yokohama and Tokyo and is now heard widely, among friends only."
     ],
     "examples": [["それ、いいじゃん！", "Hey, that's nice!"], ["ほら、{雨|あめ}じゃん。", "See, it's raining."], ["だから、{言|い}ったじゃん。", "I told you so, didn't I?"]],
     "pick": [
@@ -104,7 +104,7 @@
  ],
  "story": {"scene": "music", "time": "night", "title": "The music room ghost", "lines": [
   ["Riku", "なあ、{音楽室|おんがくしつ}の　お{化|ば}けの　{話|はなし}、{知|し}ってる？", "Hey, have you heard about the ghost in the music room?"],
-  ["Yui", "{知|し}ってる。{夜|よる}、{誰|だれ}も　いないけど、ピアノが　{鳴|な}るんでしょ？", "I have. At night the piano plays with nobody there, right?"],
+  ["Yui", "{知|し}ってる。{夜|よる}、{誰|だれ}も　いないのに、ピアノが　{鳴|な}るんでしょ？", "I have. At night the piano plays with nobody there, right?"],
   ["Riku", "そうそう。{見|み}に{行|い}こうぜ。", "That's it. Let's go and see."],
   ["Ken", "えー、{行|い}くの？", "Huh, we're going?"],
   ["Riku", "けん、びびってるじゃん。", "You're scared, Ken."],

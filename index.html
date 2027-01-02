@@ -23,5 +23,24 @@
   <nav id="tabs" aria-label="Main" hidden></nav>
   <noscript><p class="center">Michi needs JavaScript.</p></noscript>
   <script type="module" src="./js/main.js"></script>
+  <script>
+    // If the app has not started by now, a file is missing or damaged. Fetch everything afresh:
+    // progress is kept elsewhere and is not touched.
+    setTimeout(function () {
+      if (window.michiStarted) return;
+      var button = document.createElement('button');
+      button.className = 'btn';
+      button.textContent = 'Load it again';
+      button.onclick = function () {
+        var clean = !navigator.onLine || !window.caches ? Promise.resolve() : caches.keys().then(function (names) {
+          return Promise.all(names.filter(function (n) { return n !== 'michi-voice'; }).map(function (n) { return caches.delete(n); }));
+        });
+        clean.catch(function () {}).then(function () { location.reload(); });
+      };
+      var text = document.createElement('p');
+      text.textContent = 'Michi is taking long to open. The connection may be slow.';
+      document.getElementById('app').replaceChildren(text, button);
+    }, 15000);
+  </script>
 </body>
 </html>

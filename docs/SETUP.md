@@ -9,9 +9,17 @@ python3 -m http.server 8765
 ```
 
 Then open <http://localhost:8765/>. The logic tests are at <http://localhost:8765/tests.html>
-and the content check is `python3 tools/validate_content.py`. `tools/measure.html` shows how often
+and the content check is `python3 tools/validate_content.py`. On a slow computer,
+`tests.html?part=1&of=3` and so on run a share of the tests each. `tools/measure.html` shows how often
 months of practice repeat themselves, and `tools/climb.html` how fast someone who already knows
 the material moves up.
+
+Before publishing, run `python3 tools/stamp.py`. It names the offline copy after the files in it,
+and phones only notice a new version when that name changes. The content check fails without it.
+
+Other tools, for remaking data from its sources (each explains itself at the top of the file):
+`import_openjlpt.py`, `build_dictionary.py`, `rank_words.py`, `order_words.py`, `word_classes.py`,
+`build_accents.py` and `build_strokes.py`.
 
 ## Put it online
 
@@ -48,6 +56,9 @@ and the message shown to everyone.
 1. Create a project at <https://script.google.com>, copy in `apps-script/reminders.gs` and
    `apps-script/appsscript.json`, and set `PROJECT` to the Firebase project id.
 2. Run `install` once and allow the access it asks for.
+
+After a change to `reminders.gs` here, paste it in again: the copy at Google does not update
+itself. The owner page warns when the script has been silent for three hours.
 
 A personal Google account can send about 100 of these emails a day.
 

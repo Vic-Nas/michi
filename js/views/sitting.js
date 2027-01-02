@@ -18,7 +18,8 @@ const DROP_NAMES = { listen: 'listening', draw: 'drawing', speak: 'speaking' };
 export function show(root, { go }) {
   let cleanup = null;
   let drawn = 0;
-  if (!session.pending()) { go('today'); return null; }
+  // Replacing the address keeps the back button from landing on a sitting that is over.
+  if (!session.pending()) { go('today', undefined, true); return null; }
   let nextBreak = session.pending().activeMs + BREAK_EVERY_MS;
   // How much can be read now, to show what the sitting added.
   const readableBefore = sentences.withinReach().length;
@@ -65,7 +66,7 @@ export function show(root, { go }) {
 
   function header(s, label) {
     const left = session.minutesLeft(s);
-    title.textContent = `${label} · ${left ? `${left} min left` : 'goal reached'}`;
+    clear(title).append(h('span', null, label), h('span', null, left ? `${left} min left` : 'goal reached'));
     bar.value = session.progress(s);
     root.querySelector('.sitting header .iconbtn').hidden = false;
   }
@@ -81,8 +82,14 @@ export function show(root, { go }) {
     scrollTo(0, 0);
     const mine = ++drawn;
     const undo = render(box, now.step, ctx);
-    if (mine === drawn) cleanup = undo;
-    else undo?.();
+    if (mine !== drawn) { undo?.(); return; }
+    cleanup = undo;
+    // Screen readers and keyboards carry on from the question, unless it already has a box to type in.
+    if (!box.contains(document.activeElement)) {
+      const first = box.querySelector('.prompt, h2, .ask, .card') ?? box;
+      first.tabIndex = -1;
+      first.focus({ preventScroll: true });
+    }
   }
 
   const take = option => {
@@ -137,10 +144,11 @@ export function show(root, { go }) {
     stop();
     cloud.saveNow(true);
     root.querySelector('.skip').hidden = true;
-    title.textContent = 'Done';
+    clear(title).append(h('span', null, 'Done'));
     // The sitting is over, so there is nothing left to pause.
     root.querySelector('.sitting header .iconbtn').hidden = true;
     bar.value = 1;
+    const placed = state.profile()?.setup || state.prefs().goals.length;
     const accuracy = s.answered ? Math.round(100 * s.right / s.answered) : null;
     const readable = sentences.withinReach().length;
     const gained = readable - readableBefore;
@@ -154,7 +162,8 @@ export function show(root, { go }) {
         ` sentences are now made of words you know${gained > 0 ? `, ${gained} more than when you started` : ''}.`) : '',
       fresh.length ? h('div', null, h('h3', null, fresh.length > 1 ? 'New stamps' : 'A new stamp'),
         h('div', { class: 'stamps' }, fresh.map(x => h('div', null, hanko(x.mark, true), x.title)))) : '',
-      button('Back to today', () => go('today')),
+      // After the first sitting: what Japanese is for, and how much time there is.
+      placed ? button('Back to today', () => go('today')) : button('Next: make it fit you', () => go('welcome', 'why', true)),
       button('Ten more minutes', () => {
         session.start(10);
         nextBreak = BREAK_EVERY_MS;

@@ -25,7 +25,7 @@
      "The reason comes first, followed by から, then the result: あたまが{痛|いた}いから、{休|やす}みます.",
      "どうして asks why, and …からです answers."
     ],
-    "examples": [["{熱|ねつ}が　あるから、{休|やす}みます。", "I have a fever, so I will rest."], ["どうして　{行|い}きませんか。{雨|あめ}だからです。", "Why are you not going? Because it is raining."], ["{危|あぶ}ないから、{触|さわ}らないで。", "Don't touch, it's dangerous."]],
+    "examples": [["{熱|ねつ}が　あるから、{休|やす}みます。", "I have a fever, so I will rest."], ["どうして　{行|い}かないんですか。{雨|あめ}だからです。", "Why are you not going? Because it is raining."], ["{危|あぶ}ないから、{触|さわ}らないで。", "Don't touch, it's dangerous."]],
     "pick": [
      ["{眠|ねむ}い__、ねます。", "から", ["まで", "より", "のに"], "I am sleepy, so I am going to bed."],
      ["{病気|びょうき}__から、{病院|びょういん}へ　{行|い}きます。", "だ", ["な", "の", "に"], "I am ill, so I am going to the hospital."],
@@ -36,7 +36,7 @@
      [["{安|やす}い", "から", "、", "これを", "{買|か}います"], "It is cheap, so I will buy this."]
     ],
     "make": [
-     ["Why?", ["どうして", "どうしてですか"]],
+     ["Why?", ["どうして", "どうしてですか", "なぜ", "なぜですか", "なんで", "なんでですか"]],
      ["It is hot, so please open the window.", ["{暑|あつ}いから、まどをあけてください", "{暑|あつ}いからまどを{開|あ}けてください"]]
     ]
    },
@@ -88,7 +88,7 @@
   ["Hana", "さとうさん、{薬|くすり}を　{持|も}って　きました。", "Mr Sato, I brought you medicine."],
   ["Sato", "ありがとう。……{手紙|てがみ}を　{読|よ}んでください。{目|め}が　{痛|いた}いですから。", "Thank you. Read me the letter, my eyes hurt."],
   ["Hana", "「けんかを　して、ごめんなさい。{寂|さび}しいけど、わたしは　{歌|うた}いたいから、{行|い}きます。」", "'I am sorry we quarrelled. I will be lonely, but I want to sing, so I am going.'"],
-  ["Hana", "「{五十年|ごじゅうねん}あとの　{夏|なつ}、また　この{木|き}の　{下|した}で。」", "'Fifty years from now, in summer, under this tree again.'"],
+  ["Hana", "「{五十年後|ごじゅうねんご}の　{夏|なつ}、また　この{木|き}の　{下|した}で。」", "'Fifty years from now, in summer, under this tree again.'"],
   ["Sato", "……ことしの　{夏|なつ}だ。", "That is this summer."]
  ], "questions": [
   ["Why is Sato ill?", "He waited in the rain", ["He ate something bad", "He worked too late"]],

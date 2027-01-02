@@ -71,8 +71,11 @@ export function feedback(host, { correct, model, say, note, override, onContinue
   clear(host);
   const title = correct ? 'Right' : 'Not quite';
   const next = button('Continue', () => onContinue(false));
+  // Read out with the button that takes the focus, whatever the screen reader makes of the panel.
+  next.setAttribute('aria-describedby', 'verdict');
+  host.parentElement?.classList.add('answered');
   host.append(h('div', { class: 'feedback ' + (correct ? 'good' : 'bad'), role: 'status' },
-    h('div', { class: 'verdict-line' }, correct ? maru() : batsu(), h('strong', null, title)),
+    h('div', { class: 'verdict-line', id: 'verdict' }, correct ? maru() : batsu(), h('strong', null, title)),
     model ? h('div', { class: 'model' }, jp(model, { ruby: 'always' }), say ? sayButton(say) : null) : null,
     note ? h('div', { class: 'note' }, note) : null,
     extra ?? null,
@@ -84,6 +87,10 @@ export function feedback(host, { correct, model, say, note, override, onContinue
   next.focus({ preventScroll: true });
   next.scrollIntoView({ block: 'nearest' });
 }
+
+/** One line under a question of several, so that the result is not told by colour alone. */
+export const saidLine = (correct, answer) => h('p', { class: 'said' + (correct ? ' good' : ''), role: 'status' },
+  correct ? maru() : batsu(), correct ? 'Right' : `Not quite. It was: ${answer}`);
 
 /** A round button that shows only a drawing; its name is for screen readers. */
 export function iconButton(name, label, onclick, cls = '') {
@@ -97,8 +104,17 @@ export function topbar(title, back) {
 
 const GOOGLE_MARK = '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>';
 
+/** Browsers built into other apps: Google refuses to sign in there, and what is saved stays inside. */
+export const inAppBrowser = (ua = navigator.userAgent) => /FBAN|FBAV|Instagram|Line\/|LinkedInApp|Snapchat|BytedanceWebview|musical_ly|TikTok|Twitter|; wv\)/i.test(ua);
+
 /** Google's own look for its sign-in button, which people recognise. */
 export function googleButton(onclick) {
+  if (inAppBrowser()) {
+    return h('div', { class: 'banner', role: 'note' },
+      'You are inside another app’s browser, where Google does not allow signing in and progress can be lost. Open this page in Safari or Chrome.',
+      button('Copy the link', () => navigator.clipboard.writeText(new URL('./', location.href).href)
+        .then(() => toast('Copied. Paste it into Safari or Chrome.'), () => toast(new URL('./', location.href).href)), 'ghost'));
+  }
   const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   mark.setAttribute('viewBox', '0 0 48 48');
   mark.setAttribute('aria-hidden', 'true');

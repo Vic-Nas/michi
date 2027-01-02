@@ -50,16 +50,26 @@ async function guard(fn, fallback) {
   }
 }
 
-export const get = key => guard(() => run('readonly', s => s.get(key)), () => memory.get(key));
+// Everything changed in one go is written in one go: quicker, and an app closed at the wrong
+// moment keeps all of a step or none of it.
+let changes = new Map(); // key -> [value], or [] to delete
+let writing = null;
 
-export const set = (key, value) => {
-  memory.set(key, value);
-  return guard(() => run('readwrite', s => s.put(value, key)), () => undefined);
-};
+function write(key, change) {
+  changes.set(key, change);
+  writing ??= Promise.resolve().then(() => {
+    const batch = changes;
+    changes = new Map();
+    writing = null;
+    return guard(() => run('readwrite', s => {
+      for (const [k, c] of batch) c.length ? s.put(c[0], k) : s.delete(k);
+    }), () => undefined);
+  });
+  return writing;
+}
 
-export const del = key => {
-  memory.delete(key);
-  return guard(() => run('readwrite', s => s.delete(key)), () => undefined);
-};
+export const set = (key, value) => { memory.set(key, value); return write(key, [value]); };
+export const del = key => { memory.delete(key); return write(key, []); };
 
-export const keys = () => guard(() => run('readonly', s => s.getAllKeys()), () => [...memory.keys()]);
+export const get = async key => { await writing; return guard(() => run('readonly', s => s.get(key)), () => memory.get(key)); };
+export const keys = async () => { await writing; return guard(() => run('readonly', s => s.getAllKeys()), () => [...memory.keys()]); };

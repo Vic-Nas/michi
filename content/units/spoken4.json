@@ -23,7 +23,7 @@
     "pick": [
      ["{雨|あめ}が　{降|ふ}っ__よ。", "てる", ["でる", "るて", "てい"], "It's raining, you know."],
      ["いま、{本|ほん}を　{読|よ}ん__。", "でる", ["てる", "だる", "でい"], "I'm reading a book right now."],
-     ["{祖母|そぼ}は　{京都|きょうと}に　{住|す}ん__。", "でます", ["てます", "だます", "でいます ます"], "My grandmother lives in Kyoto. (polite, spoken)"]
+     ["{祖母|そぼ}は　{京都|きょうと}に　{住|す}ん__。", "でます", ["てます", "だます", "ってます"], "My grandmother lives in Kyoto. (polite, spoken)"]
     ],
     "build": [
      [["いま", "、", "{何|なに}", "してる", "？"], "What are you doing now?"],

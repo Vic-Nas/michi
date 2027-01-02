@@ -59,9 +59,14 @@ export const composedRead = (gen, listen, random) => ({ ...readStep([gen.jp, gen
 const seedFrom = random => Math.floor(random() * 1e9);
 
 export function cardSteps(cards, prefs, random) {
+  const saying = new Set(cards.filter(c => c.skill === 'say').map(c => c.item));
   return cards.map(c => {
     const it = itemById(c.item);
     const seed = hash(c.item + c.skill + random());
+    // A word that can already be produced is asked that way round, typed: harder than picking its
+    // meaning out of four, and it shows both (session.js counts the meaning too).
+    if (it.type === 'word' && c.skill === 'mean' && !saying.has(c.item) && srs.cardOf(it, 'say')
+      && random() < [0, 0.4, 0.6][model.level('say')]) return { f: 'type', item: c.item, skill: 'say', seed };
     // A word that is fading often comes back inside a sentence instead of alone.
     if (it.type === 'word' && (c.skill === 'mean' || c.skill === 'say') && (srs.cardOf(it, c.skill)?.n ?? 0) >= 2 && random() < 0.5) {
       const row = sentences.withWord(it, random);
@@ -83,7 +88,11 @@ export function cardSteps(cards, prefs, random) {
 export function lessonSteps(lesson, prefs = state.prefs()) {
   const steps = [];
   const random = rng(hash(lesson.id));
-  if (lesson.notes.length) steps.push({ f: 'note', lesson: lesson.id });
+  // The very first lesson opens on a character to hear and write. What there is to explain comes
+  // after, when there is something to attach it to.
+  const opening = lesson.id === course.units[0]?.lessonIds[0];
+  const note = lesson.notes.length ? { f: 'note', lesson: lesson.id } : null;
+  if (note && !opening) steps.push(note);
   const plainItems = lesson.items.filter(i => i.type !== 'grammar');
   for (let i = 0; i < plainItems.length; i += 3) {
     const group = plainItems.slice(i, i + 3);
@@ -97,6 +106,7 @@ export function lessonSteps(lesson, prefs = state.prefs()) {
     for (const it of shuffle(group, random)) {
       steps.push({ f: 'choose', item: it.id, skill: srs.SKILLS[it.type][0], seed: hash(it.id + 'q') });
     }
+    if (note && opening && i === 0) steps.push(note);
   }
   for (const it of lesson.items.filter(i => i.type === 'grammar')) {
     steps.push({ f: 'intro', item: it.id });

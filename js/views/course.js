@@ -85,7 +85,7 @@ export function showUnit(root, { go, param }) {
       h('ul', { class: 'items' }, lesson.items.filter(i => i.type !== 'grammar').map(i => h('li', null,
         h('span', { class: 'itemjp' }, jp(i.jp, { ruby: 'always' })),
         h('span', { class: 'grow' }, i.type === 'kana' ? i.romaji : i.en),
-        srs.introduced(i) ? h('meter', { min: 0, max: 1, low: 0.6, high: 0.85, optimum: 1, value: srs.mastery(i) }) : '',
+        srs.introduced(i) ? h('meter', { min: 0, max: 1, low: 0.6, high: 0.85, optimum: 1, value: srs.mastery(i), 'aria-label': 'How well you know it' }) : '',
         i.type === 'kanji' ? '' : sayButton(i.jp) ?? ''))),
       lesson.items.filter(i => i.type === 'grammar').map(g => h('div', { class: 'grammar' },
         h('h3', { lang: 'ja' }, jp(g.pattern, { ruby: 'always' })), h('p', null, g.title), (g.explain ?? []).map(p => prose(p)),

@@ -4,7 +4,9 @@ Michi is under the Business Source License 1.1, see [LICENSE](LICENSE). The mate
 from other people and keeps its own licence.
 
 - Stroke order data: [KanjiVG](https://kanjivg.tagaini.net/), © Ulrich Apel, licensed
-  CC BY-SA 3.0. Loaded from a pinned release at run time.
+  CC BY-SA 3.0. `content/strokes.json` is made from it, cut down to the characters the course
+  and its dictionary words use (`tools/build_strokes.py`), and keeps that licence. Rarer characters
+  are loaded from a pinned release.
 - Memory scheduling: the [FSRS](https://github.com/open-spaced-repetition) algorithm by
   Jarrett Ye and the open spaced repetition community, implemented here.
 - Firebase JavaScript SDK, © Google, Apache License 2.0. Loaded from Google's servers when
@@ -37,6 +39,13 @@ from other people and keeps its own licence.
   unsuitable entries and sentences filtered out, entries regrouped into units and lessons,
   sentences tagged with the words they use, and ordering exercises derived from examples. See
   `tools/import_openjlpt.py`.
+
+## The order of words
+
+The order in which words are taught and offered, in the files above and in
+`content/dict/common.json`, follows the frequency lists of [Jiten](https://jiten.moe) (anime,
+drama and all works together, CC BY-SA 4.0), combined by `tools/rank_words.py` and
+`tools/order_words.py`. These files are available under the same licence.
 
 ## The dictionary
 

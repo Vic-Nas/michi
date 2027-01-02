@@ -8,7 +8,7 @@
    ["キャ", "kya", "キ with a small ヤ."], ["シャ", "sha", "シ with a small ヤ."], ["シュ", "shu", "シ with a small ユ."], ["ショ", "sho", "シ with a small ヨ."], ["チャ", "cha", "チ with a small ヤ."], ["チョ", "cho", "チ with a small ヨ."], ["ジャ", "ja", "ジ with a small ヤ."], ["ジュ", "ju", "ジ with a small ユ."], ["ニュ", "nyu", "ニ with a small ユ."]
   ]},
   {"t": "New sounds for borrowed words", "notes": ["Small vowels make sounds that native Japanese words do not have."], "kana": [
-   ["ファ", "fa", "フ with a small ア."], ["フィ", "fi", "フ with a small イ."], ["フォ", "fo", "フ with a small オ."], ["ティ", "ti", "テ with a small イ."], ["ディ", "di", "デ with a small イ."], ["ウェ", "we", "ウ with a small エ."]
+   ["ファ", "fa", "フ with a small ア."], ["フィ", "fi", "フ with a small イ."], ["フェ", "fe", "フ with a small エ."], ["フォ", "fo", "フ with a small オ."], ["ティ", "ti", "テ with a small イ."], ["ディ", "di", "デ with a small イ."], ["ウェ", "we", "ウ with a small エ."]
   ]},
   {"t": "Words with combinations", "words": [
    ["シャツ", "shirt"], ["ジュース", "juice"], ["ニュース", "the news"], ["チョコレート", "chocolate"], ["ベッド", "bed"], ["サッカー", "football"]

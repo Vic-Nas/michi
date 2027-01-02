@@ -51,13 +51,13 @@ const behind = (due, prefs, now) => due.old.length * 11 > goalMinutes(prefs, now
  * New material is a daily amount, not one pastime among many: while today is owed some, every
  * few activities is a lesson.
  */
-function timeForNew({ due, history, prefs, left, now }) {
+function timeForNew({ due, history, recent, prefs, left, now }) {
   const today = state.day(dayKey(now)).learned;
   if (today >= dailyNew(prefs, now) || left < 3 || model.struggling()) return false;
   // Behind on reviews: only a trickle, but never nothing for days on end.
   if (behind(due, prefs, now) && (today || [1, 2].some(n => state.day(dayKey(now - n * DAY)).learned))) return false;
   // Not right after another lesson, and not ahead of a pile that is waiting.
-  if (history.slice(-2).includes('lesson')) return false;
+  if (recent.slice(-2).includes('lesson')) return false;
   return history.length > 0 || due.old.length < 10;
 }
 
@@ -84,7 +84,7 @@ function justMet(prefs) {
     .filter(c => c.skill);
 }
 
-/** With the units done, new things are the next most used words of the dictionary. */
+/** With every unit passed, new things are the next most used words of the dictionary. */
 function moreWords(prefs, score) {
   if (!dict.commonWords().length) { dict.loadCommon(); return null; }
   const words = dict.next(6, srs.introduced);
@@ -105,10 +105,12 @@ const OFFERS = {
     };
   },
 
-  review({ due, chunk, prefs, random, now }) {
+  review({ due, chunk, left, prefs, random, now }) {
     // When behind, start with what can still be saved, not with what is already lost.
     const waiting = behind(due, prefs, now) ? [...due.old].reverse() : due.old;
     const pool = [...waiting, ...due.fresh.slice(0, 8)];
+    // In a few minutes, reviews must leave room for something else.
+    const size = Math.round(chunk * (behind(due, prefs, now) ? 7 : 5) * (left <= 8 ? 0.5 : 1));
     if (pool.length < 3) {
       // Nothing is fading yet, but what was just met can still be practised another way.
       const recent = justMet(prefs).slice(0, 12);
@@ -121,7 +123,7 @@ const OFFERS = {
     return {
       title: 'Bring back', why: due.old.length ? 'Some things are about to fade' : 'Lock in what you just met',
       score: 0.5 + Math.min(1.6, due.old.length / 20) + (due.fresh.length ? 0.2 : 0),
-      build: () => steps.cardSteps(shuffle(pool.slice(0, Math.round(chunk * (behind(due, prefs, now) ? 7 : 5))), random), prefs, random),
+      build: () => steps.cardSteps(shuffle(pool.slice(0, size), random), prefs, random),
     };
   },
 
@@ -130,7 +132,8 @@ const OFFERS = {
     const enough = state.day(dayKey(now)).learned >= dailyNew(prefs, now);
     const backlog = behind(due, prefs, now);
     const score = enough ? 0.15 : backlog ? 0.4 : 1.6;
-    if (!lesson) return moreWords(prefs, score);
+    // Waiting for a checkpoint is not the end of the course.
+    if (!lesson) return course.units.every(u => state.checkpoint(u.id)) ? moreWords(prefs, score) : null;
     return {
       title: newTitle(lesson),
       why: enough ? 'You have met plenty of new things today' : backlog ? 'Bringing back older things first would help' : 'Ready for something new',
@@ -169,7 +172,9 @@ const OFFERS = {
     if (!state.profile()?.knewSome && passed < (quick ? 1 : 3)) return null;
     // Never the opening activity, and not soon after finding the limit.
     if (!history.length || !unit || state.checkpoint(unit.id) || (!quick && (n < 25 || p < 0.9))) return null;
-    if (now - state.lastSeen('leap:fail') < (quick ? 1 : 10) * DAY) return null;
+    // Each look that finds nothing makes the next one wait twice as long.
+    const wait = (quick ? 1 : 10) * 2 ** clamp(model.missedLeaps() - 1, 0, 4);
+    if (now - state.lastSeen('leap:fail') < wait * DAY) return null;
     return {
       title: 'Skip ahead?', why: quick ? 'These are coming at once. Show what you already know' : 'You are getting nearly everything right. Show what you already know',
       score: 1.1, quick,
@@ -308,17 +313,19 @@ const OFFERS = {
   },
 };
 
-function weigh(offer, type, { history, prefs, spent, left, now, due }) {
+function weigh(offer, type, { history, recent, prefs, spent, left, now, due }) {
   let score = offer.score;
   score *= Math.max(1, ...(prefs.goals ?? []).map(g => GOALS[g]?.[1][type] ?? 1));
   // What has not been done for days comes round again.
   const last = state.lastSeen('act:' + type);
   // Never tried counts as long ago, or a weaker kind could be passed over for ever.
-  score *= last ? 1 + clamp((now - last) / DAY, 0, 5) * 0.3 : 2.2;
-  if (history.length) {
+  score *= last ? 1 + clamp((now - last) / DAY, 0, 14) * 0.3 : 2.2;
+  if (recent.length) {
     // A strand that has had less than its share so far gets a strong push.
-    const share = history.filter(t => STRAND[t] === STRAND[type]).length / history.length;
+    const share = recent.filter(t => STRAND[t] === STRAND[type]).length / recent.length;
     score *= Math.exp(3 * (TARGET[STRAND[type]] - share));
+  }
+  if (history.length) {
     // Never the same kind twice running, and rarely every other time.
     const catchingUp = type === 'review' && behind(due, prefs, now);
     if (history.at(-1) === type) score *= 0.05;
@@ -326,7 +333,7 @@ function weigh(offer, type, { history, prefs, spent, left, now, due }) {
     if (!catchingUp) score /= 1 + 0.25 * history.filter(t => t === type).length;
   }
   score *= model.liking(type);
-  if (model.struggling()) score *= HEAVY.has(type) ? 0.5 : STRAND[type] === 'input' ? 1.25 : 1;
+  if (model.struggling()) score *= HEAVY.has(type) && type !== 'talk' ? 0.5 : STRAND[type] === 'input' ? 1.25 : 1;
   if (spent > 22 && HEAVY.has(type)) score *= 0.6;
   if (left < 3 && HEAVY.has(type)) score *= 0.4;
   return score;
@@ -347,7 +354,9 @@ export function suggest({ left = 20, spent = 0, history = [], dropped = [], pref
   const due = srs.due(now, effective);
   const bank = sentences.readable(1);
   const weak = due.old.slice(0, 30).filter(c => c.item.startsWith('w:')).map(c => c.item.slice(2));
-  const context = { left, spent, history, prefs: effective, now, random, due, bank, weak, composer: maker.ready(), chunk: clamp(left, 3, 6) };
+  // A sitting just begun is balanced with the ones before it.
+  const recent = [...model.lately().slice(0, -history.length || undefined), ...history].slice(-Math.max(5, history.length));
+  const context = { left, spent, history, recent, prefs: effective, now, random, due, bank, weak, composer: maker.ready(), chunk: clamp(left, 3, 6) };
   const ranked = Object.entries(OFFERS)
     .flatMap(([type, make]) => {
       const offer = make(context);

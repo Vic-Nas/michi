@@ -63,7 +63,7 @@
   ["Mika", "え？　わたしですか。{暇|ひま}ですけど……。", "Eh? Me? Well, I am free, but..."],
   ["Fumi", "じゃあ、これを　どうぞ。", "Then take these."],
   ["Narrator", "ふみさんは　ミカに　{二本|にほん}の　ばちを　あげました。", "Fumi gave Mika a pair of drumsticks."],
-  ["Narrator", "{一週間|いっしゅうかん}の　あと。{大家|おおや}さんに　{手紙|てがみ}が　{来|き}ました。", "A week later, a letter reached the landlord."],
+  ["Narrator", "{一週間後|いっしゅうかんご}。{大家|おおや}さんに　{手紙|てがみ}が　{来|き}ました。", "A week later, a letter reached the landlord."],
   ["Landlord", "「となりの　{部屋|へや}が　うるさいです。ドン、ドン、ドン、ドン。」", "\"The room next to me is noisy. Boom, boom, boom, boom.\""],
   ["Landlord", "……{今度|こんど}は　{二人|ふたり}ですか。", "...So now there are two of them?"]
  ], "questions": [
@@ -162,21 +162,21 @@
   ["Gonda", "……{北|きた}の{窓|まど}だ。", "...I am North Window."],
   ["Kaito", "ご、ごんだ{先生|せんせい}！？", "M-Mr Gonda!?"],
   ["Narrator", "ごんだ{先生|せんせい}は　{学校|がっこう}で　いちばん　{怖|こわ}い　{先生|せんせい}だ。", "Mr Gonda is the scariest teacher in the school."],
-  ["Rin", "{先生|せんせい}が　{書|か}いたの？", "You wrote it, sir?"],
+  ["Rin", "{先生|せんせい}が　{書|か}いたんですか。", "You wrote it, sir?"],
   ["Gonda", "{書|か}いた。{悪|わる}いか。", "I did. Is that a problem?"],
   ["Kaito", "{悪|わる}くないです！", "No problem at all!"],
   ["Gonda", "{先生|せんせい}の　{部屋|へや}で、わたしの　となりは　いつも　{空|あ}いている。", "In the staff room, the seat beside mine is always empty."],
-  ["Rin", "どうしてだと　{思|おも}う？", "Why do you think that is?"],
+  ["Rin", "どうしてだと　{思|おも}いますか。", "Why do you think that is?"],
   ["Gonda", "{声|こえ}が　{大|おお}きいからだと　{思|おも}う。", "I think it's because my voice is loud."],
   ["Kaito", "{顔|かお}も……。", "And the face..."],
   ["Rin", "しっ！", "Shh!"],
   ["Gonda", "……これは　わたしが　{作|つく}った　{卵焼|たまごや}きだ。{食|た}べるか。", "...I made this rolled omelette. Want some?"],
-  ["Rin", "おいしい！　{先生|せんせい}、{料理|りょうり}が　{上手|じょうず}だね。", "It's delicious! You're a good cook, sir."],
+  ["Rin", "おいしい！　{先生|せんせい}、{料理|りょうり}が　{上手|じょうず}ですね。", "It's delicious! You're a good cook, sir."],
   ["Gonda", "そうか。", "Am I?"],
   ["Narrator", "ごんだ{先生|せんせい}が　{笑|わら}った。{二人|ふたり}は　{初|はじ}めて　{見|み}た。", "Mr Gonda smiled. Neither of them had ever seen that."],
-  ["Kaito", "{先生|せんせい}、その　{顔|かお}は　{怖|こわ}くないよ。", "Sir, that face isn't scary."],
+  ["Kaito", "{先生|せんせい}、その　{顔|かお}は　{怖|こわ}くないですよ。", "Sir, that face isn't scary."],
   ["Narrator", "{今|いま}、{放送室|ほうそうしつ}の　{昼|ひる}ご{飯|はん}は　いつも　にぎやかだ。", "Now lunch in the radio room is always lively."],
-  ["Narrator", "{卵焼|たまごや}きを　{食|た}べたい　{学生|がくせい}が　{多|おお}いからだ。", "That is because so many students want that omelette."]
+  ["Narrator", "{卵焼|たまごや}きを　{食|た}べたい　{生徒|せいと}が　{多|おお}いからだ。", "That is because so many students want that omelette."]
  ], "questions": [
   ["Who is \"North Window\"?", "Mr Gonda, the scariest teacher", ["A new student", "Rin"]],
   ["Why does the writer eat alone?", "People find the writer's face scary", ["The writer likes silence", "The writer has no lunch"]],
@@ -184,7 +184,7 @@
   ["Why is the radio room full now?", "Students want the omelette", ["The classrooms are closed", "Lunch is longer"]]
  ]},
  {"id": "side2-6", "after": "n16", "scene": "cherry", "time": "day", "title": "The fourth letter", "lines": [
-  ["Narrator", "{卒業|そつぎょう}してから　{十年|じゅうねん}。{三人|さんにん}は　{小学校|しょうがっこう}に　{帰|かえ}った。", "Ten years after leaving, three friends return to their primary school."],
+  ["Narrator", "{卒業|そつぎょう}してから　{十年|じゅうねん}。{三人|さんにん}は　{小学校|しょうがっこう}に　{戻|もど}った。", "Ten years after leaving, three friends return to their primary school."],
   ["Shota", "この{木|き}の　{下|した}に　{箱|はこ}を　{埋|う}めたことを　{覚|おぼ}えてる？", "Do you remember burying a box under this tree?"],
   ["Emi", "もちろん。{約束|やくそく}したから。", "Of course. We promised."],
   ["Jun", "ぼくは　{忘|わす}れてた。", "I'd forgotten."],
@@ -203,7 +203,7 @@
   ["Shota", "じゃ、{四|よっ}つ{目|め}は　だれの？", "So whose is the fourth?"],
   ["Narrator", "{白|しろ}い　{紙|かみ}に、きれいな　{字|じ}が　あった。", "On white paper there was beautiful handwriting."],
   ["Emi", "「これを　{読|よ}んでいる　{人|ひと}は、{帰|かえ}ってきた　{人|ひと}です。」", "\"Whoever is reading this is someone who came back.\""],
-  ["Emi", "「わたしは　{三十年|さんじゅうねん}、{先生|せんせい}でした。{毎年|まいとし}、{学生|がくせい}は　{箱|はこ}を　{埋|う}めました。」", "\"I was a teacher for thirty years. Every year my pupils buried a box.\""],
+  ["Emi", "「わたしは　{三十年|さんじゅうねん}、{先生|せんせい}でした。{毎年|まいとし}、{子|こ}どもたちは　{箱|はこ}を　{埋|う}めました。」", "\"I was a teacher for thirty years. Every year my pupils buried a box.\""],
   ["Emi", "「そして、わたしは　{毎年|まいとし}、{手紙|てがみ}を　{一|ひと}つ　{入|い}れました。」", "\"And every year I slipped in one letter.\""],
   ["Emi", "「でも、{今|いま}まで　だれも　{会|あ}いに　{来|き}ませんでした。」", "\"But so far nobody has ever come to see me.\""],
   ["Emi", "「{駅|えき}の　{前|まえ}の　{喫茶店|きっさてん}に　います。{毎週|まいしゅう}{日曜日|にちようび}です。」", "\"I am at the café by the station, every Sunday.\""],

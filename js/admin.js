@@ -11,7 +11,8 @@ import { firebaseConfig } from './config.js';
 
 const root = document.getElementById('app');
 const USERS_SHOWN = 500;
-const EVENTS_SHOWN = 100;
+// Many, so that a run of one kind (AI failures, say) does not push the others out of view.
+const EVENTS_SHOWN = 300;
 // Free plan allowance per day, and what one active learner writes on a normal day.
 const FREE_WRITES = 20000;
 // Measured for half an hour of practice, rounded up.
@@ -70,7 +71,11 @@ function learnerCards({ total, people, reminders }) {
   const now = Date.now();
   const active = days => people.filter(p => now - p.lastActive < days * DAY).length;
   const joined = days => people.filter(p => now - p.createdAt < days * DAY).length;
-  const week = people.reduce((s, p) => s + (p.minutes7 ?? 0), 0);
+  const week = people.filter(p => now - p.lastActive < 7 * DAY).reduce((s, p) => s + (p.minutes7 ?? 0), 0);
+  // Of those who joined two to six weeks ago, how many still come.
+  const settled = people.filter(p => now - p.createdAt > 14 * DAY && now - p.createdAt < 42 * DAY);
+  const stayed = settled.filter(p => now - p.lastActive < 7 * DAY).length;
+  const late = reminders?.at && now - reminders.at > 3 * 3600000;
   const daily = active(1);
   const capacity = Math.floor(FREE_WRITES / WRITES_PER_LEARNER);
 
@@ -89,9 +94,11 @@ function learnerCards({ total, people, reminders }) {
         stat(Math.round(week / 60), 'hours studied this week'),
         stat(people.filter(p => p.reminder?.on).length, 'use reminders'),
         stat(people.filter(p => p.holiday).length, 'on holiday')),
+      h('p', null, settled.length ? `Of ${settled.length} who joined two to six weeks ago, ${stayed} practised this week.` : 'Nobody joined two to six weeks ago, so it is too early to say who stays.'),
+      h('p', { class: 'note' }, 'People who study without an account are not counted: nothing is sent about them.'),
       total > people.length ? h('p', { class: 'note' }, `Figures other than the total cover the ${people.length} most recent learners.`) : null,
     ),
-    card('Reminder emails', h('p', null, reminders?.at
+    card('Reminder emails', late ? h('p', { class: 'warn' }, 'The reminder script runs every hour and has gone quiet. Open it at script.google.com and look at its executions.') : null, h('p', null, reminders?.at
       ? `Last run ${new Date(reminders.at).toLocaleString()}. Sent that day: ${reminders.sent}. Not sent: ${reminders.skipped}.`
       : 'The reminder script has not reported yet.')),
     card('Room left on the free plan',

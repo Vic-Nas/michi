@@ -7,13 +7,13 @@
 //   lessons       lessons done, checkpoints passed     union
 //   marks         memory hooks, sentences seen         union
 //   session       the sitting in progress              newer wins
-//   texts         your own pasted texts                union
+//   texts         your own pasted texts                union, minus those removed
 //   model         what the app noticed about you       merged entry by entry
 //   deck.<unit>   review cards of one unit             newer card wins
 //   days.<month>  study time and counts per device     per device maximum
 
 import * as db from './db.js';
-import { dayKey } from './util.js';
+import { dayKey, hash } from './util.js';
 
 export const DEFAULT_PREFS = {
   minutes: [30, 30, 30, 30, 30, 30, 30], // Sunday first
@@ -90,7 +90,12 @@ export function sent(id, rev) {
   db.del(DIRTY + id);
 }
 
+// The newer copy wins a merge, so a change is always stamped later than what it replaces, even
+// when the phone's clock was once ahead and has been put right.
+const after = (old, value) => (old?.u && value?.u && value.u <= old.u ? { ...value, u: old.u + 1 } : value);
+
 function save(id, value, { quiet = false } = {}) {
+  if (!quiet) value = after(docs.get(id), value);
   docs.set(id, value);
   db.set(PREFIX + id, value);
   windows?.postMessage({ id, value });
@@ -127,7 +132,7 @@ export function reopen(unit) {
   const deck = docs.get('deck.' + unit);
   if (deck) {
     const now = Date.now();
-    for (const [id, { sk, ...card }] of Object.entries(deck.cards)) if (sk) deck.cards[id] = { ...card, u: now };
+    for (const [id, { sk, ...card }] of Object.entries(deck.cards)) if (sk) deck.cards[id] = after(deck.cards[id], { ...card, u: now });
     save('deck.' + unit, deck);
   }
   const d = lessonsDoc();
@@ -171,13 +176,14 @@ export const card = (unit, cardId) => docs.get('deck.' + unit)?.cards[cardId] ??
 export function putCard(unit, cardId, value) {
   const id = 'deck.' + unit;
   const deck = docs.get(id) ?? { cards: {} };
-  deck.cards[cardId] = value;
+  deck.cards[cardId] = after(deck.cards[cardId], value);
   save(id, deck);
 }
 
 export function putCards(unit, cards) {
   const id = 'deck.' + unit;
-  save(id, { cards: { ...docs.get(id)?.cards, ...cards } });
+  const old = docs.get(id)?.cards;
+  save(id, { cards: { ...old, ...Object.fromEntries(Object.entries(cards).map(([k, v]) => [k, after(old?.[k], v)])) } });
 }
 
 export function* allCards() {
@@ -244,6 +250,19 @@ export function days() {
   return out.sort((a, b) => (a[0] < b[0] ? -1 : 1));
 }
 
+/** Your own pasted texts, newest first. A removal is remembered, or another copy would bring it back. */
+export const texts = () => docs.get('texts')?.list ?? [];
+const TEXTS = 20;
+export function keepText(text) {
+  const doc = docs.get('texts');
+  const { [hash(text)]: _, ...removed } = doc?.removed ?? {};
+  save('texts', { list: [{ t: text, at: Date.now() }, ...texts().filter(x => x.t !== text)].slice(0, TEXTS), removed, u: Date.now() });
+}
+export function removeText(text) {
+  const removed = Object.entries({ ...docs.get('texts')?.removed, [hash(text)]: Date.now() }).sort((a, b) => b[1] - a[1]).slice(0, 200);
+  save('texts', { list: texts().filter(x => x.t !== text), removed: Object.fromEntries(removed), u: Date.now() });
+}
+
 export const session = () => docs.get('session') ?? null;
 export const setSession = value => save('session', value ? { ...value, u: Date.now() } : { over: true, u: Date.now() });
 
@@ -283,8 +302,12 @@ export function merge(id, mine, theirs) {
   const latest = newer(mine, theirs);
   const older = latest === mine ? theirs : mine;
   if (id === 'texts') {
-    const byTime = new Map([...(older.list ?? []), ...(latest.list ?? [])].map(x => [x.t, x]));
-    return { list: [...byTime.values()].sort((a, b) => b.t - a.t).slice(0, 20), u: latest.u };
+    const all = union(
+      Object.fromEntries((older.list ?? []).map(x => [x.t, x])),
+      Object.fromEntries((latest.list ?? []).map(x => [x.t, x])), (x, y) => (y.at > x.at ? y : x));
+    const removed = union(older.removed, latest.removed, Math.max);
+    const list = Object.values(all).filter(x => !(removed[hash(x.t)] >= x.at));
+    return { list: list.sort((a, b) => b.at - a.at).slice(0, TEXTS), removed, u: latest.u };
   }
   if (id === 'model') {
     return {
@@ -293,6 +316,9 @@ export function merge(id, mine, theirs) {
       taste: { ...older.taste, ...latest.taste },
       seen: union(older.seen, latest.seen, Math.max),
       unsaid: latest.unsaid ?? older.unsaid,
+      leaps: latest.leaps ?? older.leaps ?? 0,
+      lately: latest.lately ?? older.lately ?? [],
+      recent: latest.recent ?? older.recent ?? [],
       u: latest.u,
     };
   }

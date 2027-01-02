@@ -29,6 +29,7 @@ function withoutSound(step) {
 
 let shownAt = 0;
 let interrupted = false;
+let took = null;
 if (globalThis.document) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) interrupted = true; });
 }
@@ -137,10 +138,15 @@ export function current() {
 export function shown(now = Date.now()) {
   shownAt = now;
   interrupted = false;
+  took = null;
 }
 
-/** Time on the current step, or 0 when the app was left in between (so it is not held against you). */
-export const elapsed = () => (interrupted ? 0 : Date.now() - shownAt);
+/**
+ * Time taken to answer the current step, or 0 when the app was left in between (so it is not held
+ * against you). It stops at the first look, which is when the answer is given: reading the
+ * correction afterwards is not part of it.
+ */
+export const elapsed = () => (took ??= interrupted ? 0 : Date.now() - shownAt);
 
 export function grade(itemId, skill, value, format) {
   const s = pending();
@@ -154,6 +160,11 @@ export function grade(itemId, skill, value, format) {
   model.noteAnswer(skill, value > 1);
   if (block && block.kind !== 'lesson') model.notePace(value > 1, elapsed());
   if (skipped && value === 1) reopenIfShaky(it.unit);
+  // Who can produce a word knows what it means, so that is not asked as well.
+  if (it.type === 'word' && skill === 'say' && format === 'type' && value > 1) {
+    const meaning = srs.cardOf(it, 'mean');
+    if (meaning && meaning.due <= Date.now()) srs.record(itemId, 'mean', 3, 'type');
+  }
   if (!s) return;
   // A forgotten card comes back a few questions later, once.
   if (value === 1 && step && !step.retry && !step.check) {
@@ -178,13 +189,15 @@ function reopenIfShaky(unitId) {
   if (!unit || !state.checkpoint(unitId)) return;
   let asked = 0;
   let failed = 0;
+  // A slip or two is normal in what one knows well.
+  const enough = Math.min(3, unit.items.length);
   for (const it of unit.items) {
     const cards = srs.skillsOf(it).map(k => srs.cardOf(it, k)).filter(c => c?.sk);
     // A skipped card starts with two repetitions to its name, so more means it has been asked.
     if (cards.some(c => c.n > 2)) asked++;
     if (cards.some(c => c.l > 0)) failed++;
   }
-  if (failed >= 2 && failed * 3 >= asked) state.reopen(unitId);
+  if (failed >= enough && failed * 3 >= asked) state.reopen(unitId);
 }
 
 export const probeScore = () => pending()?.probe ?? { right: 0, total: 0 };
@@ -199,12 +212,14 @@ export function leap(passed, further = true) {
   s.probe = { right: 0, total: 0 };
   let next = [];
   if (passed) {
+    model.noteLeap(true);
     skip(step.units.map(unitById));
     if (further) next = leapSteps(step.from + step.span, step.shrunk ? step.span : step.span * (faultless ? 4 : 2), Math.random, step.shrunk);
   } else if (further && step.span > 1) {
     next = leapSteps(step.from, Math.floor(step.span / 2), Math.random, true);
   } else {
     state.see('leap:fail');
+    model.noteLeap(false);
     model.forgetPace();
   }
   s.blocks[s.bi].steps.splice(s.si + 1, 0, ...next);

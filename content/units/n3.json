@@ -34,11 +34,11 @@
      ["{一昨日|おととい}は　あめ__。", "でした", ["ました", "です", "ます"], "It was rainy the day before yesterday."]
     ],
     "build": [
-     [["{昨日|きのう}", "{図書館|としょかん}", "へ", "{行|い}きました"], "Yesterday I went to the library."],
+     [["{昨日|きのう}", "{図書館|としょかん}", "へ", "{行|い}きました"], "Yesterday I went to the library.", [["{図書館|としょかん}", "へ", "{昨日|きのう}", "{行|い}きました"]]],
      [["{何|なに}", "も", "{食|た}べませんでした"], "I did not eat anything."]
     ],
     "make": [
-     ["What did you do yesterday?", ["{昨日|きのう}{何|なに}をしましたか"]],
+     ["What did you do yesterday?", ["{昨日|きのう}{何|なに}をしましたか", "{昨日|きのう}は{何|なに}をしましたか"]],
      ["I did not study.", ["{勉強|べんきょう}しませんでした"]],
      ["I already ate.", ["もう{食|た}べました"]]
     ]

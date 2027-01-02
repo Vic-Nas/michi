@@ -2,7 +2,7 @@
 // it in a worker, and judge the result (js/sounds.js).
 
 import { MODEL, STORE, SIZE, VOCAB } from './hear-model.js';
-import { judge } from './sounds.js';
+import { closest, judge } from './sounds.js';
 
 export { SIZE };
 export const canHear = () => typeof Worker === 'function' && typeof WebAssembly === 'object' && !!globalThis.caches;
@@ -107,13 +107,16 @@ export async function samplesOf(blob) {
   }
 }
 
-/** How a recording of this line (in kana) came out, sound by sound. */
-export async function listen(blob, kana) {
+/**
+ * How a recording came out, sound by sound, against the line it comes closest to: there can be
+ * several right ways to say a thing. `forms` are in kana, and `form` says which one it was.
+ */
+export async function listen(blob, forms) {
   const samples = await samplesOf(blob);
   const copy = Float32Array.from(samples);
   // A listener that has stopped answering must not leave the exercise waiting.
   let timer;
   const late = new Promise((_, reject) => { timer = setTimeout(() => { worker?.terminate(); worker = null; waiting.clear(); reject(new Error('the listener took too long')); }, 60000); });
   const { logp } = await marked(() => Promise.race([ask({ type: 'run', samples: copy }, [copy.buffer]), late])).finally(() => clearTimeout(timer));
-  return { ...judge(kana, logp, VOCAB), samples };
+  return { ...closest(forms, kana => judge(kana, logp, VOCAB)), samples };
 }

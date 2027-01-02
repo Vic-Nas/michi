@@ -13,12 +13,10 @@ import { plain } from '../kana.js';
 import { jp, sayButton, button, topbar } from '../ui.js';
 
 const LIMIT = 1500;
-const saved = () => state.getDoc('texts')?.list ?? [];
-const keep = list => state.putDoc('texts', { list: list.slice(0, 20), u: Date.now() });
 let current = '';
 
 export function show(root, { go }) {
-  const box = h('textarea', { class: 'answer', rows: 4, maxlength: LIMIT, lang: 'ja', placeholder: 'ここに日本語を貼ってください', 'aria-label': 'Japanese text' });
+  const box = h('textarea', { class: 'answer', rows: 4, maxlength: LIMIT, lang: 'ja', placeholder: 'Paste Japanese here', 'aria-label': 'Japanese text' });
   box.value = current;
   const out = h('div');
   const older = h('div');
@@ -27,17 +25,17 @@ export function show(root, { go }) {
     const text = box.value.trim().slice(0, LIMIT);
     if (!/[\u3041-\u30ff\u4e00-\u9fff]/.test(text)) { toast('Paste some Japanese first'); return; }
     current = text;
-    keep([{ t: text, at: Date.now() }, ...saved().filter(s => s.t !== text)]);
+    state.keepText(text);
     await dict.loadCommon();
     render(out, text, go);
     list();
   };
 
   const list = () => {
-    const entries = saved().filter(s => s.t !== current);
+    const entries = state.texts().filter(s => s.t !== current);
     clear(older).append(entries.length ? h('h2', null, 'Earlier texts') : '', ...entries.map(s => h('div', { class: 'row saved' },
       h('button', { type: 'button', class: 'choice', lang: 'ja', onclick: () => { box.value = s.t; read(); scrollTo(0, 0); } }, s.t.split('\n')[0].slice(0, 40)),
-      h('button', { type: 'button', class: 'link small', onclick: () => { keep(saved().filter(x => x.t !== s.t)); list(); } }, 'Remove'))));
+      h('button', { type: 'button', class: 'link small', onclick: () => { state.removeText(s.t); list(); } }, 'Remove'))));
   };
 
   clear(root).append(h('div', null,

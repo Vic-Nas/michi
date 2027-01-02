@@ -1,37 +1,49 @@
-// Stroke order data from KanjiVG (CC BY-SA 3.0, Ulrich Apel), one small file per character.
-// It comes from a pinned release on a public CDN, or from a copy bundled with the app.
-// Either way it is kept on the device, so writing practice works offline afterwards.
+// Stroke order data from KanjiVG (CC BY-SA 3.0, Ulrich Apel). Every character of the course is in
+// one file that comes with the app, so writing works offline from the first day. Characters met
+// only through the dictionary come from a pinned release on a public CDN and are then kept.
 
 import * as db from './db.js';
-import { bundledStrokes } from './config.js';
 
 const CDN = code => `https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@r20260714/kanji/${code}.svg`;
-const SOURCES = bundledStrokes ? [code => `./data/strokes/${code}.svg`, CDN] : [CDN];
+const PATIENCE = 6000;
 const cache = new Map();
+let course = null;
 
-export const codeOf = ch => ch.codePointAt(0).toString(16).padStart(5, '0');
+const codeOf = ch => ch.codePointAt(0).toString(16).padStart(5, '0');
+
+/** The course's characters. A failed load is tried again next time. */
+function courseStrokes() {
+  course ??= fetch('./content/strokes.json', { signal: AbortSignal.timeout?.(20000) })
+    .then(res => (res.ok ? res.json() : Promise.reject(new Error(`Strokes: ${res.status}`))))
+    .catch(err => { console.warn(err); course = null; return {}; });
+  return course;
+}
 
 function parse(svg) {
   const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
   return [...doc.querySelectorAll('path')].map(p => p.getAttribute('d')).filter(Boolean);
 }
 
+async function fromElsewhere(ch) {
+  const key = 'stroke:' + codeOf(ch);
+  const kept = await db.get(key);
+  if (kept?.length) return kept;
+  try {
+    const res = await fetch(CDN(codeOf(ch)), { signal: AbortSignal.timeout?.(PATIENCE) });
+    if (!res.ok) return null;
+    const paths = parse(await res.text());
+    if (paths.length) await db.set(key, paths);
+    return paths;
+  } catch {
+    return null;
+  }
+}
+
 /** Path strings in stroke order, or null when the data cannot be had (offline, unknown sign). */
 export async function strokes(ch) {
   if (cache.has(ch)) return cache.get(ch);
-  const code = codeOf(ch);
-  let paths = await db.get('stroke:' + code);
-  if (!paths) {
-    for (const source of SOURCES) {
-      try {
-        const res = await fetch(source(code));
-        if (!res.ok) continue;
-        paths = parse(await res.text());
-        if (paths.length) { await db.set('stroke:' + code, paths); break; }
-      } catch { /* try the next source */ }
-    }
-  }
-  const result = paths?.length ? paths : null;
-  if (result) cache.set(ch, result);
-  return result;
+  const paths = (await courseStrokes())[ch] ?? await fromElsewhere(ch);
+  if (!paths?.length) return null;
+  cache.set(ch, paths);
+  return paths;
 }

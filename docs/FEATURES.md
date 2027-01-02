@@ -4,6 +4,8 @@
 - Chooses what comes next every few minutes, from what is fading, how things are going and what
   you want Japanese for: new words, sentences to read or hear, stories, grammar practice,
   writing, speaking, checkpoints. You can always pick something else.
+- Starts with one tap. A newcomer hears and writes a first character within a minute; what
+  Japanese is for and how much time there is are asked after the first ten minutes.
 - Composes new sentences from the words and grammar you have met, to read, hear, build, type or
   say, plus verb ending drills and short accounts of somebody's day. No AI is involved: the
   patterns are written by hand, so it works offline and costs nothing.
@@ -27,17 +29,18 @@
   start and pauses. Without the checker it can ask your phone's speech recognition whether you
   were understood. It also tracks how fast you read.
 - Has a level check for people who already know some Japanese.
-- Works offline once opened, and without an account.
+- Works offline once opened, and without an account. New versions arrive in the background and
+  never in the middle of a sitting.
 - Optional, with a Google sign-in: progress on several devices, reminder emails, and short
   AI comments. AI never grades, and the course is complete without it.
 
 Nine units cover spoken Japanese: contractions, set phrases and the ways characters talk.
 Longer stories, in `content/side/`, open along the way.
 
-Content runs from kana to about the top JLPT level: roughly 7,900 words, 2,400 kanji and 500
+Content runs from kana to about the top JLPT level: roughly 8,000 words, 2,400 kanji and 500
 grammar points, with about 7,900 tagged example sentences. Stages 0 to 2 are written for
 Michi. The lessons of stages 3 to 6 are built from open data, so they are less polished, and
-their stories are written for Michi, one per unit, and words are ordered by how often
-they are used. Composed sentences practise the grammar of
+their stories are written for Michi, one per unit. Words come in the order anime, drama and
+books use them most. Composed sentences practise the grammar of
 stages 0 to 2 and much of the later grammar; verb drills cover the course's verbs, including
 the later endings. The reasoning behind the design is in [DESIGN.md](DESIGN.md).

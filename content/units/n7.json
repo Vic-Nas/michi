@@ -69,7 +69,7 @@
  ],
  "story": {"scene": "house", "time": "evening", "title": "Haru's songs", "lines": [
   ["Midori", "はるは　{歌|うた}が　{大好|だいす}きでした。", "Haru loved singing."],
-  ["Midori", "わたしは　ピアノ、さとうさんは　ギター、たなかさんは　{写真|しゃしん}が　{上手|じょうず}でした。", "I was good at piano, Sato at guitar, Tanaka at photography."],
+  ["Midori", "わたしは　ピアノを　ひきました。さとうさんは　ギター、たなかさんは　{写真|しゃしん}が　{上手|じょうず}でした。", "I played the piano. Sato was good at the guitar, Tanaka at photography."],
   ["Hana", "はるさんは　{何|なに}が　{欲|ほ}しかったですか。", "What did Haru want?"],
   ["Midori", "{大|おお}きい　まちの　ステージが　{欲|ほ}しかったんです。", "A stage in a big city."],
   ["Ken", "だから、とうきょうへ？", "So Haru went to Tokyo?"],
@@ -81,7 +81,7 @@
  ]},
  "talk": [
   ["I like coffee.", ["コーヒーが{好|す}きです"]],
-  ["What food do you like?", ["どんな{料理|りょうり}が{好|す}きですか", "{何|なん}の{料理|りょうり}が{好|す}きですか"]],
+  ["What food do you like?", ["どんな{料理|りょうり}が{好|す}きですか", "{何|なん}の{料理|りょうり}が{好|す}きですか", "どんな{食|た}べ{物|もの}が{好|す}きですか"]],
   ["I want a bicycle.", ["{自転車|じてんしゃ}が{欲|ほ}しいです"]]
  ],
  "prompt": ["Say one thing you love, one you dislike and one you want.", "{旅行|りょこう}が　{大好|だいす}きです。お{酒|さけ}は　{好|す}きじゃありません。{新|あたら}しい　カメラが　{欲|ほ}しいです。", ["The thing takes が (or は in a negative)", "I did not use を with 好き"]]

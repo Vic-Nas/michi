@@ -86,7 +86,7 @@
   ["Hana", "じゃ、さとうさんを　{呼|よ}んでくる。ここで　{見|み}てて。", "Then I'll go and get Mr Sato. Stay here and watch."],
   ["Ken", "{早|はや}くしてね！", "Be quick, please!"],
   ["Sato", "どうした。", "What's up?"],
-  ["Ken", "もちが　{降|お}りないんです。", "Mochi won't come down."],
+  ["Ken", "もちが　{降|お}りてこないんです。", "Mochi won't come down."],
   ["Sato", "{落|お}ち{着|つ}け。はしごを　{持|も}ってこい。", "Calm down. Bring a ladder."],
   ["Hana", "はい！", "Yes!"],
   ["Sato", "けん、{下|した}を　{持|も}て。{絶対|ぜったい}に　{離|はな}すな。", "Ken, hold the bottom. Whatever you do, don't let go."],

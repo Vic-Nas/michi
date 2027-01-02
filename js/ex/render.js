@@ -5,9 +5,10 @@
 //   ctx.drop(reason)                          leave out this kind of step for today
 
 import { h, clear, shuffle, rng, toast } from '../util.js';
+import * as cloud from '../cloud.js';
 import { item as itemById, unitById, sentencesFor, course, storyOf } from '../content.js';
 import { plain, reading, matchesJapanese, likeness, toRomaji, romajiToKana, withEnding } from '../kana.js';
-import { jp, romaji, sayButton, button, autoplay, feedback, prose } from '../ui.js';
+import { jp, romaji, sayButton, button, autoplay, feedback, prose, saidLine } from '../ui.js';
 import * as pitch from '../pitch.js';
 import * as hear from '../hear.js';
 import * as heardView from './heard.js';
@@ -25,6 +26,7 @@ import * as sentences from '../sentences.js';
 import * as state from '../state.js';
 import * as srs from '../srs.js';
 import * as ai from '../ai.js';
+import { acceptedFor } from '../maker.js';
 import { report } from '../report.js';
 
 const SLOW_MS = 20000;
@@ -63,7 +65,7 @@ const renderers = {
     host.append(
       h('h2', null, lesson.title),
       ...lesson.notes.map(p => prose(p)),
-      button('Start', () => ctx.done({ counted: false })),
+      button('Continue', () => ctx.done({ counted: false })),
     );
   },
 
@@ -305,6 +307,7 @@ const renderers = {
         },
       });
     });
+    check.classList.add('once');
     const paint = () => {
       clear(line);
       chosen.forEach((tile, at) => line.append(h('button', { type: 'button', class: 'tile', onclick: () => { if (!answered) { chosen.splice(at, 1); paint(); } } }, jp(tile.t))));
@@ -319,7 +322,7 @@ const renderers = {
   make(host, step, ctx) {
     const data = q.build(step);
     const after = h('div');
-    const box = input({ placeholder: 'in Japanese (kana or romaji)', 'aria-label': 'Your sentence' });
+    const box = input({ placeholder: 'kana or romaji', 'aria-label': 'Your sentence' });
     const form = h('form', { class: 'typing' }, box, h('button', { class: 'btn primary', type: 'submit' }, 'Check'), showMe(box));
     let answered = false;
     form.addEventListener('submit', e => {
@@ -391,7 +394,7 @@ const renderers = {
     }
     host.append(
       h('div', { class: 'prompt' }, h('div', { class: 'ask' }, 'Change the verb'), h('div', { class: 'big' }, jp(data.item.jp, { ruby: 'always' })), h('div', { class: 'en' }, data.item.en)),
-      h('p', { class: 'ask center' }, '→ ', h('strong', null, data.ask)),
+      h('p', { class: 'ask center' }, 'Into: ', h('strong', null, data.ask)),
       answer, after,
     );
     if (!data.options) answer.querySelector('input').focus();
@@ -429,6 +432,7 @@ const renderers = {
           chime(opt.correct ? 'right' : 'wrong');
           b.classList.add(opt.correct ? 'right' : 'wrong');
           [...grid.children].forEach(c => { c.disabled = true; if (c.textContent === options[answer]) c.classList.add('right'); });
+          grid.after(saidLine(opt.correct, options[answer]));
           if (answered < step.questions.length) return;
           revealed = true;
           paint();
@@ -470,11 +474,11 @@ const renderers = {
       );
     }
     const replay = h('div', { class: 'replay' });
-    const tools = h('div', { class: 'row' },
+    const tools = h('div', { class: 'row once' },
       button('Undo', () => pad.undo(), 'ghost'),
       button('Clear', () => pad.clear(), 'ghost'),
     );
-    const check = button('Check', () => {});
+    const check = button('Check', () => {}, 'primary once');
     check.disabled = true;
     host.append(prompt, pad.el, replay, tools, check, skipRow(ctx, "Can't draw now", 'draw'), after);
 
@@ -640,6 +644,7 @@ const renderers = {
             chime(label === answer ? 'right' : 'wrong');
             b.classList.add(label === answer ? 'right' : 'wrong');
             [...grid.children].forEach(c => { c.disabled = true; if (c.textContent === answer) c.classList.add('right'); });
+            grid.after(saidLine(label === answer, answer));
             if (answered === story.questions.length) {
               questions.append(
                 h('p', null, `${right} of ${answered} right. The scene, line by line:`),
@@ -692,12 +697,13 @@ const renderers = {
   },
 
   talk(host, step, ctx) {
-    const [en, accept] = step.gen ? [step.gen.en, [step.gen.jp]] : unitById(step.unit).talk[step.n];
+    const [en, accept] = step.gen ? [step.gen.en, step.gen.clauses ? acceptedFor(step.gen) : step.gen.accept ?? [step.gen.jp]] : unitById(step.unit).talk[step.n];
     if (step.gen) model.noteSeen(plain(step.gen.jp));
     return speakingScreen(host, ctx, {
       ask: 'Say this in Japanese, out loud',
       shown: h('div', { class: 'big-en' }, en),
       target: accept[0],
+      accept,
       en,
       reveal: true,
     });
@@ -730,7 +736,7 @@ const renderers = {
     const random = rng(step.seed);
     const label = i => (i.type === 'kana' ? i.romaji : i.en);
     let left = 45, right = 0, total = 0, timer = null;
-    const area = h('div');
+    const area = h('div', { class: 'center' });
     const clock = h('div', { class: 'clock' }, '45 s');
     const stop = () => { clearInterval(timer); timer = null; };
     const next = () => {
@@ -898,9 +904,9 @@ function prompt(step) {
 }
 
 // A sentence that would not come out comes back another time.
-function remember(target, en, said) {
+function remember(accept, en, said) {
   if (!en) return;
-  model.noteSaid(target, en, said);
+  model.noteSaid(accept, en, said);
 }
 
 // Times in a row that recording went fine and recognition heard nothing: some phones cannot do
@@ -942,7 +948,7 @@ function melodyCard({ beats, k, values, verdict, best }) {
 // Record, and check what was said: sound by sound with the model on the phone when it is there,
 // else by what the phone's speech recognition writes down. The learner can overrule either.
 // Timing is measured and graded for flow.
-function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, word }) {
+function speakingScreen(host, ctx, { ask, shown, target, accept = [target], en, before, reveal, word }) {
   const after = h('div');
   const text = plain(target);
   const opened = Date.now();
@@ -954,8 +960,8 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, wor
 
   const answer = () => h('div', null, h('p', null, 'One way to say it:'), h('div', { class: 'big' }, jp(target, { ruby: 'always' })), sayButton(target) ?? '');
   const judge = (measured, fluency) => h('div', { class: 'row' },
-    button('Close', () => { remember(target, en, true); ctx.done({ counted: true, ungraded: true, correct: true, measured: measured && { ...measured, close: 1 }, fluency }); }),
-    button('Not yet', () => { remember(target, en, false); ctx.done({ counted: true, ungraded: true, correct: false, measured, fluency }); }, 'ghost'));
+    button('That was close', () => { remember(accept, en, true); ctx.done({ counted: true, ungraded: true, correct: true, measured: measured && { ...measured, close: 1 }, fluency }); }),
+    button('Not yet', () => { remember(accept, en, false); ctx.done({ counted: true, ungraded: true, correct: false, measured, fluency }); }, 'ghost'));
 
   // Without a microphone: say it, then look, then judge. The answer is never withheld.
   const unrecorded = why => {
@@ -1006,13 +1012,6 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, wor
       deaf = heard.length ? 0 : deaf + 1;
       if (deaf >= 2) state.setPrefs({ recogniseAlone: true });
     }
-    const flow = result && fluency.attempt(reading(target), result, waited);
-    const measured = flow && { said: flow.beats, saidMs: flow.ms, startMs: flow.start, pauses: flow.pauses, tries: 1 };
-    const facts = !result ? [] : !result.heard ? ['No sound was picked up.'] : flow ? [
-      `${flow.rate.toFixed(1)} sounds a second (everyday speech is about ${fluency.NATIVE})`,
-      `started after ${(flow.start / 1000).toFixed(1)} s`,
-      flow.pauses ? `${flow.pauses} pause${flow.pauses > 1 ? 's' : ''}` : 'no pauses',
-    ] : [`${(result.totalMs / 1000).toFixed(1)} s`, 'too short to judge the flow'];
     const player = result ? h('audio', { controls: true, src: result.url }) : '';
     let sounds = null;
     if (ears && result?.heard) {
@@ -1021,7 +1020,7 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, wor
       try {
         await hear.load((got, total) => { status.textContent = heardView.progress(got, total); });
         status.textContent = 'Listening closely…';
-        sounds = await hear.listen(result.blob, reading(target));
+        sounds = await hear.listen(result.blob, accept.map(reading));
       } catch (err) {
         console.warn('Sound check', err);
         earFailed = true;
@@ -1029,7 +1028,17 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, wor
       }
       if (gone) return;
     }
-    const came = Math.max(0, ...heard.map(x => (matchesJapanese(x, [target]) ? 1 : likeness(x, target))));
+    // There can be several right ways to say it: compare with the one that was said.
+    const near = form => Math.max(0, ...heard.map(x => (matchesJapanese(x, [form]) ? 1 : likeness(x, form))));
+    const came = Math.max(...accept.map(near));
+    const said = sounds ? accept[sounds.form] : accept.find(form => near(form) === came);
+    const flow = result && fluency.attempt(reading(said), result, waited);
+    const measured = flow && { said: flow.beats, saidMs: flow.ms, startMs: flow.start, pauses: flow.pauses, tries: 1 };
+    const facts = !result ? [] : !result.heard ? ['No sound was picked up.'] : flow ? [
+      `${flow.rate.toFixed(1)} sounds a second (everyday speech is about ${fluency.NATIVE})`,
+      `started after ${(flow.start / 1000).toFixed(1)} s`,
+      flow.pauses ? `${flow.pauses} pause${flow.pauses > 1 ? 's' : ''}` : 'no pauses',
+    ] : [`${(result.totalMs / 1000).toFixed(1)} s`, 'too short to judge the flow'];
     const understood = came >= 0.9;
     const own = () => [h('p', null, result ? 'Compare the two. How close were you?' : 'How close were you?'), judge(measured, result?.heard ? result : null)];
     const verdict = h('div');
@@ -1042,9 +1051,9 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, wor
     }
     // Continue on the checker's word, unless the learner says it got them wrong.
     const passed = title => {
-      const accept = button('Continue', () => { remember(target, en, true); ctx.done({ counted: true, ungraded: true, correct: true, measured: measured && { ...measured, close: 1 }, fluency: result?.heard ? result : null }); });
+      const onward = button('Continue', () => { remember(accept, en, true); ctx.done({ counted: true, ungraded: true, correct: true, measured: measured && { ...measured, close: 1 }, fluency: result?.heard ? result : null }); });
       const overrule = button('That is not what I said', () => clear(verdict).append(...own()), 'ghost');
-      verdict.append(h('p', null, h('strong', null, title)), h('div', { class: 'row' }, accept, overrule));
+      verdict.append(h('p', null, h('strong', null, title)), h('div', { class: 'row' }, onward, overrule));
     };
     if (sounds) {
       if (sounds.score < 0.5) verdict.append(h('p', null, 'That did not sound like this line. Try again, or judge for yourself.'), ...own());
@@ -1070,7 +1079,7 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, wor
       melody,
       facts.length ? h('p', { class: 'note' }, facts.join(' · ')) : '',
       verdict,
-      result ? aiSpeechButton(result.blob, target) ?? '' : '',
+      result ? aiSpeechButton(result.blob, said) ?? '' : '',
     );
     mic.disabled = false;
   }
@@ -1172,7 +1181,7 @@ function reportLink(target) {
       clear(box).append(text, button('Send', () => {
         if (!text.value.trim()) { clear(box).append(ask); return; }
         report('content', { target, text: text.value.trim() });
-        clear(box).append(h('p', { class: 'note center' }, 'Thank you, noted.'));
+        clear(box).append(h('p', { class: 'note center' }, cloud.currentUser() ? 'Thank you, sent.' : 'Thank you. It is kept on this phone, and goes to the author when you sign in.'));
       }, 'ghost'));
       text.focus();
     },

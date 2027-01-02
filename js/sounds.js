@@ -103,6 +103,12 @@ function pair(slots, heard) {
   return { got, extra: extra.reverse() };
 }
 
+/** The best judged of several right lines; the first one given wins a tie. */
+export function closest(forms, judged) {
+  const worth = r => r.score - r.notes.length / r.beats.length;
+  return forms.map((kana, form) => ({ ...judged(kana), form })).reduce((best, r) => (worth(r) > worth(best) ? r : best));
+}
+
 /**
  * Compare a recording's phones with what the line asks for. Returns the beats, each marked ok or
  * not, short notes on what differed, the share of sounds that came through, and where in the

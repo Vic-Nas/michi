@@ -159,7 +159,7 @@ export function show(root, ctx) {
   group('',
     linkRow('Privacy and credits', () => go('about')),
     owner,
-    linkRow('Delete everything', async () => {
+    linkRow(user ? 'Delete account and progress' : 'Delete my progress', async () => {
       const where = user ? 'on this phone and on the server, including your account' : 'on this phone';
       if (!confirm(`Delete all your progress ${where}? This cannot be undone.`)) return;
       try {
@@ -192,7 +192,7 @@ export function showAbout(root, { go }) {
   clear(root).append(h('div', null,
     topbar('', () => go(state.profile()?.onboarded ? 'settings' : 'welcome')),
     h('h1', null, 'Privacy'),
-    h('p', null, 'Without an account, your progress stays on your phone and nothing about you is sent to us or to Google. The app itself comes from GitHub, and stroke-order drawings from the jsDelivr network, which see your address as any website does.'),
+    h('p', null, 'Without an account, your progress stays on your phone and nothing about you is sent to us or to Google. The app itself comes from GitHub, which sees your address as any website does. If you choose the sound check, its model comes from Hugging Face and the program that runs it from the jsDelivr network, which see it too, but never your voice.'),
     h('p', null, 'If you sign in with Google, these are stored on Google’s Firebase service: your name and email address, your settings, your progress and study time, the memory hooks you write and texts you paste in, error reports from the app and mistakes you report in the course. The person running this copy of the app can see your name, email, study time, place in the course and reports, and could read stored progress and texts in the database.'),
     h('p', null, 'Recordings stay on your phone unless you ask for them to be checked: by your phone’s own speech recognition (if you say yes to it, which sends your voice to Apple or Google), or by the button asking AI to listen. This app does not store them.'),
     h('p', null, 'Reading aloud uses your phone’s voices, and some of those work through their maker’s servers.'),
@@ -214,5 +214,10 @@ export function showAbout(root, { go }) {
     h('p', null, 'The dictionary is ', h('a', { href: 'https://www.edrdg.org/jmdict/j_jmdict.html', rel: 'noopener' }, 'JMdict'),
       ', property of the Electronic Dictionary Research and Development Group, used under its ',
       h('a', { href: 'https://www.edrdg.org/edrdg/licence.html', rel: 'noopener' }, 'licence'), ' (CC BY-SA 4.0) and shortened.'),
+    h('p', null, 'Where the pitch falls in each word comes from ', h('a', { href: 'https://github.com/mifunetoshiro/kanjium', rel: 'noopener' }, 'Kanjium'),
+      ' by Uros O. (CC BY-SA 4.0). The sound check uses ', h('a', { href: 'https://huggingface.co/prj-beatrice/japanese-hubert-base-phoneme-ctc', rel: 'noopener' }, 'a Japanese speech model'),
+      ' by prj-beatrice (Apache License 2.0).'),
+    h('p', null, 'Words are put in order of use with the frequency lists of ', h('a', { href: 'https://jiten.moe', rel: 'noopener' }, 'Jiten'),
+      ', made from anime, dramas and other Japanese works (', h('a', { href: 'https://creativecommons.org/licenses/by-sa/4.0/', rel: 'noopener' }, 'CC BY-SA 4.0'), ').'),
   ));
 }

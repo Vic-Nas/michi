@@ -7,3 +7,5 @@ th { color: var(--soft); font-weight: 600; white-space: nowrap; }
 td.num { text-align: right; white-space: nowrap; }
 .admin .field input[type=text], .admin .field input[type=number] { min-height: 2.6rem; flex: 1 1 12rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--card); color: var(--ink); padding: 0 0.5rem; }
 .warn { color: var(--bad, #b3261e); font-weight: 600; }
+.admin th, .admin td { min-width: 5.6rem; }
+.admin .stats + .stats { margin-top: 0.5rem; }

@@ -18,7 +18,7 @@ function stems(word, cls) {
   }
   if (cls === 'kuru') {
     // {来|く}る keeps its kanji while the reading changes.
-    const as = sound => (word.includes('{') ? word.slice(0, -1).replace('|く}', `|${sound}}`) : word.slice(0, -2) + sound);
+    const as = sound => (word.includes('|く}') ? word.slice(0, -1).replace('|く}', `|${sound}}`) : word.slice(0, -2) + sound);
     return { i: as('き'), a: as('こ'), te: as('き') + 'て', ta: as('き') + 'た', pot: as('こ') + 'られ', pass: as('こ') + 'られ', caus: as('こ') + 'させ', vol: as('こ') + 'よう', ba: as('く') + 'れば' };
   }
   const base = word.slice(0, -1);

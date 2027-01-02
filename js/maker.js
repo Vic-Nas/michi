@@ -161,7 +161,8 @@ export const FRAMES = {
     const past = isPast(form);
     const time = t.pick('time', [NOTHING, ...timesFor(past)], x => (x.none ? 2 : 1));
     const place = t.pick('place', [NOTHING, ...placesFor(verb.at)], x => (x.none ? 2 : 1));
-    if (clash(obj, time) || indoors(obj, place) || (obj.own && !subj.me)) throw NONE;
+    // まいにち with a negative wants は, and then says something subtler than the drill means.
+    if (clash(obj, time) || (isNeg(form) && time.when === 'habit') || indoors(obj, place) || (obj.own && !subj.me)) throw NONE;
     const verbEn = predicate(subj, verbFor(verb, obj), { past, neg: isNeg(form), future: !past && time.when === 'future' });
     const general = !past && time.when !== 'future' && (isNeg(form) || time.when === 'habit');
     return one(
@@ -264,7 +265,7 @@ export const FRAMES = {
 
   now(t) {
     if (!taught('teiru')) throw NONE;
-    const verb = t.pick('verb', verbsWith(v => v.obj && !L.suits(v, ['forget', 'memorise', 'call', 'open', 'close', 'takeoff', 'borrow', 'lend', 'collect'])));
+    const verb = t.pick('verb', verbsWith(v => v.obj && !L.suits(v, ['forget', 'memorise', 'call', 'open', 'close', 'takeoff', 'borrow', 'lend', 'collect', 'show'])));
     const obj = t.pick('obj', known(L.NOUNS[verb.obj]));
     const subj = t.pick('subj', subjects(), subjectWeight);
     const place = t.pick('place', [NOTHING, ...placesFor(verb.at)], x => (x.none ? 2 : 1));
@@ -310,7 +311,7 @@ export const FRAMES = {
     const kind = t.pick('kind', kinds, () => 1);
     const form = t.pick('form', forms(['masu', 'mashita']), formWeight);
     const past = form === 'mashita';
-    const able = verbsWith(v => ['food', 'drink', 'reading', 'watching', 'language', 'study', 'sound', 'dish', 'washable', 'tidyable'].includes(v.obj) || L.suits(v, ['getup', 'sleep']));
+    const able = verbsWith(v => v !== L.VERBS.teach && ['food', 'drink', 'reading', 'watching', 'language', 'study', 'sound', 'dish', 'washable', 'tidyable'].includes(v.obj) || L.suits(v, ['getup', 'sleep']));
     const first = t.pick('first', able.filter(v => (kind === 'after' ? v !== L.VERBS.sleep : v !== L.VERBS.getup)));
     const firstObj = first.obj ? t.pick('firstObj', known(L.NOUNS[first.obj])) : NOTHING;
     const second = t.pick('second', able.filter(v => v !== first && v.obj && v.obj !== first.obj));

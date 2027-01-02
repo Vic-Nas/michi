@@ -29,10 +29,21 @@ import * as fluency from './fluency.js';
 import { DAY, dayKey, rng } from './util.js';
 
 const results = [];
+// tests.html?part=2&of=3 runs a share of the tests, so that several pages can split the work.
+// The long simulation and what is read from it are the first share, the rest is dealt out.
+const ask = new URLSearchParams(globalThis.location?.search);
+const PART = Number(ask.get('part') ?? 1) - 1;
+const OF = Number(ask.get('of') ?? 1);
+let count = 0;
+let simulating = false;
+
 function test(name, fn) {
+  if (OF > 1 && (simulating ? PART !== 0 : 1 + count++ % (OF - 1) !== PART)) return;
+  if (ask.has('log')) console.info(name);
+  const began = performance.now();
   try {
     fn();
-    results.push({ name, ok: true });
+    results.push({ name, ok: true, ms: Math.round(performance.now() - began) });
   } catch (err) {
     results.push({ name, ok: false, error: String(err?.stack ?? err) });
   }
@@ -81,6 +92,8 @@ test('sound check: what differs is named, and nothing else', () => {
     ids.forEach((id, t) => { logp[t * VOCAB.length + id] = -0.01; });
     return logp;
   };
+  const choice = sounds.closest(['はな', 'さかな'], kana => sounds.judge(kana, heard('s a k a n a'), VOCAB));
+  equal([choice.form, choice.notes.length], [1, 0], 'any right way of saying it counts');
   const said = (line, phones) => sounds.judge(line, heard(phones), VOCAB);
   equal(said('こんにちは。', 'k o N n i ch i w a').notes, [], 'は as the particle');
   equal(said('こうこう', 'k o o k o o').notes, [], 'long vowels');
@@ -456,8 +469,9 @@ export async function run() {
   });
 
   await state.wipe();
-  const log = simulate(120, prefs);
-  console.log('simulation', JSON.stringify(log.summary));
+  simulating = true;
+  const log = OF === 1 || PART === 0 ? simulate(120, prefs) : null;
+  if (log) console.log('simulation', JSON.stringify(log.summary));
 
   test('four months of a simulated learner: never out of things to do', () => {
     ok(log.empty === 0, 'sittings with nothing to offer: ' + log.empty);
@@ -494,6 +508,7 @@ export async function run() {
     }
   });
 
+  simulating = false;
   test('numbers, dates and times are read as Japanese reads them', () => {
     equal([300, 350, 600, 800, 8600, 10000, 15, 3000].map(life.numberKana),
       ['さんびゃく', 'さんびゃくごじゅう', 'ろっぴゃく', 'はっぴゃく', 'はっせんろっぴゃく', 'いちまん', 'じゅうご', 'さんぜん']);
@@ -559,8 +574,8 @@ export async function run() {
   });
 
   test('two devices keep both their saved texts and what was noticed', () => {
-    const texts = state.merge('texts', { list: [{ t: 1 }], u: 1 }, { list: [{ t: 2 }], u: 2 });
-    equal(texts.list.map(x => x.t), [2, 1]);
+    const texts = state.merge('texts', { list: [{ t: '一', at: 1 }], u: 1 }, { list: [{ t: '二', at: 2 }], u: 2 });
+    equal(texts.list.map(x => x.t), ['二', '一']);
     const merged = state.merge('model',
       { acc: { all: { p: 0.9, n: 50 } }, confused: { 'a b': 3 }, taste: {}, seen: { x: 5 }, u: 1 },
       { acc: { all: { p: 0.5, n: 10 } }, confused: { 'c d': 2 }, taste: {}, seen: { y: 6 }, u: 2 });
@@ -671,6 +686,60 @@ export async function run() {
     ok(said(1600, 3).level !== 'Smooth', 'pauses count');
     equal(said(1600, 0).start, 1000);
     ok(!fluency.attempt('はい', { heard: true, totalMs: 600, latencyMs: 0, pauses: 0 }), 'too short to judge');
+  });
+
+  await state.wipe();
+  test('while a checkpoint waits, no words from beyond the course are offered', () => {
+    const [first] = content.course.units;
+    for (const it of first.items) srs.record(it.id, srs.skillsOf(it)[0], 3, 'choose');
+    first.lessonIds.forEach(state.markLesson);
+    const offers = director.suggest({ left: 20, seed: 1 });
+    ok(!offers.some(o => o.type === 'lesson') && offers.some(o => o.type === 'check'), offers.map(o => o.title).join());
+  });
+
+  await state.wipe();
+  test('in a short sitting, reviews leave room for something else', () => {
+    for (const it of content.course.byType.kana.slice(0, 60)) srs.record(it.id, 'see', 3, 'choose', Date.now() - 20 * DAY);
+    const size = left => director.suggest({ left, seed: 1 }).find(o => o.type === 'review').build().length;
+    ok(size(5) <= 18 && size(30) >= 30, `${size(5)} and ${size(30)}`);
+  });
+
+  await state.wipe();
+  test('looks ahead that find nothing come less and less often', () => {
+    apply(4);
+    for (let i = 0; i < 30; i++) model.noteAnswer('see', true);
+    const offered = days => director.suggest({ left: 20, history: ['review'], seed: 1, now: Date.now() + days * DAY }).some(o => o.type === 'leap');
+    state.see('leap:fail');
+    model.noteLeap(false);
+    ok(!offered(9) && offered(11), 'ten days after the first');
+    model.noteLeap(false);
+    ok(!offered(19) && offered(21), 'twenty after the second');
+    model.noteLeap(true);
+    ok(offered(11), 'from the start again once one has been passed');
+  });
+
+  await state.wipe();
+  test('producing a word counts for its meaning, and time stops at the answer', () => {
+    const it = content.course.byType.word[20];
+    const then = Date.now() - 60 * DAY;
+    for (const skill of ['mean', 'say']) srs.record(it.id, skill, 3, 'choose', then);
+    session.startWith([{ kind: 'review', title: 'Review', steps: [{ f: 'type', item: it.id, skill: 'say' }] }]);
+    session.shown(Date.now() - 3000);
+    const ms = session.elapsed();
+    ok(ms >= 3000 && ms < 4000 && session.elapsed() === ms, 'the first look is the one that counts');
+    session.grade(it.id, 'say', 3, 'type');
+    ok(srs.cardOf(it, 'mean').due > Date.now(), 'the meaning is not asked as well');
+    session.abandon();
+  });
+
+  await state.wipe();
+  test('progress follows a word that has moved to another unit', () => {
+    const it = content.course.byType.word[20];
+    const other = content.course.units.find(u => u.id !== it.unit).id;
+    state.putCards(other, { [srs.cardId(it.id, 'mean')]: { s: 30, d: 5, t: 1, due: 2, n: 4, l: 1, u: 1 } });
+    ok(!srs.introduced(it), 'not found in its new place');
+    srs.rehome();
+    equal([srs.cardOf(it, 'mean').n, srs.skillSummary().mean.n], [4, 1], 'found, and counted once');
   });
 
   return results;

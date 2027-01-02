@@ -37,11 +37,15 @@ function applyTheme() {
   doc.style.fontSize = `${Math.round(prefs.textScale * 100)}%`;
 }
 
-export function go(route, param) {
+/** replace: this screen takes the place of the present one in the browser's history. */
+export function go(route, param, replace = false) {
   const hash = `#${route}${param ? '/' + encodeURIComponent(param) : ''}`;
   if (location.hash === hash) render();
+  else if (replace) location.replace(hash);
   else location.hash = hash;
 }
+
+const NAMES = { course: 'The road', unit: 'Unit', library: 'Library', text: 'Your own text', progress: 'Me', settings: 'Settings', about: 'Privacy', sitting: 'Study' };
 
 function render() {
   cleanup?.();
@@ -61,6 +65,7 @@ function render() {
     else a.removeAttribute('aria-current');
   }
   scrollTo(0, 0);
+  document.title = NAMES[route] ? `${NAMES[route]} · Michi` : 'Michi: learn Japanese from zero';
   try {
     const result = ROUTES[route](root, { go, param, app });
     if (typeof result === 'function') cleanup = result;
@@ -95,7 +100,7 @@ async function welcomeBack() {
     } else if (done) {
       await sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
       // A new account carries on with the setup questions, not back to the front page.
-      if (!state.profile()?.onboarded) history.replaceState(null, '', '#welcome/why');
+      if (!state.profile()?.onboarded) history.replaceState(null, '', '#welcome/level');
     }
   } catch (err) {
     toast(err.message);
@@ -103,6 +108,7 @@ async function welcomeBack() {
 }
 
 async function boot() {
+  window.michiStarted = true;
   const returning = cloud.takeReturn();
   watchErrors(VERSION);
   clear(nav).append(...TABS.map(([route, name, label]) => h('a', { href: '#' + route, dataset: { route } }, icon(name), label)));
@@ -112,6 +118,7 @@ async function boot() {
   try {
     await content.load();
     dict.register();
+    srs.rehome();
     // Near the end of the course, new words come from the dictionary.
     if ((srs.currentUnit()?.stage ?? 0) >= content.course.stages.length - 3) dict.loadCommon();
     await sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
@@ -121,7 +128,11 @@ async function boot() {
     return;
   }
   if (returning) await welcomeBack();
-  addEventListener('hashchange', render);
+  addEventListener('hashchange', () => {
+    render();
+    // A new screen is read from its top, not from where the last one was left.
+    if (!root.contains(document.activeElement)) { root.tabIndex = -1; root.focus({ preventScroll: true }); }
+  });
   render();
   const notSaving = () => toast('This browser is not saving data. Progress will be lost when you close it.');
   if (!db.persistent) notSaving();
@@ -131,6 +142,7 @@ async function boot() {
   cloud.onUser(async () => {
     // Data may have arrived from another device; redraw screens that are safe to redraw.
     dict.register();
+    srs.rehome();
     await sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
     const route = location.hash.slice(1).split('/')[0] || 'today';
     if (['today', 'progress', 'course', 'library', 'settings'].includes(route)) { applyTheme(); render(); }
@@ -139,8 +151,26 @@ async function boot() {
   cloud.wasSignedIn().then(yes => (yes || returning) && cloud.start().then(ok => ok && loadBanner()));
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline support', err));
+    keepUpToDate().catch(err => console.warn('Offline support', err));
   }
+}
+
+/** A new version is fetched in the background and shown at the next quiet moment, never mid-sitting. */
+async function keepUpToDate() {
+  const sw = navigator.serviceWorker;
+  const updating = !!sw.controller;
+  const quiet = () => ['', 'today'].includes(location.hash.slice(1).split('/')[0]);
+  let stale = false;
+  sw.addEventListener('controllerchange', () => {
+    if (!updating) return;
+    stale = true;
+    // Just opened, and nothing touched yet: change over at once.
+    if (quiet() && performance.now() < 20000 && !navigator.userActivation?.hasBeenActive) location.reload();
+  });
+  addEventListener('hashchange', () => { if (stale && quiet()) location.reload(); });
+  const registration = await sw.register('./sw.js');
+  // An app kept open for days on a phone would otherwise never look for a new version.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) registration.update().catch(() => {}); });
 }
 
 addEventListener('beforeinstallprompt', e => {

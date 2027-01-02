@@ -36,7 +36,7 @@
      ["いすの　__に　かばんが　あります。", "{下|した}", ["{上|うえ}", "{中|なか}", "{前|まえ}"], "There is a bag under the chair."]
     ],
     "build": [
-     [["{机|つくえ}", "の", "{上|うえ}", "に", "{本|ほん}が", "あります"], "There is a book on the desk."],
+     [["{机|つくえ}", "の", "{上|うえ}", "に", "{本|ほん}が", "あります"], "There is a book on the desk.", [["{本|ほん}が", "{机|つくえ}", "の", "{上|うえ}", "に", "あります"]]],
      [["ねこは", "{外|そと}", "に", "います"], "The cat is outside."]
     ],
     "make": [
@@ -54,11 +54,11 @@
     "examples": [["{本|ほん}と　ペンが　あります。", "There is a book and a pen."], ["はこに　てがみや　しゃしんが　あります。", "In the box are letters, photos and so on."], ["ねこと　いぬが　います。", "There is a cat and a dog."]],
     "pick": [
      ["つくえの　うえに　ペン__ノートが　あります。それだけです。", "と", ["や", "も", "の"], "There is a pen and a notebook on the desk. That is all."],
-     ["まちには　てら__{公園|こうえん}などが　あります。", "や", ["と", "に", "を"], "The town has temples, parks and so on."],
+     ["まちには　てら__{公園|こうえん}などが　あります。", "や", ["で", "に", "を"], "The town has temples, parks and so on."],
      ["{男|おとこ}の{人|ひと}__{女|おんな}の{人|ひと}が　います。", "と", ["で", "を", "へ"], "There is a man and a woman."]
     ],
     "build": [
-     [["はこに", "てがみ", "や", "しゃしんが", "あります"], "In the box are letters, photos and so on."],
+     [["はこに", "てがみ", "や", "しゃしんが", "あります"], "In the box are letters, photos and so on.", [["てがみ", "や", "しゃしんが", "はこに", "あります"]]],
      [["ねこ", "と", "いぬが", "います"], "There is a cat and a dog."]
     ],
     "make": [

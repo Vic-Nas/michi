@@ -49,7 +49,7 @@ export function show(root, { go }) {
   const row = it => h('li', null,
     h('span', { class: 'itemjp' }, jp(it.jp, { ruby: 'always' })),
     h('span', { class: 'grow' }, it.type === 'kana' ? it.romaji : it.en),
-    srs.introduced(it) ? h('meter', { min: 0, max: 1, low: 0.6, high: 0.85, optimum: 1, value: srs.mastery(it) }) : '',
+    srs.introduced(it) ? h('meter', { min: 0, max: 1, low: 0.6, high: 0.85, optimum: 1, value: srs.mastery(it), 'aria-label': 'How well you know it' }) : '',
     it.type === 'kanji' || it.type === 'grammar' ? '' : sayButton(it.jp) ?? '');
   const search = () => {
     const q = box.value.trim().toLowerCase();

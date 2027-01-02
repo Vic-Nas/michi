@@ -55,7 +55,7 @@
     "pick": [
      ["はなさんは　がくせいです。けんさん__がくせいです。", "も", ["は", "の", "か"], "Hana is a student. Ken is too."],
      ["これは　パンです。あれ__パンです。", "も", ["を", "の", "に"], "This is bread. So is that."],
-     ["ギターも　すきです。ピアノ__すきです。", "も", ["じゃ", "の", "か"], "I like the guitar. I like the piano too."]
+     ["ギターは　すきです。ピアノ__すきです。", "も", ["じゃ", "の", "か"], "I like the guitar. I like the piano too."]
     ],
     "build": [
      [["けんさん", "も", "がくせい", "です"], "Ken is a student too."],
@@ -82,7 +82,7 @@
  "talk": [
   ["I am not a teacher.", ["わたしはせんせいじゃありません", "せんせいじゃありません", "せんせいじゃないです"]],
   ["Me too.", ["わたしも", "わたしもです"]],
-  ["Is there a bus?", ["バスはありますか"]]
+  ["Is that a bus?", ["あれはバスですか", "それはバスですか"]]
  ],
  "prompt": ["Write one thing you are not, and one thing you like too.", "わたしは　せんせいじゃありません。ダンスも　すきです。", ["I used じゃありません or じゃないです", "も took the place of は"]]
 }

@@ -40,7 +40,8 @@ export function distractors(it, label, count, random) {
   // Compare what is actually shown: readings above kanji can be hidden.
   const shown = x => plain(String(label(x))).toLowerCase();
   const answer = shown(it);
-  return uniqueBy(ranked, shown).filter(x => x.id !== it.id && shown(x) !== answer).slice(0, count);
+  // Nor may another word with the very same meaning stand as a wrong one.
+  return uniqueBy(ranked, shown).filter(x => x.id !== it.id && shown(x) !== answer && (!it.en || x.en !== it.en)).slice(0, count);
 }
 
 function options(it, label, random, rivals) {
@@ -125,6 +126,23 @@ function formQuestion(it, step, random) {
   return { ...q, options: shuffle(labels.map(x => ({ label: show(x), correct: x === answer })), random) };
 }
 
+// Words by sound, made again when words have been added.
+let bySound = new Map();
+let indexed = 0;
+function soundingLike(it) {
+  const words = course.byType.word;
+  if (indexed !== words.length) {
+    bySound = new Map();
+    for (const word of words) {
+      const sound = soundOf(word.kana);
+      if (!bySound.has(sound)) bySound.set(sound, []);
+      bySound.get(sound).push(word);
+    }
+    indexed = words.length;
+  }
+  return (bySound.get(soundOf(it.kana)) ?? []).filter(x => x.id !== it.id);
+}
+
 export function build(step) {
   const random = rng(step.seed ?? 1);
   if (step.f === 'read') return sentenceQuestion(step, random);
@@ -172,7 +190,7 @@ export function build(step) {
       const w = wordWith(it);
       if (w) return { ...base, ask: 'Type the reading of this word', big: plain(w.jp), sub: w.en, accept: [reading(w.jp)], model: reading(w.jp), say: reading(w.jp) };
     }
-    return { ...base, ask: 'Say it in Japanese (romaji or kana)', big: it.en, accept: [it.jp], model: it.jp, say: it.kana };
+    return { ...base, ask: 'Say it in Japanese (romaji or kana)', big: it.en, accept: [it.jp, ...course.byType.word.filter(x => x.en === it.en && x.id !== it.id).map(x => x.jp)], model: it.jp, say: it.kana };
   }
 
   if (step.f === 'choose') {
@@ -184,8 +202,7 @@ export function build(step) {
     if (it.type === 'word') {
       if (skill === 'hear') {
         // Words that sound alike would both be right, so keep them out.
-        const sound = soundOf(it.kana);
-        const alikeSound = new Set(course.byType.word.filter(x => x.id !== it.id && soundOf(x.kana) === sound).map(x => x.en));
+        const alikeSound = new Set(soundingLike(it).map(x => x.en));
         return { ...q, ask: 'What does this mean?', audio: it.kana, options: options(it, x => x.en, random).filter(o => o.correct || !alikeSound.has(o.label)), model: `${plain(it.jp)}: ${it.en}` };
       }
       if (skill === 'say') return { ...q, ask: 'Which is it in Japanese?', big: it.en, options: options(it, x => x.jp, random), model: it.jp };

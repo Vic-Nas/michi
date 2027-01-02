@@ -34,6 +34,10 @@ export function notePace(correct, ms) {
 
 export const forgetPace = () => write({ recent: [] });
 
+/** Looks ahead that found nothing known, one after another. Each makes the next one wait longer. */
+export const missedLeaps = () => read().leaps ?? 0;
+export const noteLeap = passed => write({ leaps: passed ? 0 : missedLeaps() + 1 });
+
 /** Nearly everything right, and at once: what is being asked is well behind this learner. */
 export function ahead() {
   const recent = read().recent ?? [];
@@ -73,6 +77,9 @@ export function resolveConfusion(a, b) {
   write({ confused });
 }
 
+/** The last few activities, over several sittings: a short sitting has room for only one or two. */
+export const lately = () => read().lately ?? [];
+
 /** Skips weigh on an activity and fade each time it is done. */
 export function noteTaste(type, skipped) {
   const taste = { ...read().taste };
@@ -80,7 +87,7 @@ export function noteTaste(type, skipped) {
   taste[type] = skipped
     ? { skips: t.skips + 1, runs: t.runs }
     : { skips: t.skips * 0.7, runs: t.runs + 1 };
-  write({ taste });
+  write(skipped ? { taste } : { taste, lately: [...lately(), type].slice(-6) });
 }
 
 export const liking = type => clamp(1 / (1 + 0.5 * (read().taste[type]?.skips ?? 0)), 0.35, 1);
@@ -101,8 +108,9 @@ export function noteSeen(text) {
 }
 
 /** A sentence judged "not yet" is kept until it comes out. */
-export function noteSaid(jp, en, said) {
+export function noteSaid(accept, en, said) {
+  const jp = accept[0];
   const rest = (read().unsaid ?? []).filter(x => x.jp !== jp);
-  write({ unsaid: said ? rest : [...rest, { jp, en }].slice(-20) });
+  write({ unsaid: said ? rest : [...rest, { jp, en, accept: accept.slice(0, 8) }].slice(-20) });
 }
 export const unsaid = () => read().unsaid ?? [];

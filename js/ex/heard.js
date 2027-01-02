@@ -26,8 +26,8 @@ export function offer(done) {
     answered();
     status.textContent = 'Ready.';
     done(true);
-  });
-  const row = h('div', { class: 'row' }, yes, button('Not now', () => { answered(); card.remove(); done(false); }, 'ghost'));
+  }, 'ghost');
+  const row = h('div', { class: 'row' }, yes, button('Not now', () => { answered(); card.remove(); done(false); }, 'text'));
   const card = h('div', { class: 'card' }, h('p', null, h('strong', null, 'Check every sound you say?')), status, row);
   return card;
 }

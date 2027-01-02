@@ -15,7 +15,7 @@ const DUTY = ['@duty'];
 const OFFER = ['@offer'];
 const HABIT = ['eat', 'drink', 'read', 'write', 'watch', 'listen', 'speak', 'study', 'teach', 'sing', 'photo', 'instrument', 'sport', 'buy', 'make', 'bake', 'wash', 'fix', 'collect', 'borrow', 'lend', 'send', 'enjoy', 'grow'];
 // Things one can be said to do day after day; nobody buys or lends something every morning.
-const ROUTINE = HABIT.filter(v => !['buy', 'lend', 'borrow', 'send'].includes(v));
+const ROUTINE = HABIT.filter(v => !['buy', 'lend', 'borrow', 'send', 'grow'].includes(v));
 const TALK = ['read', 'write', 'speak', 'study', 'memorise', 'sing', 'instrument', 'eat', 'drink', 'make', 'fix'];
 const LEARN = ['study', 'read', 'memorise', 'speak', 'learn', 'studydeep'];
 const TREAT = ['eat', 'drink', 'watch'];
@@ -47,7 +47,7 @@ const SIMPLE = [
   ['n4-yotei', 'future', 'dict', '{予定|よてい}+です', '{S} {be} due to {V}{T}.', { v: ['study', 'teach', 'memorise', 'speak', 'sing', 'instrument', 'sport', 'giveback', 'deliver', 'hand', 'visit', 'welcome', 'learn', 'photo', 'tidy', 'send', 'post'] }],
   ['n4-koto-ni-suru', 'past', 'dict', 'ことに+しました', '{S} decided{T} to {V}.'],
   ['n4-koto-ni-naru', 'none', 'dict', 'ことに+なりました', 'It has been decided that {s} will {V}.', { v: ['teach', 'study', 'sing', 'instrument', 'sport', 'speak', 'deliver', 'welcome', 'learn', 'studydeep'] }],
-  ['n4-nasai', 'none', 'stem', 'なさい', '{V}, now. (to a child)', { you: true, v: ['eat', 'drink', 'read', 'write', 'study', 'memorise', 'wash', 'tidy', 'giveback', 'post'], only: sober }],
+  ['n4-nasai', 'none', 'stem', 'なさい', '{V}, now. (to a child)', { you: true, v: ['eat', 'read', 'write', 'study', 'memorise', 'wash', 'tidy', 'giveback'], only: sober }],
   ['n4-na-prohibition', 'none', 'dict', 'な', 'Don’t {V}! (blunt)', { you: true, g: 'neg' }],
   ['n3-koto-instruction', 'none', 'dict', 'こと', '{V}. (a written rule)', { you: true, v: ['read', 'write', 'memorise', 'study', 'speak', 'wash', 'giveback', 'tidy', 'post'], only: sober }],
   ['n1-bekarazu-bekarazaru', 'none', 'dict', 'べからず', 'Do not {V}. (old style sign)', { you: true, g: 'neg', v: ['photo', 'open', 'close', 'throwaway'], gen: true }],
@@ -74,8 +74,7 @@ const SIMPLE = [
   ['n2-ni-soui-nai', 'future', 'dict', 'に+{相違|そうい}ありません', 'There is no doubt {s} will {V}{T}.', { who: 'other' }],
   ['n3-ni-kimatte-iru', 'future', 'dict', 'に+{決|き}まっています', 'Of course {s} will {V}{T}.', { who: 'other' }],
   ['n3-ki-ga-suru', 'future', 'dict', '{気|き}が+します', 'I have a feeling {s} will {V}{T}.', { who: 'other', g: 'may' }],
-  ['n4-ka-dou-ka', 'future', 'dict', 'かどうか+わかりません', 'I don’t know whether {s} will {V}{T}.', { who: 'other', g: 'may' }],
-  ['n4-ka-embedded-question', 'past', 'ta', 'か+{知|し}っていますか', 'Do you know whether {s} {Ved}{T}?', { who: 'other' }],
+  ['n4-ka-dou-ka', 'future', 'dict', 'かどうか+わかりません', 'I don’t know whether {s} will {V}{T}.', { who: 'other', g: 'may', ga: true }],
   ['n4-to-omou', 'future', 'dict', 'と+{思|おも}います', 'I think {s} will {V}{T}.', { who: 'other', g: 'may' }],
   ['n4-to-iu-say', 'future', 'dict', 'と+{言|い}っていました', '{S} said {r} would {V}{T}.', { who: 'other' }],
   ['n4-shika-nai', 'habit', 'masen', '', '{S} only ever {Vs}{T}.', { ob: 'しか', gen: true, v: ROUTINE, noOwn: true }],
@@ -121,7 +120,7 @@ const SIMPLE = [
   ['n4-you-ni-suru', 'habit', 'dict', 'ように+しています', '{S} {make} a point of {Ving}{T}.', { g: 'try', v: ROUTINE, gen: true, noOwn: true }],
   ['n3-koto-ni-natte-iru', 'none', 'dict', 'ことに+なっています', 'The arrangement is that {s} {Vs}.', { v: ['teach', 'study', 'sing', 'instrument', 'speak', 'learn', 'welcome', 'deliver', 'giveback'] }],
   ['n4-koto-ga-aru', 'none', 'dict', 'ことが+あります', '{S} sometimes {Vs}.', { pre: 'ときどき', v: ROUTINE, gen: true, noOwn: true }],
-  ['n4-you-ni-naru', 'none', 'potd', 'ように+なりました', '{S} can {V} now.', { v: ['speak', 'read', 'write', 'eat', 'drink', 'instrument', 'sing', 'fix', 'make', 'bake'], g: 'can', gen: true, noOwn: true }],
+  ['n4-you-ni-naru', 'none', 'potd', 'ように+なりました', '{S} can {V} now.', { v: ['speak', 'read', 'write', 'instrument', 'sing', 'fix', 'make', 'bake'], g: 'can', gen: true, noOwn: true, bare: true }],
   ['n3-sae', 'none', 'pot', 'ません', '{S} can’t even {V}.', { ob: 'さえ', v: TALK, g: 'neg', only: sober }],
   ['n1-sura', 'none', 'pot', 'ませんでした', '{S} couldn’t so much as {V}.', { ob: 'すら', v: TALK, g: 'neg', only: sober }],
   ['n3-nanka-nante', 'none', 'masen', '', '{S} {do} {V}. Nothing of that sort! (dismissive)', { ob: 'なんて', g: 'neg', v: HABIT, gen: true, noOwn: true }],
@@ -155,22 +154,16 @@ const OCCUPIED = ['listen', 'watch']; // what can go on while something else is 
 // One can eat or drink in front of the television, but hardly study.
 const meanwhile = (a, b) => a.key !== VERB_KEY.watch || ['eat', 'drink'].some(k => b.key === VERB_KEY[k]);
 const VERB_KEY = { watch: '見る|みる', eat: '食べる|たべる', drink: 'のむ' };
-const DAILY = ['eat', 'drink', 'read', 'write', 'watch', 'study', 'sport', 'wash', 'tidy', 'make'];
 const PASTIME = ['eat', 'drink', 'watch', 'listen', 'sport', 'instrument'];
-const EFFORT = ['study', 'read', 'write', 'tidy', 'wash', 'memorise'];
 const LINKS = [
   ['n5-nagara', 'stem', 'ながら', '{S} {Bs} while {Ag}.', { a: OCCUPIED, b: ['eat', 'drink', 'read', 'write', 'study', 'memorise', 'wash', 'tidy', 'make'], fit: meanwhile }],
   ['n2-tsutsu-tsutsu-mo', 'stem', 'つつ', '{S} {Bs} while {Ag}. (formal)', { a: OCCUPIED, b: ['eat', 'drink', 'read', 'write', 'study', 'memorise', 'wash', 'tidy', 'make'], fit: meanwhile }],
-  ['n5-ato-de', 'ta', '{後|あと}で', 'After {Ag}, {s} {Bs}.', { a: DAILY, b: [...DAILY, 'listen', 'instrument', 'sing'] }],
+  ['n5-ato-de', 'ta', '{後|あと}で', 'After {Ag}, {s} {Bs}.', { a: ['eat', 'read', 'write', 'study', 'sport', 'wash', 'tidy', 'make'], b: ['drink', 'watch', 'listen', 'instrument', 'read', 'study'] }],
   ['n5-tari-tari-suru', 'ta', 'り', '{S} {As}, {Bs}, and that sort of thing.', { a: ACT, b: ACT, bForm: 'ta', tail: 'り+します' }],
   ['n4-toki', 'dict', 'とき', 'When {s} {As}, {s} {Bs}.', { a: ['eat', 'read', 'study', 'write', 'make', 'wash', 'tidy'], b: ['listen', 'drink'] }],
   ['n4-aida-aida-ni', 'te', 'いる+{間|あいだ}に', 'While {s} {be} {Ag}, {s} {Bs}.', { a: OCCUPIED, b: ['eat', 'drink', 'read', 'write', 'study'], fit: meanwhile }],
-  ['n3-tabi-ni', 'dict', 'たびに', 'Every time {s} {As}, {s} {Bs}.', { a: ['eat', 'read', 'study', 'watch', 'write', 'make', 'wash'], b: ['drink', 'listen', 'photo'] }],
+  ['n3-tabi-ni', 'dict', 'たびに', 'Every time {s} {As}, {s} {Bs}.', { a: ['read', 'study', 'write', 'make', 'wash', 'tidy'], b: ['drink', 'listen'] }],
   ['n3-kawari-ni', 'dict', '{代|か}わりに', 'Instead of {Ag}, {s} {Bs}.', { a: PASTIME, b: ['read', 'study', 'write', 'sport', 'instrument', 'tidy', 'wash'] }],
-  ['n4-naide', 'nai', 'で', 'Without {Ag}, {s} {Bs}.', { a: PASTIME, b: EFFORT }],
-  ['n3-zu-ni', 'zstem', 'ずに', '{S} {Bs} without {Ag}.', { a: PASTIME, b: EFFORT }],
-  ['n2-koto-naku', 'dict', 'ことなく', '{S} {Bs} without ever {Ag}.', { a: PASTIME, b: EFFORT }],
-  ['n1-koto-nashi-ni', 'dict', 'ことなしに', '{S} {Bs} without so much as {Ag}.', { a: PASTIME, b: EFFORT }],
 ];
 
 // ---------- a circumstance, then what is done about it ----------
@@ -200,7 +193,9 @@ const LEISURE = { verbs: ['watch', 'listen', 'read', 'instrument', 'sport'], pla
 const WORK = { verbs: ['study', 'read', 'write', 'memorise'], places: ['home', 'library', 'school', 'cafe'] };
 const by = moods => c => moods[c.mood];
 const BECAUSE = by({ bad: INDOORS, hot: INDOORS, good: OUTDOORS });
-const ALTHOUGH = by({ bad: OUTDOORS, hot: OUTDOORS, busy: LEISURE, good: WORK });
+const DESPITE = by({ bad: OUTDOORS, hot: OUTDOORS, busy: LEISURE, good: WORK });
+// Studying although one is free is no contradiction; studying on a day off is.
+const ALTHOUGH = c => (c.key === 'free' ? null : DESPITE(c));
 const REGARDLESS = by({ bad: OUTDOORS, hot: OUTDOORS, busy: WORK });
 const PRECISELY = by({ bad: INDOORS, busy: WORK, good: OUTDOORS });
 const WHILE = c => (c.mood !== 'good' ? null : c.key === 'fine' ? OUTDOORS : WORK);
@@ -239,9 +234,9 @@ const EVENTS = [
 const INTERRUPTS = [
   ['n3-saichuu-ni', 'te', 'いる+{最中|さいちゅう}に', 'Right while {s} was {Ag}, {E}.'],
   ['n3-ta-totan-ta-totan-ni', 'ta', 'とたん', 'The moment {s} had {App}, {E}.'],
-  ['n1-ya-ina-ya', 'dict', 'や{否|いな}や', 'No sooner had {s} started to {Ab} than {E}.'],
-  ['n1-ga-hayai-ka', 'dict', 'が{早|はや}いか', 'Hardly had {s} started to {Ab} when {E}.'],
-  ['n2-ka-nai-ka-no-uchi-ni', 'dict', 'か', '{S} had barely begun to {Ab} when {E}.', { twice: 'かのうちに' }],
+  ['n1-ya-ina-ya', 'stem', '{始|はじ}める+や{否|いな}や', 'No sooner had {s} started to {Ab} than {E}.'],
+  ['n1-ga-hayai-ka', 'stem', '{始|はじ}める+が{早|はや}いか', 'Hardly had {s} started to {Ab} when {E}.'],
+  ['n2-ka-nai-ka-no-uchi-ni', 'stem', '{始|はじ}めるか+{始|はじ}めないかのうちに', '{S} had barely begun to {Ab} when {E}.'],
 ];
 
 // ---------- shapes with a few words swapped in ----------
@@ -347,10 +342,10 @@ export default function patterns(h) {
       const words = { ...wordsOf(a, opts.gen), r: a.subj.me ? 'I' : a.subj.they ?? 'they' };
       const text = fill(en, words);
       const table = when === 'past' ? ALT_PAST : ALT;
-      const alts = Object.entries(table).filter(([g]) => g !== opts.g).map(([, tpl]) => fill(tpl, words));
+      const alts = Object.entries(table).filter(([g]) => g !== opts.g && !(g === 'done' && a.time.en)).map(([, tpl]) => fill(tpl, words));
       const verb = a.v(form);
       const main = clause(
-        [subjectChunk(t, a.subj), timeChunk(t, a.time), where(t, a), opts.pre, objectTile(t, a, opts.ob)],
+        [opts.ga ? t.w(a.subj) + 'が' : subjectChunk(t, a.subj), timeChunk(t, a.time), where(t, a), opts.pre, objectTile(t, a, opts.ob)],
         [verb, ...tiles(end)],
       );
       return result(id, opts.lead ? [clause([], [opts.lead]), main] : [main], text, [a.v(form === 'dict' ? 'ta' : 'dict'), a.v(form === 'te' ? 'dict' : 'te')], opts.you ? [] : [alts[Math.floor(t.random() * alts.length)]]);
@@ -398,14 +393,14 @@ export default function patterns(h) {
     });
   }
 
-  for (const [id, form, joint, en, opts = {}] of INTERRUPTS) {
+  for (const [id, form, joint, en] of INTERRUPTS) {
     add(id, t => {
       // All done indoors, where the lights can go out and the rain be noticed.
       const a = activity(t, { who: 'me', slot: 'A', place: false, verbs: ['eat', 'drink', 'read', 'write', 'watch', 'listen', 'study', 'sing', 'instrument', 'wash', 'tidy', 'make', 'polish'] });
       const event = t.pick('what', EVENTS, () => 1);
       const A = wordsOf(a);
       const words = { ...A, Ab: A.V, Ag: A.Ving, App: A.Vpp, E: event.en };
-      const end = [a.v(form), ...tiles(joint), ...(opts.twice ? [a.v('nai'), opts.twice] : [])];
+      const end = [a.v(form), ...tiles(joint)];
       return result(id, [clause([objectTile(t, a)], end), clause([event.jp[0]], event.jp[1])], fill(en, words), [a.v('te')]);
     });
   }
@@ -432,6 +427,46 @@ export default function patterns(h) {
       { key: 'given', to: 'が', verb: 'くれました', en: g => `${g.who.en} gave me ${g.what.en}.` },
     ], who: WHO, what: GIFT,
   }, g => [g.who.jp + g.way.to, g.what.jp + 'を', g.way.verb], g => g.way.en(g));
+  fixed('n4-ka-embedded-question', [
+    ['だれが+{来|く}るか+{知|し}っていますか', 'Do you know who is coming?'],
+    ['{駅|えき}が+どこに+あるか+{知|し}っていますか', 'Do you know where the station is?'],
+    ['{会議|かいぎ}が+いつ+{始|はじ}まるか+{教|おし}えてください', 'Please tell me when the meeting starts.'],
+    ['{昨日|きのう}+{何|なに}を+{食|た}べたか+{忘|わす}れました', 'I forgot what I ate yesterday.'],
+    ['どうして+{弟|おとうと}が+{泣|な}いているか+わかりません', 'I don’t know why my younger brother is crying.'],
+    ['この{本|ほん}が+いくらか+わかりません', 'I don’t know how much this book is.'],
+    ['{先生|せんせい}が+{何時|なんじ}に+{帰|かえ}ったか+{知|し}っていますか', 'Do you know what time the teacher went home?'],
+    ['どの{電車|でんしゃ}に+{乗|の}るか+{調|しら}べました', 'I looked up which train to take.'],
+  ]);
+  fixed('n4-naide', [
+    ['{朝|あさ}ご{飯|はん}を+{食|た}べないで、+{学校|がっこう}へ+{行|い}きました', 'I went to school without eating breakfast.'],
+    ['{傘|かさ}を+{持|も}たないで、+{出|で}かけました', 'I went out without taking an umbrella.'],
+    ['{電気|でんき}を+{消|け}さないで、+{寝|ね}ました', 'I went to bed without turning the light off.'],
+    ['{辞書|じしょ}を+{使|つか}わないで、+{手紙|てがみ}を+{書|か}きました', 'I wrote the letter without using a dictionary.'],
+    ['{砂糖|さとう}を+{入|い}れないで、+コーヒーを+{飲|の}みます', 'I drink coffee without putting sugar in.'],
+    ['{窓|まど}を+{閉|し}めないで、+{出|で}かけました', 'I went out without closing the window.'],
+  ]);
+  fixed('n3-zu-ni', [
+    ['{何|なに}も+{言|い}わずに、+{帰|かえ}りました', 'They went home without saying anything.'],
+    ['{昨日|きのう}は+{何|なに}も+{食|た}べずに、+{寝|ね}ました', 'Yesterday I went to bed without eating anything.'],
+    ['{辞書|じしょ}を+{使|つか}わずに、+{新聞|しんぶん}を+{読|よ}みました', 'I read the newspaper without using a dictionary.'],
+    ['{朝|あさ}ご{飯|はん}を+{食|た}べずに、+{会社|かいしゃ}へ+{行|い}きました', 'I went to work without eating breakfast.'],
+    ['ノックを+せずに、+{部屋|へや}に+{入|はい}りました', 'They came into the room without knocking.'],
+    ['{切符|きっぷ}を+{買|か}わずに、+{電車|でんしゃ}に+{乗|の}りました', 'I got on the train without buying a ticket.'],
+  ]);
+  fixed('n2-koto-naku', [
+    ['{一度|いちど}も+{休|やす}むことなく、+{三年間|さんねんかん}+{働|はたら}きました', 'I worked for three years without once taking a day off.'],
+    ['{雨|あめ}は+やむことなく、+{三日間|みっかかん}+{降|ふ}り{続|つづ}けました', 'The rain kept falling for three days without ever stopping.'],
+    ['{彼|かれ}は+{諦|あきら}めることなく、+{練習|れんしゅう}を+{続|つづ}けました', 'He kept practising without ever giving up.'],
+    ['{彼女|かのじょ}は+{振|ふ}り{返|かえ}ることなく、+{駅|えき}へ+{歩|ある}いて+いきました', 'She walked off to the station without looking back.'],
+    ['{二人|ふたり}は+{迷|まよ}うことなく、+{出発|しゅっぱつ}しました', 'The two of them set off without hesitating.'],
+  ]);
+  fixed('n1-koto-nashi-ni', [
+    ['{努力|どりょく}することなしに、+{成功|せいこう}は+できません', 'You cannot succeed without making an effort.'],
+    ['{間違|まちが}えることなしに、+{言葉|ことば}は+{覚|おぼ}えられません', 'You cannot learn a language without making mistakes.'],
+    ['{人|ひと}と+{話|はな}すことなしに、+{人|ひと}の+{気持|きも}ちは+わかりません', 'You cannot understand how people feel without talking to them.'],
+    ['{練習|れんしゅう}することなしに、+{上手|じょうず}には+なれません', 'You cannot get good without practising.'],
+    ['{危険|きけん}を+{冒|おか}すことなしに、+{山|やま}の+{頂上|ちょうじょう}には+{立|た}てません', 'You cannot stand on the summit without taking risks.'],
+  ]);
   const NEEDS = [
     ['{練習|れんしゅう}しない', '{練習|れんしゅう}して', 'practise', 'ピアノは+ひけません', 'play the piano'],
     ['{漢字|かんじ}を+{覚|おぼ}えない', '{漢字|かんじ}を+{覚|おぼ}えて', 'learn the kanji', '{新聞|しんぶん}は+{読|よ}めません', 'read the newspaper'],
@@ -445,7 +480,8 @@ export default function patterns(h) {
   const FAVOUR = [Q('てがみを+{書|か}いて', 'wrote a letter', 'write a letter'), Q('{歌|うた}を+{歌|うた}って', 'sang a song', 'sing a song'), Q('{料理|りょうり}を+{作|つく}って', 'cooked a meal', 'cook a meal'), Q('{荷物|にもつ}を+{持|も}って', 'carried the bags', 'carry the bags'), Q('{部屋|へや}を+{掃除|そうじ}して', 'cleaned the room', 'clean the room'), Q('コーヒーを+いれて', 'made coffee', 'make coffee')];
   // あげる of a favour is rude towards a teacher, and so is asking one to clean.
   const FRIENDS = WHO.filter(w => w.en !== 'the teacher');
-  shape('n4-te-ageru', { who: FRIENDS, deed: FAVOUR }, g => [g.who.jp + 'に', g.deed.jp + '+あげました'], g => `I ${g.deed.en} for ${g.who.en}.`);
+  // Cleaning a room or carrying bags is done for someone without に, so those stay out of this one.
+  shape('n4-te-ageru', { who: FRIENDS, deed: FAVOUR.filter(x => !/room|bags/.test(x.en)) }, g => [g.who.jp + 'に', g.deed.jp + '+あげました'], g => `I ${g.deed.en} for ${g.who.en}.`);
   shape('n4-te-kureru', { who: WHO, deed: FAVOUR }, g => [g.who.jp + 'が', g.deed.jp + '+くれました'], g => `${g.who.en} ${g.deed.en} for me.`);
   shape('n4-te-morau', { who: FRIENDS, deed: FAVOUR }, g => [g.who.jp + 'に', g.deed.jp + '+もらいました'], g => `I had ${g.who.en} ${g.deed.other} for me.`);
   shape('n4-te-kudasaru-te-itadaku', {
@@ -600,8 +636,15 @@ export default function patterns(h) {
     ['この{会社|かいしゃ}に+{入|はい}って{以来|いらい}、+ずっと+{忙|いそが}しいです', 'Since joining this company, I have been busy the whole time'],
   ]);
 
-  shape('n3-buri', { gap: [P('{三年|さんねん}', 'three years'), P('{半年|はんとし}', 'six months'), P('{一週間|いっしゅうかん}', 'a week'), P('{十年|じゅうねん}', 'ten years')], did: [P('{国|くに}に+{帰|かえ}りました', 'went home to my country'), P('{映画|えいが}を+{見|み}ました', 'saw a film'), P('{泳|およ}ぎました', 'swam'), P('{祖母|そぼ}に+{会|あ}いました', 'saw my grandmother')] },
-    g => [g.gap.jp + 'ぶりに', g.did.jp], g => `I ${g.did.en} for the first time in ${g.gap.en}.`);
+  const GAPS = { week: P('{一週間|いっしゅうかん}', 'a week'), half: P('{半年|はんとし}', 'six months'), three: P('{三年|さんねん}', 'three years'), ten: P('{十年|じゅうねん}', 'ten years') };
+  // A gap only fits what one would otherwise do more often than that.
+  const AGO = [
+    [P('{国|くに}に+{帰|かえ}りました', 'went home to my country'), ['three', 'ten']],
+    [P('{映画|えいが}を+{見|み}ました', 'saw a film'), ['half', 'three']],
+    [P('{泳|およ}ぎました', 'swam'), ['week', 'half', 'three', 'ten']],
+    [P('{祖母|そぼ}に+{会|あ}いました', 'saw my grandmother'), ['half', 'three', 'ten']],
+  ].flatMap(([did, gaps]) => gaps.map(k => ({ key: did.en + k, did, gap: GAPS[k] })));
+  shape('n3-buri', { time: AGO }, g => [g.time.gap.jp + 'ぶりに', g.time.did.jp], g => `I ${g.time.did.en} for the first time in ${g.time.gap.en}.`);
   const HOURS = [P('{三時間|さんじかん}', 'three hours'), P('{二日間|ふつかかん}', 'two days'), P('{一週間|いっしゅうかん}', 'a week'), P('{半年|はんとし}', 'six months')];
   fixed('n2-ni-watatte', [
     ['{三時間|さんじかん}にわたって、+{会議|かいぎ}が+{続|つづ}きました', 'For three hours on end, the meeting went on'],
@@ -738,7 +781,7 @@ export default function patterns(h) {
     ['お{客様|きゃくさま}に+お{名前|なまえ}を+うかがいました', 'I asked the customer’s name. (humble)'],
     ['{社長|しゃちょう}から+お{土産|みやげ}を+いただきました', 'I received a souvenir from the company president. (humble)'],
   ]);
-  shape('n4-de-gozaimasu', { what: [P('こちらは{受付|うけつけ}', 'this is the reception desk'), P('お{手洗|てあら}いは{二階|にかい}', 'the toilets are on the first floor'), P('{次|つぎ}は{東京|とうきょう}', 'next is Tokyo'), P('{本日|ほんじつ}は{休|やす}み', 'today is the closing day')] },
+  shape('n4-de-gozaimasu', { what: [P('こちらは{受付|うけつけ}', 'this is the reception desk'), P('お{手洗|てあら}いは{二階|にかい}', 'the toilets are on the second floor'), P('{次|つぎ}は{東京|とうきょう}', 'next is Tokyo'), P('{本日|ほんじつ}は{休|やす}み', 'today is the closing day')] },
     g => [g.what.jp + 'で', 'ございます'], g => `${g.what.en}. (very polite)`);
 
   fixed('n3-ni-kawatte', [

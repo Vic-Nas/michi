@@ -11,6 +11,8 @@ const APP_URL = 'https://vic-nas.github.io/michi/';
 const WEEKLY_AFTER_DAYS = 14;
 const STOP_AFTER_DAYS = 60;
 const NEVER_STARTED_DAYS = 14;
+// Google sometimes misses an hourly run, so a reminder may still go out this many hours late.
+const LATE_HOURS = 2;
 
 function install() {
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
@@ -24,10 +26,17 @@ function remind() {
   let sent = 0;
   let skipped = 0;
 
-  const waiting = learnersWithReminders().map(learner => {
-    const local = localTime(now, learner.timeZone);
-    return { learner, local, last: props.getProperty('sent:' + learner.uid) || '' };
-  }).filter(x => due(x.learner, x.local, x.last));
+  const waiting = [];
+  learnersWithReminders().forEach(learner => {
+    // A record with odd values in it must not stop everybody else's reminder.
+    try {
+      const x = { learner: learner, local: localTime(now, learner.timeZone), last: props.getProperty('sent:' + learner.uid) || '' };
+      if (due(x.learner, x.local, x.last)) waiting.push(x);
+    } catch (err) {
+      console.warn('Record skipped: ' + err);
+      skipped++;
+    }
+  });
 
   // Longest without an email first, so the daily allowance is not always spent on the same people.
   waiting.sort((a, b) => (a.last < b.last ? -1 : a.last > b.last ? 1 : 0)).forEach(x => {
@@ -63,7 +72,8 @@ const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from))
 
 function due(learner, local, lastSent) {
   const reminder = learner.reminder || {};
-  if (!reminder.on || learner.holiday || reminder.hour !== local.hour || lastSent === local.date) return false;
+  if (!reminder.on || learner.holiday || lastSent === local.date) return false;
+  if (!(local.hour >= reminder.hour && local.hour <= reminder.hour + LATE_HOURS)) return false;
   if ((reminder.days || []).indexOf(local.day) < 0 || learner.lastStudyDay === local.date) return false;
   if (!learner.lastStudyDay) {
     return daysBetween(new Date(learner.createdAt || 0).toISOString().slice(0, 10), local.date) <= NEVER_STARTED_DAYS;

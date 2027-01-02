@@ -107,10 +107,33 @@ export function mastery(it, now = Date.now()) {
 /** Items forgotten repeatedly. They get extra help rather than more of the same. */
 export const isLeech = (it, skill) => (cardOf(it, skill)?.l ?? 0) >= 4;
 
+/**
+ * Words can move to another unit when the course is put in a better order. What was learnt of them
+ * goes along: cards are kept by unit, and would otherwise be looked for in the wrong place.
+ */
+export function rehome() {
+  const moved = new Map();
+  for (const [id, card, unit] of state.allCards()) {
+    const it = itemById(splitCard(id)[0]);
+    if (!it || it.unit === unit || state.card(it.unit, id)) continue;
+    if (!moved.has(it.unit)) moved.set(it.unit, {});
+    moved.get(it.unit)[id] = card;
+  }
+  moved.forEach((cards, unit) => state.putCards(unit, cards));
+}
+
+/** Every card in the unit its item is in now. */
+function* cardsInPlace() {
+  for (const [id, card, unit] of state.allCards()) {
+    const [itemId, skill] = splitCard(id);
+    const it = itemById(itemId);
+    if (it?.unit === unit) yield [it, skill, card];
+  }
+}
+
 export function skillSummary(now = Date.now()) {
   const sums = {};
-  for (const [id, c] of state.allCards()) {
-    const [, skill] = splitCard(id);
+  for (const [, skill, c] of cardsInPlace()) {
     const s = (sums[skill] ??= { n: 0, recall: 0, strong: 0 });
     s.n++;
     s.recall += recall(c, now);
@@ -122,10 +145,8 @@ export function skillSummary(now = Date.now()) {
 
 export function weakest(limit = 10, now = Date.now()) {
   const rows = [];
-  for (const [id, c] of state.allCards()) {
-    const [itemId, skill] = splitCard(id);
-    const it = itemById(itemId);
-    if (it && (c.l > 0 || recall(c, now) < 0.7)) rows.push({ item: it, skill, lapses: c.l, recall: recall(c, now) });
+  for (const [it, skill, c] of cardsInPlace()) {
+    if (c.l > 0 || recall(c, now) < 0.7) rows.push({ item: it, skill, lapses: c.l, recall: recall(c, now) });
   }
   return rows.sort((a, b) => b.lapses - a.lapses || a.recall - b.recall).slice(0, limit);
 }

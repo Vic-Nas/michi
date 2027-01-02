@@ -93,7 +93,7 @@
  "talk": [
   ["What time is it now?", ["いま{何時|なんじ}ですか"]],
   ["It is three o'clock.", ["{三時|さんじ}です"]],
-  ["From Monday until when?", ["いつからいつまでですか"]]
+  ["From what time until what time?", ["{何時|なんじ}から{何時|なんじ}までですか"]]
  ],
  "prompt": ["Say when your work or study starts and ends.", "{仕事|しごと}は　{九時|くじ}から　{六時|ろくじ}までです。", ["I used から for the start and まで for the end", "I checked よじ, しちじ and くじ"]]
 }

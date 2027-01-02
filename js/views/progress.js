@@ -12,7 +12,7 @@ import { stamps } from '../stamps.js';
 
 const bar = (label, value, detail) => h('div', { class: 'barrow' },
   h('span', { class: 'label' }, label),
-  h('meter', { min: 0, max: 1, low: 0.6, high: 0.85, optimum: 1, value }),
+  h('meter', { min: 0, max: 1, low: 0.6, high: 0.85, optimum: 1, value, 'aria-label': label }),
   h('span', { class: 'detail' }, detail));
 
 /** Speed and flow, these two weeks against the two before. */

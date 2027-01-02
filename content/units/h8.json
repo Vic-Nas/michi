@@ -43,7 +43,7 @@
  "talk": [
   ["Today is a day off.", ["きょう　は　やすみ"]],
   ["by train", ["でんしゃ　で"]],
-  ["Tea, please.", ["おちゃ　を　どうぞ", "おちゃ　ください"]]
+  ["Have some tea.", ["おちゃ　を　どうぞ", "おちゃ　どうぞ"]]
  ],
  "prompt": ["Write how you would travel and where.", "でんしゃ　で　りょこう", ["The small ゃ, ゅ, ょ is clearly small", "I counted it as one beat"]]
 }

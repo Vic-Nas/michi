@@ -8,6 +8,8 @@ import re
 import sys
 from pathlib import Path
 
+import stamp
+
 ROOT = Path(__file__).resolve().parent.parent / "content"
 MARK = re.compile(r"\{([^|{}]+)\|([^|{}]+)\}")
 KANA = re.compile(r"[\u3041-\u309f\u30a1-\u30fc]")
@@ -24,6 +26,14 @@ def plain(s):
 
 def reading(s):
     return MARK.sub(r"\2", s)
+
+
+def check_strokes(ids):
+    """Every character the course has people write needs its drawing."""
+    drawn = json.loads((ROOT / "strokes.json").read_text())
+    for name in ids:
+        if name.startswith("k:") and any(c not in drawn for c in name[2:]):
+            errors.append(f"{name}: no stroke drawing")
 
 
 def main(only_existing=False):
@@ -51,6 +61,9 @@ def main(only_existing=False):
             check_unit(uid, unit, taught, kanji, ids, counts)
     check_sentences(ids)
     check_side(index, counts)
+    check_strokes(ids)
+    if not stamp.current():
+        errors.append("sw.js is out of date: run tools/stamp.py")
     for w in warnings:
         print("warning:", w)
     for e in errors:
