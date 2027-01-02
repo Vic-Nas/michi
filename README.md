@@ -19,12 +19,16 @@ speaking and writing. Open the link, choose how much time you have, and start.
   signs and departure boards.
 - Reads your own Japanese: paste a line, tap any word, and learn the new ones.
 - Shows progress as understanding: how many real sentences are now within your reach.
-- Checks handwriting on the phone: number of strokes, order, direction and shape.
-- Records your voice so you can compare it with a model, and measures pace and pauses.
+- Checks handwriting on the phone: number of strokes, order, direction, shape, and the small
+  differences between look-alike characters.
+- Records your voice so you can compare it with a model, and grades the flow: speed, time to
+  start and pauses. It also tracks how fast you read.
 - Has a level check for people who already know some Japanese.
 - Works offline once opened, and without an account.
 - Optional, with a Google sign-in: progress on several devices, reminder emails, and short
   AI comments. AI never grades, and the course is complete without it.
+
+Nine units cover spoken Japanese: contractions, set phrases and the ways characters talk.
 
 Content runs from kana to about the top JLPT level: roughly 7,900 words, 2,400 kanji and 500
 grammar points, with about 7,900 tagged example sentences. Stages 0 to 2 are written for
@@ -55,7 +59,11 @@ fully on each phone, with no accounts and no AI.
 1. Create a Firebase project and add a web app to it.
 2. Put the web app's settings in `js/config.js` (`firebaseConfig`). They are public by design.
 3. Authentication: enable the Google provider and add your Pages domain to the authorised
-   domains.
+   domains. In the Google Cloud console, open the OAuth client Firebase created for the web,
+   add the app's address (for example `https://you.github.io`) as a JavaScript origin, and add
+   the app page and `admin.html` there as redirect addresses. Put that client id in
+   `js/config.js` (`googleClientId`). The app signs in through its own address because some
+   phone browsers lose Firebase's own sign-in window.
 4. Firestore: create the database and publish `firestore.rules`.
 5. App Check: register the web app with a reCAPTCHA Enterprise key and put the site key in
    `js/config.js` (`appCheckSiteKey`).

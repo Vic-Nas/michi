@@ -582,6 +582,9 @@ const renderers = {
     const all = button('Play the whole scene', () => { playing = true; show(0, true); }, 'ghost');
     const ask = button('Questions', () => showQuestions(), 'primary');
     ask.hidden = true;
+    // With sound off there is nothing to play, so the buttons that would are not there.
+    const mute = !canSpeak() || quiet();
+    again.hidden = all.hidden = mute;
 
     function show(index, voice) {
       at = Math.max(0, Math.min(last, index));
