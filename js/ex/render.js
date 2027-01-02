@@ -141,9 +141,9 @@ const renderers = {
         ctx.done({ correct, counted: true });
       };
       if (correct) {
-        feedback(after, { correct: true, model: data.model, say: data.say, onContinue: finish });
+        feedback(after, { correct: true, ...q.told(data), say: data.say, onContinue: finish });
       } else {
-        feedback(after, { correct: false, model: data.model, say: data.say, note: leechNote(data), onContinue: finish, extra: opt ? explainButton(data, opt.label) : '' });
+        feedback(after, { correct: false, ...q.told(data), say: data.say, note: leechNote(data), onContinue: finish, extra: opt ? explainButton(data, opt.label) : '' });
       }
     };
     for (const opt of data.options) {
@@ -219,7 +219,7 @@ const renderers = {
         // How fast a sentence is read and understood is the other half of fluency.
         const ms = ctx.elapsed();
         const speed = !listen && opt.correct && ms > 500 && ms < 60000 ? { read: fluency.beats(reading(data.sentence)), readMs: ms } : undefined;
-        feedback(after, { correct: opt.correct, flag: flagFor(step, data.sentence, data.model), onContinue: () => ctx.done({ correct: opt.correct, counted: true, measured: speed }) });
+        feedback(after, { correct: opt.correct, en: data.model, flag: flagFor(step, data.sentence, data.model), onContinue: () => ctx.done({ correct: opt.correct, counted: true, measured: speed }) });
       });
       grid.append(btn);
     }
@@ -243,7 +243,7 @@ const renderers = {
         [...grid.children].forEach((c, i) => { c.disabled = true; if (data.options[i].correct) c.classList.add('right'); });
         autoSpeak(plain(data.model));
         feedback(after, {
-          correct: opt.correct, model: data.model, say: data.model, flag: flagFor(step, step.row?.[0] ?? data.model, data.sub),
+          correct: opt.correct, model: data.model, en: data.sub, say: data.model, flag: flagFor(step, step.row?.[0] ?? data.model, data.sub),
           onContinue: () => {
             ctx.grade(data.item.id, data.skill, rate(opt.correct, ms), 'cloze');
             ctx.done({ correct: opt.correct, counted: true });
@@ -271,7 +271,7 @@ const renderers = {
       const ms = ctx.elapsed();
       if (data.say) autoSpeak(plain(data.say));
       feedback(after, {
-        correct, model: data.model, say: data.say, override: !!given, note: correct || !given ? null : `You typed: ${given}`,
+        correct, ...q.told(data), say: data.say, override: !!given, note: correct || !given ? null : `You typed: ${given}`,
         onContinue: overridden => {
           const ok = correct || overridden;
           ctx.grade(data.item.id, data.skill, overridden ? 2 : rate(ok, ms), 'type');
@@ -300,7 +300,7 @@ const renderers = {
       const ms = ctx.elapsed();
       autoSpeak(plain(data.model));
       feedback(after, {
-        correct, model: data.model, say: data.model, flag: flagFor(step, data.model, data.prompt),
+        correct, model: data.model, en: data.prompt, say: data.model, flag: flagFor(step, data.model, data.prompt),
         onContinue: () => {
           tally(ctx, step, data, 'build', correct, rate(correct, ms));
           ctx.done({ correct, counted: true });
@@ -334,7 +334,7 @@ const renderers = {
       const correct = matchesJapanese(given, data.accept);
       autoSpeak(plain(data.model));
       feedback(after, {
-        correct, model: data.model, say: data.model, override: !!given, flag: flagFor(step, data.model, data.prompt),
+        correct, model: data.model, en: data.prompt, say: data.model, override: !!given, flag: flagFor(step, data.model, data.prompt),
         note: correct || !given ? null : 'If yours means the same and is correct, use "I was right".',
         extra: correct || !given ? null : aiWritingButton(data.prompt, given),
         onContinue: overridden => {
@@ -406,9 +406,10 @@ const renderers = {
     const whole = step.lines.map(([text]) => plain(text)).join('');
     step.lines.forEach(([text]) => model.noteSeen(plain(text)));
     let revealed = !listen;
+    let finished = false;
     const list = h('ol', { class: 'story' });
     const paint = () => clear(list).append(...step.lines.map(([text, en]) => {
-      const translation = h('div', { class: 'en', hidden: true }, en);
+      const translation = h('div', { class: 'en', hidden: !finished }, en);
       return h('li', null,
         revealed ? h('button', { type: 'button', class: 'storyline', onclick: () => { translation.hidden = !translation.hidden; } }, jp(text))
           : h('p', { class: 'note' }, 'Listen.'),
@@ -436,12 +437,13 @@ const renderers = {
           grid.after(saidLine(opt.correct, options[answer]));
           if (answered < step.questions.length) return;
           revealed = true;
+          finished = true;
           paint();
           if (show) show.remove();
           const total = answered;
           ctx.understood(right === total, [null, null, step.words], listen);
           questions.append(
-            h('p', null, `${right} of ${total} right. Tap a line above for its meaning.`),
+            h('p', null, `${right} of ${total} right. The meaning is now under each line.`),
             button('Continue', () => ctx.done({ correct: right === total, counted: true, n: total, ok: right })));
         });
         grid.append(b);
@@ -553,7 +555,7 @@ const renderers = {
       box.disabled = true;
       const correct = matchesJapanese(given, [target]);
       feedback(after, {
-        correct, model: target, say: target, override: !!given, note: line ? line[2] : it?.en, flag: flagFor(step, target, line ? line[2] : it?.en),
+        correct, model: target, say: target, override: !!given, en: line ? line[2] : it?.en, flag: flagFor(step, target, line ? line[2] : it?.en),
         onContinue: overridden => {
           if (it) ctx.grade(it.id, step.skill ?? 'hear', correct || overridden ? (overridden ? 2 : 3) : 1, 'dictate');
           if (step.gen) ctx.composed(correct || overridden === true, step.gen, 'hear');
@@ -652,11 +654,9 @@ const renderers = {
               questions.append(
                 h('p', null, `${right} of ${answered} right. The scene, line by line:`),
                 h('ol', { class: 'story' }, story.lines.map(([who, text, en]) => {
-                  const translation = h('div', { class: 'en', hidden: true }, en);
                   return h('li', null,
-                    h('button', { type: 'button', class: 'storyline', onclick: () => { translation.hidden = !translation.hidden; } },
-                      h('span', { class: 'who' }, who), jp(text)),
-                    sayButton(text) ?? '', translation);
+                    h('div', { class: 'storyline' }, h('span', { class: 'who' }, who), jp(text)),
+                    sayButton(text) ?? '', h('div', { class: 'en' }, en));
                 })),
                 button('Continue', () => ctx.done({ correct: right === answered, counted: true, n: answered, ok: right })),
               );

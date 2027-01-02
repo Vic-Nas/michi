@@ -67,7 +67,7 @@ export function autoplay(marked) {
  * The panel under an answer. onContinue receives true when the learner overrides a "wrong"
  * verdict, which is offered wherever grading can misread a right answer.
  */
-export function feedback(host, { correct, model, say, note, override, onContinue, extra, flag }) {
+export function feedback(host, { correct, model, en, say, note, override, onContinue, extra, flag }) {
   clear(host);
   const title = correct ? 'Right' : 'Not quite';
   const next = button('Continue', () => onContinue(false));
@@ -77,6 +77,7 @@ export function feedback(host, { correct, model, say, note, override, onContinue
   host.append(h('div', { class: 'feedback ' + (correct ? 'good' : 'bad'), role: 'status' },
     h('div', { class: 'verdict-line', id: 'verdict' }, correct ? maru() : batsu(), h('strong', null, title)),
     model ? h('div', { class: 'model' }, jp(model, { ruby: 'always' }), say ? sayButton(say) : null) : null,
+    en ? h('div', { class: 'meaning' }, en) : null,
     note ? h('div', { class: 'note' }, note) : null,
     extra ?? null,
     h('div', { class: 'row' },

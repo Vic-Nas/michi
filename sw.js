@@ -3,7 +3,7 @@
 // place, so a slow or broken connection never mixes two versions and never delays the start.
 
 // Written by tools/stamp.py from the files themselves: run it before publishing.
-const CACHE = 'michi-4bbe9532e7';
+const CACHE = 'michi-3acdecc6cb';
 // The speech model and what runs it (js/hear.js): large, and unchanged by updates.
 const VOICE = 'michi-voice';
 // Things with a version in their own address, and the dictionary. Kept through updates.

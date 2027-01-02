@@ -8,6 +8,7 @@ import { skip } from './placement.js';
 import { suggest } from './director.js';
 import * as model from './model.js';
 import { item as itemById, unitById } from './content.js';
+import { readable } from './ears.js';
 import { dayKey, hash, rng, DAY } from './util.js';
 
 // Longest time one step can add to study time, so an abandoned screen counts for little.
@@ -18,6 +19,8 @@ const DROPS = {
   listen: s => s.f === 'dictate' || s.f === 'ears' || (s.f === 'choose' && s.skill === 'hear'),
   draw: s => s.f === 'draw',
   speak: s => s.f === 'shadow' || s.f === 'talk',
+  // Planned by an earlier version of the app, which did not look at the characters met so far.
+  unmet: s => (s.f === 'ears' && !readable(s)) || (s.f === 'read' && !s.frame && !!s.row && !srs.kanaAll(s.row[0])),
 };
 
 /** The same step read instead of heard, where that still makes sense. */
@@ -320,7 +323,7 @@ export function drop(reason) {
   const s = pending();
   if (!s) return { over: true };
   const match = DROPS[reason];
-  s.dropped = [...s.dropped, reason];
+  if (reason !== 'unmet') s.dropped = [...s.dropped, reason];
   const block = s.blocks[s.bi];
   const blockIndex = s.bi;
   const before = block.steps.slice(0, s.si);

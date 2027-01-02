@@ -141,6 +141,8 @@ async function boot() {
   // A new screen is read from its top, not from where the last one was left, and the arrow keys
   // scroll it.
   const enter = () => {
+    // Before anything is planned or shown by the version being replaced.
+    if (stale && ['', 'today', 'sitting'].includes(screen())) { restart(); return; }
     render();
     if (!root.contains(document.activeElement)) { root.tabIndex = -1; root.focus({ preventScroll: true }); }
   };
@@ -171,22 +173,43 @@ async function boot() {
   }
 }
 
-/** A new version is fetched in the background and shown at the next quiet moment, never mid-sitting. */
+// A newer version is ready, and this page still runs the one before it.
+let stale = false;
+const screen = () => location.hash.slice(1).split('/')[0];
+/** Once everything is written down. A sitting carries on at the same question. */
+const restart = () => db.keys().catch(() => {}).then(() => location.reload());
+
+const LONG_AWAY = 10 * 60000;
+
+/**
+ * A new version is fetched in the background. It takes over on the home screen, when a sitting is
+ * begun, or on coming back after a while, and never while a question is being answered.
+ */
 async function keepUpToDate() {
   const sw = navigator.serviceWorker;
-  const updating = !!sw.controller;
-  const quiet = () => ['', 'today'].includes(location.hash.slice(1).split('/')[0]);
-  let stale = false;
+  // The very first copy is not an update.
+  let installed = !!sw.controller;
+  let awake = performance.now();
+  let left = 0;
+  let touched = false;
+  for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { touched = true; }, { capture: true, passive: true });
+  // Just opened or come back to, and nothing touched yet: change over at once.
+  const now = () => { if (stale && ['', 'today'].includes(screen()) && !touched && performance.now() - awake < 20000) restart(); };
   sw.addEventListener('controllerchange', () => {
-    if (!updating) return;
+    if (!installed) { installed = true; return; }
     stale = true;
-    // Just opened, and nothing touched yet: change over at once.
-    if (quiet() && performance.now() < 20000 && !navigator.userActivation?.hasBeenActive) location.reload();
+    now();
   });
-  addEventListener('hashchange', () => { if (stale && quiet()) location.reload(); });
   const registration = await sw.register('./sw.js');
   // An app kept open for days on a phone would otherwise never look for a new version.
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) registration.update().catch(() => {}); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { left = Date.now(); return; }
+    awake = performance.now();
+    touched = false;
+    if (stale && screen() === 'sitting' && Date.now() - left > LONG_AWAY) restart();
+    now();
+    registration.update().catch(() => {});
+  });
 }
 
 addEventListener('beforeinstallprompt', e => {

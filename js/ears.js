@@ -51,6 +51,8 @@ const legible = key => {
   const small = course.byType.word.some(w => w.kana.includes('っ') && introduced(w));
   return GROUPS[key].pairs.flatMap((pair, n) => (pair.every(([w]) => kanaAll(w) && (small || !w.includes('っ'))) ? [n] : []));
 };
+/** Can both words of this question be read by now? */
+export const readable = step => GROUPS[step.group].pairs[step.n].every(([w]) => kanaAll(w));
 export const ready = () => Object.keys(GROUPS).some(key => legible(key).length >= FEW);
 
 /** The group that most deserves practice now, with some chance for the others. */

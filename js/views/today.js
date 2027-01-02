@@ -31,8 +31,9 @@ function greeting(unit) {
   const place = unit?.story?.scene ?? stageScene(unit?.stage ?? 0);
   return h('div', null, scene(place, part === 'noon' ? 'day' : part),
     h('div', { class: 'hello' }, portrait('Ken'),
-      h('div', null, h('span', { class: 'jp', lang: 'ja' }, words), sayButton(words) ?? '',
-        h('small', { class: 'note' }, `${sound} · ${meaning}`))));
+      // In kana once every one of them has been met.
+      h('div', null, srs.kanaAll(words) ? h('span', { class: 'jp', lang: 'ja' }, words) : h('span', { class: 'jp' }, sound), sayButton(words) ?? '',
+        h('small', { class: 'note' }, srs.kanaAll(words) ? `${sound} · ${meaning}` : meaning))));
 }
 
 export function show(root, { go, app }) {

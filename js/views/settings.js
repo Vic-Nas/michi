@@ -244,7 +244,8 @@ export function show(root, ctx) {
   cloud.isOwner().then(yes => { owner.hidden = !yes; });
   group('', row('account'), owner);
   group('', ...['goal', 'learning', 'exercises', 'sound', 'display', 'ai'].map(row));
-  group('', linkRow('Privacy', () => go('about')), linkRow('Credits', () => go('credits')));
+  group('', linkRow('Privacy', () => go('about')), linkRow('Credits', () => go('credits')),
+    h('a', { class: 'item nav', href: 'https://github.com/Vic-Nas/michi', target: '_blank', rel: 'noopener' }, h('span', { class: 'grow' }, 'Michi on GitHub'), icon('next')));
   main.append(h('p', { class: 'caption center' }, `Version ${VERSION}`));
   clear(root).append(main);
 }

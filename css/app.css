@@ -181,7 +181,9 @@ meter { width: 5rem; height: 0.7rem; }
 .items li { display: flex; gap: 0.7rem; align-items: center; padding: 0.4rem 0; border-top: 1px solid var(--line); }
 .itemjp { font-size: 1.25rem; min-width: 5rem; }
 .examples { padding-left: 1.1rem; }
-.en { color: var(--soft); }
+/* The English of something Japanese. It must stand out from Roman letters and side remarks. */
+.en { color: var(--ink); }
+.prompt .en, .bubble .en { font-size: 1.15rem; font-weight: 600; }
 
 /* Sitting */
 .sitting header { display: flex; gap: 0.7rem; align-items: center; margin-bottom: 0.8rem; }
@@ -234,6 +236,7 @@ ruby { ruby-align: center; }
 .feedback.good strong { color: var(--good); }
 .feedback.bad strong { color: var(--bad); }
 .model { font-size: 1.4rem; line-height: 2; }
+.feedback .meaning { margin-bottom: 0.6rem; }
 
 .typing { display: flex; gap: 0.5rem; align-items: stretch; }
 .typing .btn { width: auto; margin: 0; }
@@ -325,6 +328,7 @@ button.item:active { background: var(--line); }
 .item.block > .chips { margin-top: 0.6rem; }
 .item.nav .icon { width: 1.1rem; height: 1.1rem; color: var(--soft); flex: none; }
 .item.nav.section > .icon:first-child { width: 1.5rem; height: 1.5rem; color: var(--accent); }
+a.item { color: inherit; text-decoration: none; }
 .item.danger { color: var(--bad); }
 .item select { max-width: 55%; min-height: 2.75rem; border: 0; background: none; color: var(--soft); text-align: right; text-align-last: right; }
 .item.more summary { cursor: pointer; margin: -0.7rem -1rem; padding: 1rem; color: var(--accent); font-weight: 600; }
@@ -406,7 +410,7 @@ button.item:active { background: var(--line); }
   border-radius: 0.6rem;
   background: transparent;
 }
-.word .en { font-size: 0.75rem; color: var(--soft); }
+.word .en { font-size: 0.85rem; }
 .options.long { grid-template-columns: 1fr; }
 .options.long .option { font-size: 1rem; text-align: left; }
 .reach strong { font-size: 1.6rem; color: var(--accent); }
@@ -480,6 +484,7 @@ button.item:active { background: var(--line); }
 .today > div > .scene { max-height: 11rem; object-fit: cover; }
 
 .option small { display: block; font-size: 0.8rem; color: var(--soft); }
+.option small.en { font-size: 1rem; font-weight: 600; color: var(--ink); }
 .signboard { margin: 0.8rem auto; padding: 1.2rem 1rem; max-width: 18rem; text-align: center; font-size: 2.6rem; font-weight: 700; background: #fbfbf7; color: #1d2430; border: 6px solid var(--indigo); border-radius: 0.6rem; box-shadow: var(--shadow); }
 .board { width: 100%; border-collapse: collapse; margin: 0.8rem 0; background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem; font-size: 1.2rem; }
 .signboard rt { color: #5a5f6b; }

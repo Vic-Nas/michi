@@ -33,7 +33,7 @@
   were understood. It also tracks how fast you read.
 - Has a level check for people who already know some Japanese.
 - Works offline once opened, and without an account. New versions arrive in the background and
-  never in the middle of a sitting.
+  never while a question is being answered.
 - Optional, with a Google sign-in: progress on several devices, reminder emails, and short
   AI comments. AI never grades, and the course is complete without it.
 

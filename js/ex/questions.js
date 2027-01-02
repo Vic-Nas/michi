@@ -233,6 +233,16 @@ export function build(step) {
   return null;
 }
 
+/** What an answered question comes down to: the Japanese, and its meaning in English. */
+export function told({ item, format, skill, sentence, sub, model }) {
+  if (format === 'form') return { model };
+  if (item?.type === 'word' && !sentence) return { model: item.jp, en: item.en };
+  if (item?.type === 'kanji' && skill === 'mean') return { model: item.jp, en: item.en };
+  // Asked for the meaning of a sentence, so the answer itself is the English.
+  if (sentence && !sub) return { model: sentence, en: model };
+  return { model, en: sub };
+}
+
 /** Check a typed answer against a built question. */
 export function checkTyped(q, given) {
   if (q.romaji) {

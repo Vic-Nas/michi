@@ -875,6 +875,31 @@ export async function run() {
   });
 
   await state.wipe();
+  test('an ear round planned by an older version loses the words that cannot be read yet', () => {
+    ['あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'け', 'こ'].forEach(c => srs.record('k:' + c, 'see', 3, 'choose'));
+    const pairs = ears.GROUPS.long.pairs;
+    session.startWith([{ kind: 'ears', title: 'x', steps: pairs.map((_, n) => ({ f: 'ears', group: 'long', n, which: 0 })) }]);
+    ok(session.ahead('unmet'), 'some cannot be read');
+    session.drop('unmet');
+    const left = session.current().block.steps;
+    ok(left.length >= 3 && left.every(s => pairs[s.n].every(([w]) => srs.kanaAll(w))) && !session.ahead('unmet'), JSON.stringify(left));
+    equal(session.pending().dropped, []);
+    session.abandon();
+  });
+
+  test('every answer shows the Japanese together with its meaning', () => {
+    const word = content.course.byType.word[1];
+    for (const skill of ['mean', 'hear', 'say']) {
+      const shown = q.told(q.build({ f: 'choose', item: word.id, skill, seed: 2 }));
+      equal([shown.model, shown.en], [word.jp, word.en]);
+    }
+    for (const g of content.course.byType.grammar) {
+      const shown = q.told(q.build({ f: 'choose', item: g.id, skill: 'pick', n: 0, seed: 2 }));
+      ok(/[ぁ-ヿ]/.test(shown.model) && /[a-z]/i.test(shown.en), g.id + JSON.stringify(shown));
+    }
+  });
+
+  await state.wipe();
   test('sentences wait for every one of their characters', () => {
     const kana = content.course.byType.kana;
     const last = ['ロ', 'ン', 'ラ'];

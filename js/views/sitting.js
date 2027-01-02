@@ -181,9 +181,11 @@ export function show(root, { go }) {
   }
 
   // Switched off in Settings since this sitting was planned: left out from here on.
+  // So is whatever an older version planned in characters not met yet.
   let ended = null;
-  for (const [pref, reason] of Object.entries(SWITCHES)) {
-    if (ended || !state.prefs()[pref] || !session.ahead(reason)) continue;
+  const out = Object.entries(SWITCHES).filter(([pref]) => state.prefs()[pref]).map(([, reason]) => reason);
+  for (const reason of [...out, 'unmet']) {
+    if (ended || !session.ahead(reason)) continue;
     const r = session.drop(reason);
     if (r.over) ended = r.session;
   }
