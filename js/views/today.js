@@ -9,6 +9,8 @@ import { gapDays } from '../planner.js';
 import { button, sayButton } from '../ui.js';
 import { scene, stageScene, portrait } from '../art.js';
 import { canSpeak } from '../audio.js';
+import { course } from '../content.js';
+import { keepCard } from '../keep.js';
 
 const weekDays = () => {
   let n = 0;
@@ -35,8 +37,12 @@ function greeting(unit) {
 
 export function show(root, { go, app }) {
   const begin = minutes => {
-    session.abandon();
     session.start(minutes);
+    go('sitting');
+  };
+  // With a sitting paused, choosing a length carries that one on.
+  const resume = minutes => {
+    session.retime(minutes);
     go('sitting');
   };
   const prefs = state.prefs();
@@ -50,14 +56,14 @@ export function show(root, { go, app }) {
   if (app.banner) main.append(h('p', { class: 'banner' }, app.banner));
 
   main.append(greeting(unit));
-  if (gapDays() >= 7) main.append(h('p', null, 'It has been a while. We start by seeing what stuck. Nothing is lost.'));
+  if (gapDays() >= 7) main.append(h('p', null, `Welcome back. It has been a while, so anything due comes first.${cloud.currentUser() ? ' Nothing is lost.' : ''}`));
 
   const hero = h('div', { class: 'card hero' });
   if (pending) {
     hero.append(
       h('p', null, session.minutesLeft(pending) ? `You stopped part way, with about ${session.minutesLeft(pending)} minutes left.` : 'Your last sitting is still open.'),
       button('Resume', () => go('sitting')),
-      button('Start a new sitting instead', () => begin(goal || 15), 'ghost'),
+      button('Start a new sitting instead', () => { session.abandon(); begin(goal || 15); }, 'ghost'),
     );
   } else {
     const left = Math.max(0, goal - Math.round(today.ms / 60000));
@@ -70,12 +76,14 @@ export function show(root, { go, app }) {
   }
   hero.append(h('div', { class: 'chips', 'aria-label': 'Or choose how long you have now' },
     h('span', null, 'I have'),
-    [5, 15, 30, 60].map(m => h('button', { type: 'button', class: 'chip', onclick: () => begin(m) }, `${m} min`))));
+    [5, 15, 30, 60].map(m => h('button', { type: 'button', class: 'chip', onclick: () => (pending ? resume(m) : begin(m)) }, `${m} min`))));
   main.append(hero);
 
   main.append(h('div', { class: 'stats' },
     stat(fmtMinutes(today.ms), 'today'),
-    stat(String(readable), readable === 1 ? 'sentence you can read' : 'sentences you can read'),
+    // Until there is a sentence to boast of, count what has been met.
+    readable ? stat(String(readable), readable === 1 ? 'sentence you can read' : 'sentences you can read')
+      : stat(String([...course.items.values()].filter(srs.introduced).length), 'signs and words met'),
     stat(`${weekDays()} / 7`, 'days this week'),
   ));
 
@@ -99,6 +107,7 @@ export function show(root, { go, app }) {
       h('p', null, 'Your progress is only on this phone. Sign in to keep it safe and use it anywhere.'),
       button('Sign in with Google', () => cloud.signIn().catch(err => toast(err.message)), 'ghost')));
   }
+  if (cloud.currentUser() && (today.n > 0 || srs.due().old.length)) keepCard(extras);
   if (!canSpeak() && !prefs.silent) {
     extras.append(h('div', { class: 'card' },
       h('p', null, 'This device has no Japanese voice yet, so listening is left out for now.'),

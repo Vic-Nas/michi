@@ -7,7 +7,7 @@ import * as srs from '../srs.js';
 import * as session from '../session.js';
 import { leapSteps } from '../planner.js';
 import { voices, speak } from '../audio.js';
-import { button, goalChips } from '../ui.js';
+import { button, goalChips, saveCopy, restoreCopy } from '../ui.js';
 import { PACES } from '../director.js';
 import { VERSION } from '../config.js';
 
@@ -34,6 +34,14 @@ export function show(root, ctx) {
 
   section('Time',
     h('p', { class: 'note' }, 'Minutes you aim for on each day. Zero is a rest day.'),
+    h('div', { class: 'chips' }, h('span', null, 'Every study day:'), [10, 20, 30, 45, 60, 90].map(m => h('button', {
+      type: 'button', class: 'chip',
+      onclick: () => {
+        const now = state.prefs().minutes;
+        set({ minutes: now.some(x => x > 0) ? now.map(x => (x > 0 ? m : 0)) : now.map(() => m) });
+        again();
+      },
+    }, `${m} min`))),
     h('div', { class: 'week' }, DAYS.map((day, i) => {
       const input = h('input', {
         type: 'number', min: 0, max: 300, step: 5, value: prefs.minutes[i], inputmode: 'numeric', 'aria-label': `Minutes on ${day}`,
@@ -45,7 +53,7 @@ export function show(root, ctx) {
       });
       return h('label', null, h('span', null, day.slice(0, 2)), input);
     })),
-    toggle('Holiday', !!state.profile()?.holiday, on => state.setProfile({ holiday: on }), 'No reminder emails until you switch it off.'),
+    cloud.currentUser() ? toggle('Holiday', !!state.profile()?.holiday, on => state.setProfile({ holiday: on }), 'No reminder emails until you switch it off.') : null,
   );
 
   section('How you learn',
@@ -122,28 +130,11 @@ export function show(root, ctx) {
     );
   }
 
-  const file = h('input', {
-    type: 'file', accept: 'application/json', hidden: true, onchange: async () => {
-      try {
-        state.importAll(JSON.parse(await file.files[0].text()));
-        toast('Progress restored');
-        again();
-      } catch {
-        toast('That file could not be read');
-      }
-    },
-  });
   section('Your data',
-    button('Save a copy of my progress', () => {
-      const url = URL.createObjectURL(new Blob([JSON.stringify(state.exportAll())], { type: 'application/json' }));
-      h('a', { href: url, download: `michi-${dayKey()}.json` }).click();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-    }, 'ghost'),
-    button('Restore from a copy', () => file.click(), 'ghost'),
-    file,
+    button('Save a copy of my progress', saveCopy, 'ghost'),
+    ...restoreCopy(again),
     button('Check my level again', () => {
       const at = srs.currentUnit();
-      session.abandon();
       if (at && session.startWith([{ kind: 'leap', title: 'Skip ahead', steps: leapSteps(at.order, 4) }])) go('sitting');
       else toast('Nothing left to skip');
     }, 'ghost'),
@@ -184,7 +175,7 @@ export function showOff(root, { go, param }) {
 
 export function showAbout(root, { go }) {
   clear(root).append(h('div', null,
-    h('button', { type: 'button', class: 'link', onclick: () => go('settings') }, '← Settings'),
+    h('button', { type: 'button', class: 'link', onclick: () => go(state.profile()?.onboarded ? 'settings' : 'welcome') }, '← Back'),
     h('h1', null, 'Privacy'),
     h('p', null, 'Without an account, your progress stays on your phone and nothing about you is sent to us or to Google. The app itself comes from GitHub, and stroke-order drawings from the jsDelivr network, which see your address as any website does.'),
     h('p', null, 'If you sign in with Google, these are stored on Google’s Firebase service: your name and email address, your settings, your progress and study time, the memory hooks you write and texts you paste in, error reports from the app and mistakes you report in the course. The person running this copy of the app can see your name, email, study time, place in the course and reports, and could read stored progress and texts in the database.'),

@@ -159,11 +159,16 @@ const renderers = {
       h('p', null, `${right} of ${total} right.`),
       h('p', null, passed ? `Skipped: ${names}. It will be checked in your reviews, and taught if it does not hold.`
         : step.span > 1 ? 'Some of that was new, so a smaller step is tried.' : `Lessons carry on from “${units[0].title}”.`),
-    ), button('Continue', () => {
-      ctx.leap(passed);
+    ));
+    // Nothing goes further than the learner asks.
+    const move = further => () => {
+      ctx.leap(passed, further);
       if (passed) sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
       ctx.done({ counted: false });
-    }));
+    };
+    if (passed) host.append(button('Stop here', move(false)), button('Test further ahead', move(true), 'ghost'));
+    else if (step.span > 1) host.append(button('Try a smaller step', move(true)), button('Stop here', move(false), 'ghost'));
+    else host.append(button('Continue', move(false)));
   },
 
   read(host, step, ctx) {

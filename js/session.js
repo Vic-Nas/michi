@@ -35,9 +35,18 @@ if (globalThis.document) {
 
 /** The sitting that can be resumed, or null. A sitting older than two days is given up. */
 export function pending(now = Date.now()) {
-  const s = state.session();
+  const top = state.session();
+  // A sitting set aside for something else comes back once that is done.
+  const s = top?.over ? top.parked : top;
   if (!s || s.over || now - s.startedAt > 2 * DAY) return null;
   return s;
+}
+
+/** The sitting to keep while something else is done: the main one, not another side activity. */
+function toKeep(now) {
+  const s = pending(now);
+  const keep = s?.fixed ? s.parked : s;
+  return keep ? { parked: keep } : {};
 }
 
 const fresh = (minutes, now, more) => ({
@@ -47,7 +56,7 @@ const fresh = (minutes, now, more) => ({
 
 /** Begin a sitting of about this long. What to do is chosen as it goes. */
 export function start(minutes, { now = Date.now() } = {}) {
-  const s = fresh(minutes, now);
+  const s = fresh(minutes, now, toKeep(now));
   state.setSession(s);
   return s;
 }
@@ -57,7 +66,7 @@ export function startWith(blocks, now = Date.now()) {
   const usable = blocks.filter(b => b.steps.length);
   if (!usable.length) return null;
   const length = usable.reduce((sum, b) => sum + seconds(b.steps), 0);
-  const s = fresh(Math.ceil(length / 60), now, { blocks: usable, fixed: true });
+  const s = fresh(Math.ceil(length / 60), now, { blocks: usable, fixed: true, ...toKeep(now) });
   state.setSession(s);
   return s;
 }
@@ -91,6 +100,14 @@ export function choose(option) {
   state.see('act:' + option.type);
   state.setSession(s);
   return true;
+}
+
+/** Carry on the paused sitting with this much time from now. */
+export function retime(minutes) {
+  const s = pending();
+  if (!s) return;
+  s.minutes = Math.max(1, Math.round(s.activeMs / 60000) + minutes);
+  state.setSession(s);
 }
 
 export function extend(minutes) {
@@ -168,7 +185,7 @@ function reopenIfShaky(unitId) {
 export const probeScore = () => pending()?.probe ?? { right: 0, total: 0 };
 
 /** Act on a finished probe: skip what was known and look further, or narrow down. */
-export function leap(passed) {
+export function leap(passed, further = true) {
   const s = pending();
   const step = s?.blocks[s.bi]?.steps[s.si];
   if (step?.f !== 'leap') return;
@@ -176,8 +193,8 @@ export function leap(passed) {
   let next = [];
   if (passed) {
     skip(step.units.map(unitById));
-    next = leapSteps(step.from + step.span, step.shrunk ? step.span : step.span * 2, Math.random, step.shrunk);
-  } else if (step.span > 1) {
+    if (further) next = leapSteps(step.from + step.span, step.shrunk ? step.span : step.span * 2, Math.random, step.shrunk);
+  } else if (further && step.span > 1) {
     next = leapSteps(step.from, Math.floor(step.span / 2), Math.random, true);
   } else {
     state.see('leap:fail');

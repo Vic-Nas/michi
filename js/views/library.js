@@ -18,7 +18,6 @@ const ready = unit => !!state.checkpoint(unit.id) || unit.lessonIds.every(state.
 export function show(root, { go }) {
   const main = h('div', null, h('h1', null, 'Library'));
   const run = (title, steps) => {
-    session.abandon();
     if (session.startWith([{ kind: 'input', title, steps }])) go('sitting');
     else toast('Nothing to show yet');
   };
@@ -33,25 +32,14 @@ export function show(root, { go }) {
   };
   main.append(h('div', { class: 'card reach center' },
     h('p', null, h('strong', null, String(within)), h('br'), within === 1 ? 'real sentence is within your reach' : 'real sentences are within your reach'),
-    h('div', { class: 'row' },
+    within ? h('div', { class: 'row' },
       button('Read some', () => practise(false)),
-      listening ? button('Listen', () => practise(true), 'ghost') : '')));
+      listening ? button('Listen', () => practise(true), 'ghost') : '')
+      : h('p', { class: 'note' }, 'Learn a few words and they show up here.')));
 
   main.append(h('button', { type: 'button', class: 'card', onclick: () => go('text') },
     h('h2', null, 'Your own text'),
     h('p', null, 'Paste a line from a show, a song or a message, and read it word by word.')));
-
-  // Stories, in order. The ones ahead stay closed.
-  const stories = course.units.filter(u => u.story);
-  const open = stories.filter(ready);
-  const next = stories.find(u => !ready(u));
-  main.append(h('h2', null, 'Stories'),
-    h('p', { class: 'note' }, 'One continuing story, a little harder each time. Each scene opens when you finish its unit.'),
-    h('div', { class: 'shelf' },
-      open.map(u => h('button', { type: 'button', class: 'book', onclick: () => run('Story', [{ f: 'story', unit: u.id, listen: false }]) },
-        scene(u.story.scene, u.story.time), h('span', null, u.story.title, state.lastSeen('story:' + u.id) ? '' : ' · new'))),
-      next ? h('button', { type: 'button', class: 'book', disabled: true }, scene(next.story.scene, next.story.time), h('span', null, `After “${next.title}”`)) : ''),
-    stories.length - open.length > 1 ? h('p', { class: 'note' }, `${stories.length - open.length - (next ? 1 : 0)} more scenes further along.`) : '');
 
   // Word finder.
   const results = h('ul', { class: 'items' });
@@ -88,6 +76,24 @@ export function show(root, { go }) {
   box.addEventListener('input', search);
   search();
   main.append(h('h2', null, 'Words'), box, heading, results);
+
+  // Stories, in order. The ones ahead stay closed.
+  const stories = course.units.filter(u => u.story);
+  const open = stories.filter(ready);
+  const next = stories.find(u => !ready(u));
+  const book = u => h('button', { type: 'button', class: 'book', onclick: () => run('Story', [{ f: 'story', unit: u.id, listen: false }]) },
+    scene(u.story.scene, u.story.time), h('span', null, u.story.title, state.lastSeen('story:' + u.id) ? '' : ' · new'));
+  const older = open.slice(0, -6).reverse();
+  const more = h('button', { type: 'button', class: 'link', onclick: () => { shelf.append(...older.map(book)); more.remove(); } }, `Show ${older.length} earlier scenes`);
+  let shelf;
+  main.append(h('h2', null, 'Stories'),
+    h('p', { class: 'note' }, 'One continuing story, a little harder each time. Each scene opens when you finish its unit.'),
+    shelf = h('div', { class: 'shelf' },
+      // The latest few; the rest are one tap away.
+      open.slice(-6).reverse().map(book),
+      next ? h('button', { type: 'button', class: 'book', disabled: true }, scene(next.story.scene, next.story.time), h('span', null, `After “${next.title}”`)) : ''),
+    older.length ? more : '',
+    stories.length - open.length > 1 ? h('p', { class: 'note' }, `${stories.length - open.length - (next ? 1 : 0)} more scenes further along.`) : '');
 
   // A new text written by the model, when that is switched on.
   if (ai.available()) {

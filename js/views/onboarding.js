@@ -5,7 +5,7 @@ import * as q from '../ex/questions.js';
 import * as sentences from '../sentences.js';
 import * as srs from '../srs.js';
 import { createPlacement, apply } from '../placement.js';
-import { jp, button, autoplay, goalChips } from '../ui.js';
+import { jp, button, autoplay, goalChips, restoreCopy } from '../ui.js';
 import { PACES } from '../director.js';
 import { speak } from '../audio.js';
 import { course } from '../content.js';
@@ -29,18 +29,32 @@ export function show(root, { go, param }) {
   function welcome() {
     if (cloud.currentUser()) return arrive();
     front = true;
+    const ua = navigator.userAgent;
+    // Browsers built into other apps: Google refuses to sign in there, and what is saved stays inside.
+    const inApp = /FBAN|FBAV|Instagram|Line\/|LinkedInApp|Snapchat|BytedanceWebview|musical_ly|TikTok|Twitter/i.test(ua);
+    // On an iPhone the Home Screen app starts empty, so it is said before anything is done.
+    const safari = /iphone|ipad|ipod/i.test(ua) && !navigator.standalone && !inApp;
+    const google = cloud.configured() && !inApp;
     page(
       h('div', { class: 'logo', lang: 'ja' }, '道'),
       h('h1', null, 'Michi'),
       h('p', null, 'Japanese from the very first sound to reading, listening, speaking and writing, in sittings as short or long as you like.'),
-      cloud.configured() ? button('Continue with Google', () => cloud.signIn().catch(err => toast(err.message))) : null,
-      button(cloud.configured() ? 'Try without an account' : 'Start', why, cloud.configured() ? 'ghost' : 'primary'),
+      inApp ? h('p', { class: 'card', role: 'alert' }, 'You are inside another app’s browser. Open this page in Safari or Chrome: signing in does not work here, and progress could be lost.') : null,
+      safari ? h('p', { class: 'card' }, 'On an iPhone, first tap Share, then “Add to Home Screen”, and start from there. Without an account, what you do in Safari does not move over.') : null,
+      google ? button('Continue with Google', () => cloud.signIn().catch(err => toast(err.message))) : null,
+      button(google ? 'Try without an account' : 'Start', why, google ? 'ghost' : 'primary'),
+      h('p', { class: 'note' }, 'Free. Without an account, progress stays in this browser only.'),
+      ...restoreCopy(() => { if (state.profile()?.onboarded) go('today'); }, 'link'),
+      h('button', { type: 'button', class: 'link', onclick: () => go('about') }, 'Privacy'),
     );
   }
+
+  const back = to => h('button', { type: 'button', class: 'link', onclick: to }, '← Back');
 
   function why() {
     front = false;
     page(
+      back(welcome),
       h('h2', null, 'What is Japanese for, to you?'),
       h('p', null, 'Pick any that fit. It shapes what you are offered, and you can change it later.'),
       goalChips(() => state.prefs().goals, goals => { state.setPrefs({ goals }); why(); }),
@@ -72,6 +86,7 @@ export function show(root, { go, param }) {
     };
     paint();
     page(
+      back(why),
       h('h2', null, 'How much time, and when?'),
       h('p', null, 'A goal, not a contract. You can stop any time and pick up at the same question.'),
       chips, h('p', null, 'On these days:'), week, h('p', null, 'New things arrive at a pace that is:'), paces,
@@ -81,9 +96,10 @@ export function show(root, { go, param }) {
 
   function level() {
     page(
+      back(time),
       h('h2', null, 'Where are you now?'),
       button('I am new to Japanese', finish),
-      button('I know some already', test, 'ghost'),
+      button('I know some already', () => { state.setProfile({ knewSome: true }); test(); }, 'ghost'),
     );
   }
 

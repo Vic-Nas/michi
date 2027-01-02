@@ -189,7 +189,9 @@ function kanjiNumber(n) {
 const AS_KANA = SPELLINGS.split(';').map(p => p.split('=')).sort((a, b) => b[0].length - a[0].length);
 const inKana = s => AS_KANA.reduce((out, [kanji, kana]) => out.split(kanji).join(kana), s);
 
-const I_AM = /^(わたしは|私は|ぼくは|僕は)/;
+const I_AM = /^(わたし|私|ぼく|僕)は/;
+// Romaji typing has turned that particle into わ by the time it is compared.
+const I_AM_ROMAJI = /^(わたし|私|ぼく|僕)わ/;
 
 /**
  * Does a typed answer match one of the accepted Japanese forms?
@@ -212,7 +214,7 @@ export function matchesJapanese(given, accepted) {
   const mine = new Set(tries.map(t => loose(normalise(t))).filter(Boolean));
   const theirs = accepted.flatMap(writings).map(v => loose(normalise(v)));
   // "I" may be said or left out, whichever the model sentence does.
-  const without = v => v.replace(I_AM, '') || v;
+  const without = v => v.replace(typedRomaji ? I_AM_ROMAJI : I_AM, '') || v;
   return theirs.some(form => mine.has(form)) || theirs.some(form => [...mine].some(m => without(m) === without(form) && without(m).length > 2));
 }
 

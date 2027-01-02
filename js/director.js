@@ -128,6 +128,8 @@ const OFFERS = {
   leap({ history, random, now }) {
     const unit = srs.currentUnit();
     const { p, n } = model.accuracy();
+    // Not for a beginner: everything right then only means it was shown a moment ago.
+    if (!state.profile()?.knewSome && course.units.filter(u => state.checkpoint(u.id)).length < 3) return null;
     // Never the opening activity, and not soon after finding the limit.
     if (!history.length || !unit || state.checkpoint(unit.id) || n < 25 || p < 0.9) return null;
     if (now - state.lastSeen('leap:fail') < 10 * DAY) return null;

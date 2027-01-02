@@ -1,6 +1,6 @@
 // Interface pieces shared by exercises and screens.
 
-import { h, clear } from './util.js';
+import { h, clear, toast, dayKey } from './util.js';
 import { chunks, plain, reading, isKanji, toRomaji } from './kana.js';
 import { speak, canSpeak, autoSpeak } from './audio.js';
 import { item as itemById } from './content.js';
@@ -83,4 +83,27 @@ export function feedback(host, { correct, model, say, note, override, onContinue
   chime(correct ? 'right' : 'wrong');
   next.focus({ preventScroll: true });
   next.scrollIntoView({ block: 'nearest' });
+}
+
+/** Download everything as a file. */
+export function saveCopy() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(state.exportAll())], { type: 'application/json' }));
+  h('a', { href: url, download: `michi-${dayKey()}.json` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+/** A button that reads a saved file back. done is called once it is in. */
+export function restoreCopy(done, cls = 'ghost') {
+  const file = h('input', {
+    type: 'file', accept: 'application/json', hidden: true, onchange: async () => {
+      try {
+        state.importAll(JSON.parse(await file.files[0].text()));
+        toast('Progress restored');
+        done();
+      } catch {
+        toast('That file could not be read');
+      }
+    },
+  });
+  return [button('Restore from a copy', () => file.click(), cls), file];
 }

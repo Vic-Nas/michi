@@ -50,7 +50,6 @@ export function showUnit(root, { go, param }) {
 
   const actions = h('div', { class: 'row' });
   const run = blocks => {
-    session.abandon();
     if (session.startWith(blocks)) go('sitting');
     else toast('Nothing to practise yet');
   };
@@ -64,6 +63,13 @@ export function showUnit(root, { go, param }) {
   if (!passed && at && unit.order >= at.order) {
     actions.append(button(unit === at ? 'I already know this' : 'I know everything up to here',
       () => run([{ kind: 'leap', title: 'Skip ahead', steps: leapSteps(at.order, unit.order - at.order + 1) }]), 'ghost'));
+  }
+  if (passed) {
+    actions.append(button('Learn it again from the start', () => {
+      if (!confirm('Take this unit’s lessons and checkpoint again?')) return;
+      state.reopen(unit.id);
+      go('unit', unit.id);
+    }, 'ghost'));
   }
   main.append(actions);
   if (!open) main.append(h('p', { class: 'note' }, 'Opens after the unit before it. You can look around.'));

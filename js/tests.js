@@ -21,6 +21,7 @@ import { conjugate, mistakes } from './conjugate.js';
 import { createPlacement, apply } from './placement.js';
 import { measure } from './audio.js';
 import { unknownShare } from './ai.js';
+import * as fluency from './fluency.js';
 import { DAY, dayKey, rng } from './util.js';
 
 const results = [];
@@ -533,6 +534,42 @@ export async function run() {
     const merged = state.merge('lessons', { done: { 'h1.1': 5 }, checks: { h1: { at: 5, score: 0 } }, reopened: { h1: 9 } },
       { done: { 'h1.1': 5 }, checks: { h1: { at: 5, score: 0 } } });
     equal([merged.reopened.h1, merged.done['h1.1'], merged.checks.h1.at], [9, 5, 5]);
+  });
+
+  test('a paused sitting comes back after something else is done', () => {
+    session.abandon();
+    session.start(20);
+    const main = session.pending().startedAt;
+    const step = { f: 'done', lesson: 'h1.1' };
+    session.startWith([{ kind: 'input', title: 'Story', steps: [step] }], main + 1);
+    equal(session.pending().fixed, true, 'the side activity is on screen');
+    // A second side activity must not push the main sitting out.
+    session.startWith([{ kind: 'input', title: 'Another', steps: [step] }], main + 2);
+    session.shown(main + 3);
+    session.done({ counted: false }, main + 4);
+    ok(session.pending() && !session.pending().fixed, 'main sitting is back');
+    equal(session.pending().startedAt, main);
+    session.abandon();
+    ok(!session.pending(), 'and can still be given up');
+  });
+
+  test('typed answers: kanji or kana, romaji habits, and I may be left out', () => {
+    const model = '{私|わたし}は{学生|がくせい}です';
+    for (const given of ['私は学生です', 'わたしはがくせいです', '私はがくせいです', 'gakusei desu', 'watashi wa gakusei desu']) {
+      ok(kana.matchesJapanese(given, [model]), given);
+    }
+    ok(!kana.matchesJapanese('私は先生です', [model]), 'wrong word');
+    ok(kana.matchesJapanese('shimbun', ['{新聞|しんぶん}']), 'm before b');
+    ok(kana.matchesJapanese('3人', ['{三人|さんにん}']), 'digits');
+  });
+
+  test('speaking flow is graded by speed and pauses', () => {
+    const said = (ms, pauses) => fluency.attempt('わたしはがくせいです', { heard: true, totalMs: ms, latencyMs: 300, pauses }, 700);
+    equal(said(1600, 0).level, 'Smooth');
+    equal(said(6000, 0).level, 'Word by word');
+    ok(said(1600, 3).level !== 'Smooth', 'pauses count');
+    equal(said(1600, 0).start, 1000);
+    ok(!fluency.attempt('はい', { heard: true, totalMs: 600, latencyMs: 0, pauses: 0 }), 'too short to judge');
   });
 
   return results;

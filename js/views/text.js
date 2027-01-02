@@ -94,7 +94,6 @@ function render(out, text, go) {
   };
 
   const learn = () => {
-    session.abandon();
     const batch = fresh.slice(0, 9);
     if (session.startWith([{ kind: 'lesson', title: 'Words from your text', steps: studySteps(batch) }])) go('sitting');
   };

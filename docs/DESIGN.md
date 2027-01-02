@@ -159,8 +159,8 @@ AI is optional and capped, used only for comments, explanations, extra reading a
 always with a path that does not need it: off until the learner turns it on, model names and
 limits held in server settings, a timeout and shape check on every reply, and switched off for
 an hour after repeated failures. Google sign-in syncs progress, reminder emails come from Apps
-Script, and the owner page shows learners, errors, reports, limits and which activities people
-skip. Recordings are not stored.
+Script, and the owner page shows learners, errors, reports, limits and reminder runs. Recordings
+are not stored.
 
 ## 12. Build order
 

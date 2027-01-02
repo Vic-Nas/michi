@@ -1,3 +1,4 @@
+import { keepCard } from '../keep.js';
 import { h, clear, fmtMinutes } from '../util.js';
 import * as session from '../session.js';
 import * as state from '../state.js';
@@ -30,7 +31,14 @@ export function show(root, { go }) {
     h('header', null,
       h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Pause', onclick: () => go('today') }, '⏸'),
       h('div', { class: 'grow' }, title, bar),
-      h('button', { type: 'button', class: 'link small skip', onclick: () => { if (session.current()) after(session.skipBlock()); } }, 'Change')),
+      h('button', {
+        type: 'button', class: 'link small skip', onclick: () => {
+          const at = session.current();
+          if (!at) return;
+          if (['lesson', 'check'].includes(at.block.kind) && !confirm('Leave this for now? It will come up again.')) return;
+          after(session.skipBlock());
+        },
+      }, 'Skip this')),
     host));
 
   const stop = () => { cleanup?.(); cleanup = null; stopSpeaking(); };
@@ -150,6 +158,7 @@ export function show(root, { go }) {
         choose();
       }, 'ghost'),
     ));
+    keepCard(host);
     scrollTo(0, 0);
   }
 
