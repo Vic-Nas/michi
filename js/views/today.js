@@ -6,7 +6,7 @@ import * as cloud from '../cloud.js';
 import * as db from '../db.js';
 import * as sentences from '../sentences.js';
 import { gapDays } from '../planner.js';
-import { button, sayButton } from '../ui.js';
+import { button, iconButton, sayButton } from '../ui.js';
 import { scene, stageScene, portrait } from '../art.js';
 import { canSpeak } from '../audio.js';
 import { course } from '../content.js';
@@ -53,13 +53,19 @@ export function show(root, { go, app }) {
   const unit = srs.currentUnit();
 
   const main = h('div', { class: 'today' });
-  if (app.banner) main.append(h('p', { class: 'banner' }, app.banner));
-
-  main.append(greeting(unit));
+  main.append(h('div', { class: 'titlerow' }, h('h1', null, 'Today'), iconButton('gear', 'Settings', () => go('settings'))),
+    app.banner ? h('p', { class: 'banner' }, app.banner) : '', greeting(unit));
   if (gapDays() >= 7) main.append(h('p', null, `Welcome back. It has been a while, so anything due comes first.${cloud.currentUser() ? ' Nothing is lost.' : ''}`));
 
+  // Nothing done yet: one thing to press, and where everything else is.
+  const first = !pending && !state.days().length && unit?.order === 0;
   const hero = h('div', { class: 'card hero' });
-  if (pending) {
+  if (first) {
+    hero.append(
+      h('h2', null, 'Your first ten minutes'),
+      h('p', null, 'Hear, read and write your first characters. You can stop at any point and carry on from there.'),
+      button('Start', () => begin(10)));
+  } else if (pending) {
     hero.append(
       h('p', null, session.minutesLeft(pending) ? `You stopped part way, with about ${session.minutesLeft(pending)} minutes left.` : 'Your last sitting is still open.'),
       button('Resume', () => go('sitting')),
@@ -74,12 +80,17 @@ export function show(root, { go, app }) {
       button(goal === 0 || left === 0 ? 'Study 10 minutes' : 'Start', () => begin(goal === 0 || left === 0 ? 10 : left)),
     );
   }
-  hero.append(h('p', { class: 'label' }, 'Or say how long you have'),
-    h('div', { class: 'seg' },
-      [5, 15, 30, 60].map(m => h('button', { type: 'button', onclick: () => (pending ? resume(m) : begin(m)) }, `${m} min`))));
+  if (!first) {
+    hero.append(h('p', { class: 'label' }, 'Or say how long you have'),
+      h('div', { class: 'seg' },
+        [5, 15, 30, 60].map(m => h('button', { type: 'button', onclick: () => (pending ? resume(m) : begin(m)) }, `${m} min`))));
+  }
   main.append(hero);
+  if (first) {
+    main.append(h('p', { class: 'note' }, 'Below: the Road is the whole course, the Library has stories and a word finder, and Me shows your progress. Sound, text size and other settings are behind the wheel at the top.'));
+  }
 
-  main.append(h('div', { class: 'stats' },
+  if (!first) main.append(h('div', { class: 'stats' },
     stat(fmtMinutes(today.ms), 'today'),
     // Until there is a sentence to boast of, count what has been met.
     readable ? stat(String(readable), readable === 1 ? 'sentence to read' : 'sentences to read')

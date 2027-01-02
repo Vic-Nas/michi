@@ -4,8 +4,11 @@
 - Chooses what comes next every few minutes, from what is fading, how things are going and what
   you want Japanese for: new words, sentences to read or hear, stories, grammar practice,
   writing, speaking, checkpoints. You can always pick something else.
-- Starts with one tap. A newcomer hears and writes a first character within a minute; what
+- Starts in three taps, without an account. A newcomer lands on the home screen, sees where
+  things are, and hears and writes a first character within a minute of pressing Start. What
   Japanese is for and how much time there is are asked after the first ten minutes.
+- Keeps Settings in reach from the home screen and from inside a lesson, which then carries on
+  at the same question.
 - Composes new sentences from the words and grammar you have met, to read, hear, build, type or
   say, plus verb ending drills and short accounts of somebody's day. No AI is involved: the
   patterns are written by hand, so it works offline and costs nothing.

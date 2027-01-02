@@ -308,6 +308,13 @@ export function done(result = {}, now = Date.now()) {
   return { ...next, blockEnded: s.bi !== block, session: s };
 }
 
+/** Is there still a step of this kind ahead in the sitting? */
+export function ahead(reason) {
+  const s = pending();
+  const block = s?.blocks[s.bi];
+  return !!block && [...block.steps.slice(s.si), ...s.blocks.slice(s.bi + 1).flatMap(b => b.steps)].some(DROPS[reason]);
+}
+
 /** "Can't listen / draw / talk now": remove those steps for the rest of this sitting. */
 export function drop(reason) {
   const s = pending();

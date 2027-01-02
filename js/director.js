@@ -10,7 +10,6 @@ import * as sentences from './sentences.js';
 import * as steps from './planner.js';
 import * as maker from './maker.js';
 import { shuffle, rng, clamp, DAY, dayKey } from './util.js';
-import { plain } from './kana.js';
 import { canSpeak } from './audio.js';
 import * as ears from './ears.js';
 import * as life from './life.js';
@@ -186,7 +185,7 @@ const OFFERS = {
     const pairs = model.confusions().map(p => p.map(item)).filter(p => p.every(i => i && srs.introduced(i))).slice(0, 3);
     if (!pairs.length) return null;
     return {
-      title: 'Tell them apart', why: `You have mixed up ${pairs.map(p => p.map(i => plain(i.jp)).join(' and ')).join(', ')}`,
+      title: 'Tell them apart', why: `You have mixed up ${pairs.map(p => p.map(i => i.jp).join(' and ')).join(', ')}`,
       score: 1.3,
       build: () => {
         pairs.forEach(([a, b]) => model.resolveConfusion(a.id, b.id));
@@ -256,7 +255,7 @@ const OFFERS = {
     if (!known.length) return null;
     const point = known.map(g => [srs.mastery(g) + random() * 0.15, g]).sort((a, b) => a[0] - b[0])[0][1];
     return {
-      title: `Pattern: ${plain(point.pattern)}`, why: point.title, score: 0.75,
+      title: `Pattern: ${point.pattern}`, why: point.title, score: 0.75,
       build: () => {
         const list = [{ f: 'intro', item: point.id }];
         const add = (f, skill, all, count) => shuffle([...Array(all).keys()], random).slice(0, count)

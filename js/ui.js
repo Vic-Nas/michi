@@ -28,7 +28,7 @@ export function jp(marked, { ruby, cls = '' } = {}) {
   return h('span', { lang: 'ja', class: ('jp ' + cls).trim() }, parts);
 }
 
-/** An English paragraph that may contain Japanese with readings. */
+/** English that may contain Japanese, always shown with its readings. */
 export function prose(text, tag = 'p') {
   return h(tag, null, chunks(text).map(c => (c.r ? h('ruby', { lang: 'ja' }, c.t, h('rp', null, '('), h('rt', null, c.r), h('rp', null, ')')) : c.t)));
 }

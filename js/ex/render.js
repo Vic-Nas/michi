@@ -63,7 +63,7 @@ const renderers = {
   note(host, step, ctx) {
     const lesson = course.lessons.get(step.lesson);
     host.append(
-      h('h2', null, lesson.title),
+      prose(lesson.title, 'h2'),
       ...lesson.notes.map(p => prose(p)),
       button('Continue', () => ctx.done({ counted: false })),
     );
@@ -718,7 +718,7 @@ const renderers = {
     const unit = unitById(step.unit);
     const [task, example, checks] = unit.prompt;
     state.see('write:' + unit.id);
-    const box = h('textarea', { rows: '4', lang: 'ja', class: 'answer', 'aria-label': task, placeholder: 'write here' });
+    const box = h('textarea', { rows: '4', lang: 'ja', class: 'answer', 'aria-label': plain(task), placeholder: 'write here' });
     const after = h('div');
     const done = button('Compare with a model', () => {
       if (!box.value.trim()) return toast('Write something first');
@@ -728,12 +728,12 @@ const renderers = {
         h('h3', null, 'A model answer'),
         h('p', null, jp(example), sayButton(example) ?? ''),
         checks?.length ? h('div', null, h('p', null, 'Check your own:'),
-          h('ul', { class: 'checks' }, checks.map(c => h('li', null, h('label', null, h('input', { type: 'checkbox' }), ' ', c))))) : '',
-        aiWritingButton(task, box.value) ?? '',
+          h('ul', { class: 'checks' }, checks.map(c => h('li', null, h('label', null, h('input', { type: 'checkbox' }), ' ', prose(c, 'span')))))) : '',
+        aiWritingButton(plain(task), box.value) ?? '',
         button('Continue', () => ctx.done({ counted: true, correct: true, ungraded: true })),
       );
     });
-    host.append(h('div', { class: 'prompt' }, h('div', { class: 'ask' }, 'Write freely'), h('div', { class: 'big-en' }, task)), box, done, after);
+    host.append(h('div', { class: 'prompt' }, h('div', { class: 'ask' }, 'Write freely'), h('div', { class: 'big-en' }, prose(task, 'span'))), box, done, after);
   },
 
   speed(host, step, ctx) {
@@ -855,8 +855,8 @@ const renderers = {
     const lesson = course.lessons.get(step.lesson);
     state.markLesson(step.lesson);
     host.append(
-      h('div', { class: 'card' }, h('h2', null, 'Lesson done'), h('p', null, lesson.title),
-        h('ul', null, lesson.items.slice(0, 12).map(i => h('li', null, h('span', { lang: 'ja' }, plain(i.jp)), ' ', i.type === 'kana' ? i.romaji : i.en)))),
+      h('div', { class: 'card' }, h('h2', null, 'Lesson done'), prose(lesson.title),
+        h('ul', null, lesson.items.slice(0, 12).map(i => h('li', null, jp(i.jp, { ruby: 'always' }), ' ', i.type === 'kana' ? i.romaji : i.en)))),
       button('Continue', () => ctx.done({ counted: false })),
     );
   },
@@ -874,7 +874,7 @@ const renderers = {
       h('h2', null, passed ? 'Unit passed' : 'Not yet'),
       h('p', null, `${right} of ${total} right (${Math.round(score * 100)}%). Passing takes 80%.`),
       passed
-        ? h('div', null, h('p', null, 'You can now:'), h('ul', null, (unit.cando ?? []).map(c => h('li', null, c))))
+        ? h('div', null, h('p', null, 'You can now:'), h('ul', null, (unit.cando ?? []).map(c => prose(c, 'li'))))
         : h('p', null, 'What you missed will come back in your reviews. You can try again in your next sitting.'),
     ), button('Continue', () => ctx.done({ counted: false })));
   },

@@ -4,7 +4,6 @@ import * as cloud from '../cloud.js';
 import * as q from '../ex/questions.js';
 import * as sentences from '../sentences.js';
 import * as srs from '../srs.js';
-import * as session from '../session.js';
 import { createPlacement, apply } from '../placement.js';
 import { jp, button, autoplay, goalChips, googleButton, topbar } from '../ui.js';
 import { icon } from '../art.js';
@@ -26,11 +25,6 @@ export function show(root, { go, param }) {
     state.setProfile({ onboarded: true });
     await sentences.load(srs.bankStage());
     go('today', undefined, true);
-  };
-  const begin = () => {
-    state.setProfile({ onboarded: true });
-    session.start(10);
-    go('sitting', undefined, true);
   };
   const step = name => go('welcome', name);
 
@@ -111,12 +105,16 @@ export function show(root, { go, param }) {
     );
   }
 
+  const pick = (name, label, detail, onclick) => h('button', { type: 'button', class: 'choice', onclick },
+    h('span', { class: 'badge' }, icon(name)), h('strong', null, label), h('small', null, detail));
+
   function level() {
     page(
       topbar('', () => go('welcome')),
       h('h2', null, 'Where are you now?'),
-      button('I am new to Japanese', begin),
-      button('I know some already', () => { state.setProfile({ knewSome: true }); step('test'); }, 'ghost'),
+      h('div', { class: 'choices' },
+        pick('lesson', 'I am new to Japanese', 'Start with the first five sounds', finish),
+        pick('check', 'I know some already', 'A short test finds where to start', () => { state.setProfile({ knewSome: true }); step('test'); })),
     );
   }
 

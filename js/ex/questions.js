@@ -213,7 +213,7 @@ export function build(step) {
       if (skill === 'hear') {
         // Words that sound alike would both be right, so keep them out.
         const alikeSound = new Set(soundingLike(it).map(x => x.en));
-        return { ...q, ask: 'What does this mean?', audio: it.kana, options: options(it, x => x.en, random).filter(o => o.correct || !alikeSound.has(o.label)), model: `${plain(it.jp)}: ${it.en}` };
+        return { ...q, ask: 'What does this mean?', audio: it.kana, options: options(it, x => x.en, random).filter(o => o.correct || !alikeSound.has(o.label)), model: `${it.jp}: ${it.en}` };
       }
       if (skill === 'say') return { ...q, ask: 'Which is it in Japanese?', big: it.en, options: options(it, x => x.jp, random), model: it.jp };
       return { ...q, ask: 'What does this mean?', big: it.jp, options: options(it, x => x.en, random, rivals), model: it.en, hideReading: false };

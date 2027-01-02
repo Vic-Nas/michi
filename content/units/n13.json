@@ -47,7 +47,7 @@
     ]
    },
    {
-    "id": "toomou", "title": "…と思います: I think", "pattern": "…と{思|おも}います",
+    "id": "toomou", "title": "…とおもいます: I think", "pattern": "…と{思|おも}います",
     "explain": [
      "Put a plain form before と{思|おも}います to give an opinion: {来|く}ると{思|おも}います, I think they will come.",
      "Nouns and な words keep だ before と: いい{人|ひと}だと{思|おも}います."

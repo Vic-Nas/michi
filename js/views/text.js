@@ -119,6 +119,6 @@ function render(out, text, go) {
     h('p', { class: 'note' }, words.size ? `${words.size} words found here. You know ${words.size - fresh.length}.` : 'Tap a part to look it up.'),
     ...lines.map(line),
     fresh.length ? h('div', { class: 'card' },
-      h('p', null, h('strong', null, 'New to you: '), h('span', { lang: 'ja' }, fresh.slice(0, 9).map(w => plain(w.jp)).join('、'))),
+      h('p', null, h('strong', null, 'New to you: '), jp(fresh.slice(0, 9).map(w => w.jp).join('、'), { ruby: 'always' })),
       button(`Learn ${Math.min(9, fresh.length)} of them`, () => study(fresh.slice(0, 9).map(w => [plain(w.jp), w.kana, w.en]), go))) : '');
 }

@@ -175,7 +175,8 @@ meter { width: 5rem; height: 0.7rem; }
 .mark.done { border-color: transparent; background: var(--good-bg); color: var(--good); }
 .mark .icon { width: 0.95rem; height: 0.95rem; }
 .stop b .icon { width: 1.4rem; height: 1.4rem; }
-.lesson { border-bottom: 1px solid var(--line); }
+.lesson { padding: 0 1rem; }
+.lesson > :last-child:not(summary) { margin-bottom: 1rem; }
 .items { list-style: none; padding: 0; }
 .items li { display: flex; gap: 0.7rem; align-items: center; padding: 0.4rem 0; border-top: 1px solid var(--line); }
 .itemjp { font-size: 1.25rem; min-width: 5rem; }
@@ -323,6 +324,7 @@ button.item:active { background: var(--line); }
 .item.block > * + * { margin-top: 0.6rem; }
 .item.block > .chips { margin-top: 0.6rem; }
 .item.nav .icon { width: 1.1rem; height: 1.1rem; color: var(--soft); flex: none; }
+.item.nav.section > .icon:first-child { width: 1.5rem; height: 1.5rem; color: var(--accent); }
 .item.danger { color: var(--bad); }
 .item select { max-width: 55%; min-height: 2.75rem; border: 0; background: none; color: var(--soft); text-align: right; text-align-last: right; }
 .item.more summary { cursor: pointer; margin: -0.7rem -1rem; padding: 1rem; color: var(--accent); font-weight: 600; }
@@ -350,9 +352,10 @@ button.item:active { background: var(--line); }
 .chart .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font-size: 0.65rem; color: var(--soft); min-width: 0; }
 .chart i { display: block; width: 100%; background: var(--accent); border-radius: 3px 3px 0 0; min-height: 1px; }
 .chart b { font-weight: 400; }
-.barrow { display: grid; grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr); gap: 0 0.6rem; align-items: center; padding: 0.3rem 0; }
-.barrow meter { width: 100%; }
-.barrow .detail { grid-column: 2; color: var(--soft); font-size: 0.8rem; }
+.barrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 0.6rem; align-items: baseline; padding: 0.35rem 0; }
+.barrow meter { width: 100%; grid-column: 1 / -1; grid-row: 2; }
+.barrow .label { margin: 0; font-size: 0.95rem; color: var(--ink); }
+.barrow .detail { color: var(--soft); font-size: 0.8rem; }
 
 .onboarding { text-align: center; }
 .onboarding h2 { font-size: 1.45rem; letter-spacing: -0.01em; }
@@ -438,6 +441,14 @@ button.item:active { background: var(--line); }
 .hello .jp { font-size: 1.15rem; }
 .hello small { display: block; }
 
+/* Pages to read: privacy and credits. */
+.reading-page .lead { margin: 0 0 1rem; font-size: 1.05rem; text-wrap: pretty; }
+.part h2 { font-size: 1.05rem; }
+.part p, .part li { font-size: 0.95rem; text-wrap: pretty; }
+.part p:last-child { margin-bottom: 0; }
+.part ul { margin: 0.4rem 0; padding-left: 1.2rem; }
+.part li { margin: 0.2rem 0; }
+
 /* The road. */
 .stage summary .scene { width: min(4.5rem, 20vw); border-radius: 0.5rem; flex: none; }
 .path { list-style: none; margin: 0; padding: 0.4rem 0 0.8rem; }
@@ -464,8 +475,9 @@ button.item:active { background: var(--line); }
 .stamps .locked { color: var(--soft); }
 .search { width: 100%; min-height: 3rem; padding: 0.5rem 0.8rem; border: 2px solid var(--edge); border-radius: 0.75rem; background: var(--card); }
 .stamps button { background: none; border: 0; padding: 0; display: grid; justify-items: center; align-content: start; gap: 0.2rem; }
-.titlerow { display: flex; justify-content: space-between; align-items: center; }
-.today > div:first-child .scene { max-height: 11rem; object-fit: cover; }
+.titlerow { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
+.titlerow h1 { margin: 0; }
+.today > div > .scene { max-height: 11rem; object-fit: cover; }
 
 .option small { display: block; font-size: 0.8rem; color: var(--soft); }
 .signboard { margin: 0.8rem auto; padding: 1.2rem 1rem; max-width: 18rem; text-align: center; font-size: 2.6rem; font-weight: 700; background: #fbfbf7; color: #1d2430; border: 6px solid var(--indigo); border-radius: 0.6rem; box-shadow: var(--shadow); }

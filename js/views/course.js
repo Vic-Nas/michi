@@ -46,8 +46,9 @@ export function showUnit(root, { go, param }) {
   const main = h('div', null,
     topbar('', () => go('course')),
     h('h1', null, unit.title),
-    h('h3', null, passed ? 'You can' : 'After this unit you can'),
-    h('ul', null, (unit.cando ?? []).map(c => h('li', null, c))),
+    h('section', { class: 'card part' },
+      h('h2', null, passed ? 'You can' : 'After this unit you can'),
+      h('ul', null, (unit.cando ?? []).map(c => prose(c, 'li')))),
   );
 
   const actions = h('div', { class: 'actions' });
@@ -76,11 +77,13 @@ export function showUnit(root, { go, param }) {
   main.append(actions);
   if (!open) main.append(h('p', { class: 'note' }, 'Opens after the unit before it. You can look around.'));
 
+  const lessons = h('div', { class: 'group' });
+  main.append(h('h2', { class: 'grouptitle' }, 'Lessons'), lessons);
   unit.lessonIds.forEach(id => {
     const lesson = course.lessons.get(id);
     const done = state.lessonDone(id);
     const body = h('details', { class: 'lesson' },
-      h('summary', null, h('span', { class: done ? 'mark done' : 'mark' }, done ? icon('tick') : ''), h('span', { class: 'grow' }, lesson.title)),
+      h('summary', null, h('span', { class: done ? 'mark done' : 'mark' }, done ? icon('tick') : ''), prose(lesson.title, 'span')),
       lesson.notes.map(p => prose(p)),
       h('ul', { class: 'items' }, lesson.items.filter(i => i.type !== 'grammar').map(i => h('li', null,
         h('span', { class: 'itemjp' }, jp(i.jp, { ruby: 'always' })),
@@ -92,7 +95,7 @@ export function showUnit(root, { go, param }) {
         h('ul', { class: 'examples' }, (g.examples ?? []).map(([s, en]) => h('li', null, jp(s), sayButton(s) ?? '', h('div', { class: 'en' }, en)))))),
       done && open ? button('Go through this lesson again', () => run([{ kind: 'lesson', title: lesson.title, steps: lessonSteps(lesson) }]), 'ghost') : '',
     );
-    main.append(body);
+    lessons.append(body);
   });
 
   if (unit.story && (passed || allDone)) {

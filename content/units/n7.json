@@ -21,11 +21,11 @@
   {"t": "Taste and why", "words": [
    ["{紅茶|こうちゃ}", "black tea"], ["お{酒|さけ}", "alcohol, sake"], ["{甘|あま}い", "sweet"], ["{辛|から}い", "spicy"], ["どうして", "why"], ["{一番|いちばん}", "most of all"]
   ]},
-  {"t": "好き, 欲しい", "grammar": [
+  {"t": "すき, ほしい", "grammar": [
    {
-    "id": "gasuki", "title": "…が好きです: I like", "pattern": "…が{好|す}きです",
+    "id": "gasuki", "title": "…がすきです: I like", "pattern": "…が{好|す}きです",
     "explain": [
-     "好き is a な word, not a verb. The thing you like is marked with が, not を: ねこが{好|す}きです.",
+     "{好|す}き is a な word, not a verb. The thing you like is marked with が, not を: ねこが{好|す}きです.",
      "きらい, じょうず and へた work the same way. So do わかります and できます."
     ],
     "examples": [["わたしは　{音楽|おんがく}が　{好|す}きです。", "I like music."], ["はなさんは　{絵|え}が　{上手|じょうず}です。", "Hana is good at drawing."], ["からい　{料理|りょうり}は　あまり　{好|す}きじゃありません。", "I do not much like spicy food."]],
@@ -45,7 +45,7 @@
     ]
    },
    {
-    "id": "gahoshii", "title": "…が欲しいです: I want a thing", "pattern": "…が{欲|ほ}しいです",
+    "id": "gahoshii", "title": "…がほしいです: I want a thing", "pattern": "…が{欲|ほ}しいです",
     "explain": [
      "ほしい is an い-adjective meaning wanted. The thing takes が. Its negative is ほしくない.",
      "Use it for yourself, or to ask a friend. It is blunt to ask a superior."
@@ -84,5 +84,5 @@
   ["What food do you like?", ["どんな{料理|りょうり}が{好|す}きですか", "{何|なん}の{料理|りょうり}が{好|す}きですか", "どんな{食|た}べ{物|もの}が{好|す}きですか"]],
   ["I want a bicycle.", ["{自転車|じてんしゃ}が{欲|ほ}しいです"]]
  ],
- "prompt": ["Say one thing you love, one you dislike and one you want.", "{旅行|りょこう}が　{大好|だいす}きです。お{酒|さけ}は　{好|す}きじゃありません。{新|あたら}しい　カメラが　{欲|ほ}しいです。", ["The thing takes が (or は in a negative)", "I did not use を with 好き"]]
+ "prompt": ["Say one thing you love, one you dislike and one you want.", "{旅行|りょこう}が　{大好|だいす}きです。お{酒|さけ}は　{好|す}きじゃありません。{新|あたら}しい　カメラが　{欲|ほ}しいです。", ["The thing takes が (or は in a negative)", "I did not use を with すき"]]
 }

@@ -16,6 +16,7 @@ the material moves up.
 
 Before publishing, run `python3 tools/stamp.py`. It names the offline copy after the files in it,
 and phones only notice a new version when that name changes. The content check fails without it.
+Each release also gets a git tag with the number from `js/config.js`, such as `v1.3.0`.
 
 Other tools, for remaking data from its sources (each explains itself at the top of the file):
 `import_openjlpt.py`, `build_dictionary.py`, `rank_words.py`, `order_words.py`, `word_classes.py`,
@@ -48,7 +49,8 @@ fully on each phone, with no accounts and no AI.
 ### Owner page
 
 Open `admin.html`, sign in, and create the document the page names in the `admins` collection.
-It shows learners, activity, reports, errors and AI use, and changes the AI models, limits
+Later it is reached from Settings, under your account.
+It shows signed-in learners (people without an account are never recorded), activity, reports, errors and AI use, and changes the AI models, limits
 and the message shown to everyone.
 
 ### Reminder emails (Google Apps Script)

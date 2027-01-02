@@ -1,7 +1,7 @@
 {
  "id": "spoken8",
  "title": "Spoken Japanese: なきゃ, ちゃ and dropped sounds",
- "cando": ["Understand なきゃ and なくちゃ: got to", "Hear ちゃ and じゃ for ては and では", "Recognise 食べれる, 見れる and 分かんない"],
+ "cando": ["Understand なきゃ and なくちゃ: got to", "Hear ちゃ and じゃ for ては and では", "Recognise {食|た}べれる, {見|み}れる and {分|わ}かんない"],
  "lessons": [
   {"t": "Busy days", "words": [
    ["{締|し}め{切|き}り", "deadline"], ["{部活|ぶかつ}", "club activity at school"], ["{放課後|ほうかご}", "after school"], ["{残業|ざんぎょう}", "overtime work"], ["{起|お}こす", "to wake someone up"], ["{赤点|あかてん}", "a failing mark"]
@@ -57,7 +57,7 @@
   ]},
   {"t": "Can, and don't", "grammar": [
    {
-    "id": "sp-ranuki", "title": "ら-dropping: 食べれる, 見れる", "pattern": "…れる（can）",
+    "id": "sp-ranuki", "title": "ら-dropping: たべれる, みれる", "pattern": "…れる（can）",
     "explain": [
      "Can eat is {食|た}べられる and can see is {見|み}られる. In everyday speech the ら often falls out: {食|た}べれる, {見|み}れる, {来|こ}れる. This is called ら{抜|ぬ}き, ra removal.",
      "It only happens to る verbs and to {来|く}る. Other verbs already have a short can form: {読|よ}める, {行|い}ける, {話|はな}せる.",

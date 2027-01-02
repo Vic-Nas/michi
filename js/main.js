@@ -16,16 +16,18 @@ import { show as today } from './views/today.js';
 import { show as sitting } from './views/sitting.js';
 import { show as courseView, showUnit } from './views/course.js';
 import { show as progress } from './views/progress.js';
-import { show as settings, showAbout, showOff } from './views/settings.js';
+import { show as settings, showOff } from './views/settings.js';
+import { showPrivacy, showCredits } from './views/about.js';
 import { show as welcome } from './views/onboarding.js';
 import { show as library } from './views/library.js';
 import { show as ownText } from './views/text.js';
 import { icon } from './art.js';
 
-const ROUTES = { today, sitting, course: courseView, unit: showUnit, library, text: ownText, progress, settings, about: showAbout, welcome, off: showOff };
+const ROUTES = { today, sitting, course: courseView, unit: showUnit, library, text: ownText, progress, settings, about: showPrivacy, credits: showCredits, welcome, off: showOff };
 const TABS = [['today', 'today', 'Today'], ['course', 'road', 'Road'], ['library', 'library', 'Library'], ['progress', 'me', 'Me']];
 
-const app = { banner: '', install: null, applyTheme };
+// from: the screen Settings was opened from, to go back to.
+const app = { banner: '', install: null, applyTheme, from: 'progress' };
 const root = document.getElementById('app');
 const nav = document.getElementById('tabs');
 let cleanup = null;
@@ -46,14 +48,14 @@ export function go(route, param, replace = false) {
   else location.hash = hash;
 }
 
-const NAMES = { course: 'The road', unit: 'Unit', library: 'Library', text: 'Your own text', progress: 'Me', settings: 'Settings', about: 'Privacy', sitting: 'Study' };
+const NAMES = { course: 'The road', unit: 'Unit', library: 'Library', text: 'Your own text', progress: 'Me', settings: 'Settings', about: 'Privacy', credits: 'Credits', sitting: 'Study' };
 
 function render() {
   cleanup?.();
   cleanup = null;
   let [route, param] = location.hash.slice(1).split('/');
   if (!ROUTES[route]) route = 'today';
-  if (!state.profile()?.onboarded && route !== 'about' && route !== 'off') route = 'welcome';
+  if (!state.profile()?.onboarded && !['about', 'credits', 'off'].includes(route)) route = 'welcome';
   try {
     param = param ? decodeURIComponent(param) : undefined;
   } catch {
@@ -63,12 +65,13 @@ function render() {
   const chromeless = !state.profile()?.onboarded || route === 'sitting' || route === 'welcome' || route === 'off';
   nav.hidden = chromeless;
   for (const a of nav.children) {
-    const parent = { unit: 'course', text: 'library', about: 'progress', settings: 'progress' };
+    const parent = { unit: 'course', text: 'library', about: 'progress', credits: 'progress', settings: 'progress' };
     const on = a.dataset.route === (parent[route] ?? route);
     a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
+  if (['today', 'sitting', 'progress'].includes(route)) app.from = route;
   scrollPage();
   document.title = NAMES[route] ? `${NAMES[route]} · Michi` : 'Michi: learn Japanese from zero';
   try {

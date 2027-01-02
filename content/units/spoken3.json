@@ -1,7 +1,7 @@
 {
  "id": "spoken3",
  "title": "Spoken Japanese: I, you and that guy",
- "cando": ["Picture a speaker from the word they use for I", "Call people by names with さん, くん and ちゃん", "Catch あんた, お前, こいつ and やつ, and know they can be rude"],
+ "cando": ["Picture a speaker from the word they use for I", "Call people by names with さん, くん and ちゃん", "Catch あんた, お{前|まえ}, こいつ and やつ, and know they can be rude"],
  "lessons": [
   {"t": "I, you and the others", "notes": [
    "English has one I and one you. Japanese has many, and each tells you something: the speaker's manner, the mood and how close two people are.",
@@ -36,7 +36,7 @@
     ]
    },
    {
-    "id": "sp-names", "title": "Names where English says you", "pattern": "…さん／くん／ちゃん／様",
+    "id": "sp-names", "title": "Names where English says you", "pattern": "…さん／くん／ちゃん／{様|さま}",
     "explain": [
      "あなた is correct but distant. Most of the time Japanese uses the name: はるさんは？ means what about you, Haru?",
      "さん is the safe, polite ending. くん goes to boys and juniors, ちゃん to children and close friends, {様|さま} to customers. No ending at all means very close, or very rude.",

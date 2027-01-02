@@ -22,7 +22,7 @@
    ["{言葉|ことば}", "word, language"], ["{日本語|にほんご}", "Japanese (language)"], ["{英語|えいご}", "English"], ["もう{一度|いちど}", "once more"], ["ゆっくり", "slowly"], ["すぐ", "right away"]
   ]},
   {"t": "Making the て form", "notes": [
-   "Group 2 (食べる): drop る, add て. Group 3: して and きて.",
+   "Group 2 ({食|た}べる): drop る, add て. Group 3: して and きて.",
    "Group 1 depends on the last sound: う, つ, る become って. む, ぶ, ぬ become んで. く becomes いて and ぐ becomes いで. す becomes して. One exception: いく becomes いって."
   ], "grammar": [
    {

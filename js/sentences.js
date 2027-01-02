@@ -8,11 +8,10 @@ import * as srs from './srs.js';
 import * as state from './state.js';
 import * as model from './model.js';
 import * as doubts from './doubts.js';
-import { plain, reading } from './kana.js';
+import { plain } from './kana.js';
 
 const banks = new Map(); // stage -> rows
 const STAGES = [2, 3, 4, 5, 6];
-const KANA = /[\u3041-\u3096\u30a1-\u30fa]/;
 
 /** Fetch the banks up to a stage. Missing ones (offline) are simply left out. */
 export async function load(upTo = 3, base = './content/') {
@@ -46,12 +45,11 @@ function reach() {
   // Worked out once and kept until something is learnt: an activity asks for it for every card.
   if (reached?.at === state.changes() && reached.words === course.byType.word.length) return reached;
   const known = new Set(course.byType.word.filter(srs.introduced).map(w => w.id.slice(2)));
-  const kana = course.byType.kana.filter(srs.introduced);
-  // Once nearly all kana are met there is no point checking letter by letter.
-  const letters = kana.length >= course.byType.kana.length * 0.9 ? null : new Set(kana.flatMap(k => [...k.jp]));
+  // Once all kana are met there is no point checking letter by letter.
+  const all = course.byType.kana.every(srs.introduced);
   return reached = {
     at: state.changes(), words: course.byType.word.length, known,
-    letters: row => !letters || [...reading(row[0])].every(c => !KANA.test(c) || letters.has(c)),
+    letters: row => all || srs.kanaAll(row[0]),
     unknown: row => row[2].filter(k => !known.has(k)),
   };
 }

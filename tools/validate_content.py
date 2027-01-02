@@ -111,9 +111,25 @@ def check_marked(s, where):
         errors.append(f"{where}: kanji without reading in {s}")
 
 
+def check_prose(unit):
+    """English that quotes Japanese: patterns, explanations, notes, titles and questions."""
+    quoted = [*unit.get("cando", []), *((unit.get("prompt") or ["", "", []])[2])]
+    for question, answer, wrong in (unit.get("story") or {}).get("questions", []):
+        quoted += [question, answer, *wrong]
+    for lesson in unit["lessons"]:
+        # A lesson on kanji is named after the characters it teaches.
+        quoted += [*lesson.get("notes", []), *([] if lesson["t"].startswith("Kanji:") else [lesson["t"]])]
+        quoted += [word[1] for word in lesson.get("words", [])]
+        for g in lesson.get("grammar", []):
+            quoted += [g.get("pattern", ""), g.get("title", ""), *g.get("explain", [])]
+    for s in quoted:
+        check_marked(s, unit["id"])
+
+
 def check_stage_file(name, ids, counts):
     for unit in json.loads((ROOT / name).read_text())["units"]:
         uid = unit["id"]
+        check_prose(unit)
         counts["units"] += 1
         for lesson in unit["lessons"]:
             found = []
@@ -194,6 +210,7 @@ def check_unit(uid, unit, taught, kanji, ids, counts):
     if unit.get("id") != uid:
         errors.append(f"{uid}: id says {unit.get('id')}")
     taught.update(unit.get("also", ""))
+    check_prose(unit)
 
     def text(s, where, need_kanji_reading=True):
         if "{" in MARK.sub("", s) or "}" in MARK.sub("", s):

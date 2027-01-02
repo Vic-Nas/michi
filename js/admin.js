@@ -7,6 +7,7 @@ import * as cloud from './cloud.js';
 import * as content from './content.js';
 import { DEFAULTS } from './ai.js';
 import { plain } from './kana.js';
+import { topbar } from './ui.js';
 import { firebaseConfig } from './config.js';
 
 const root = document.getElementById('app');
@@ -18,7 +19,7 @@ const FREE_WRITES = 20000;
 // Measured for half an hour of practice, rounded up.
 const WRITES_PER_LEARNER = 100;
 
-const page = (...kids) => clear(root).append(h('div', null, h('h1', null, 'Michi owner page'), ...kids));
+const page = (...kids) => clear(root).append(h('div', null, topbar('Owner page', () => { location.href = './#settings'; }), ...kids));
 const card = (title, ...kids) => h('section', { class: 'card' }, h('h2', null, title), ...kids);
 const stat = (value, label) => h('div', { class: 'stat' }, h('strong', null, String(value)), h('small', null, label));
 const table = (head, rows) => h('div', { class: 'scroll' }, h('table', null,
@@ -67,6 +68,37 @@ async function aiUse() {
   })));
 }
 
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const ago = t => {
+  const days = Math.round((new Date(dayKey()).getTime() - new Date(dayKey(t)).getTime()) / DAY);
+  return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 30 ? `${days} days ago` : date(t);
+};
+
+/** One learner: a line that opens on everything the app records about them for this page. */
+function learnerRow(p) {
+  const unit = content.unitById(p.unit);
+  const r = p.reminder;
+  const facts = [
+    ['Email', p.email],
+    ['Joined', date(p.createdAt)],
+    ['Last seen', date(p.lastActive)],
+    ['Last studied', p.lastStudyDay || 'not yet'],
+    ['Study time', `${p.minutes7 ?? 0} min this week, ${p.minutesTotal ?? 0} min in all, on ${p.activeDays ?? 0} days`],
+    ['Where', unit ? `Stage ${p.stage}, ${unit.title}` : `Stage ${p.stage}`],
+    ['In review', `${p.cards ?? 0} cards`],
+    ['Finds hard', (p.weak ?? []).map(itemName).join(', ') || 'nothing yet'],
+    ['Reminders', r?.on ? `${String(r.hour ?? 0).padStart(2, '0')}:00, ${r.days?.length === 7 ? 'every day' : (r.days ?? []).map(d => DAY_NAMES[d]).join(', ')}` : 'off'],
+    ['Holiday', p.holiday ? 'yes' : 'no'],
+    ['Time zone', p.timeZone],
+    ['App version', p.version],
+  ];
+  return h('details', { class: 'item more learner' },
+    h('summary', null,
+      h('span', { class: 'grow' }, p.name || p.email, h('small', null, `Seen ${ago(p.lastActive)}`)),
+      h('span', { class: 'count' }, `${p.minutes7 ?? 0} min this week`)),
+    h('dl', null, facts.map(([k, v]) => [h('dt', null, k), h('dd', null, v ?? '')])));
+}
+
 function learnerCards({ total, people, reminders }) {
   const now = Date.now();
   const active = days => people.filter(p => now - p.lastActive < days * DAY).length;
@@ -85,6 +117,9 @@ function learnerCards({ total, people, reminders }) {
   people.forEach(p => (p.weak ?? []).forEach(id => weak.set(id, (weak.get(id) ?? 0) + 1)));
 
   return [
+    h('section', null, h('h2', null, 'Learners'),
+      h('p', { class: 'note' }, people.length ? 'Tap one to see more. What they wrote, pasted or recorded is not shown here.' : 'Nobody has signed in yet.'),
+      people.length ? h('div', { class: 'group' }, people.map(learnerRow)) : null),
     card('Growth',
       h('div', { class: 'stats' },
         stat(total, 'learners'), stat(joined(7), 'joined this week'), stat(joined(30), 'joined this month')),
@@ -112,9 +147,6 @@ function learnerCards({ total, people, reminders }) {
     card('Hardest items',
       h('p', { class: 'note' }, 'Items that many learners are struggling with may need a better explanation.'),
       table(['Item', 'Learners'], [...weak].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([id, n]) => [itemName(id), n]))),
-    card('Learners',
-      table(['Name', 'Email', 'Joined', 'Last seen', 'Minutes, 7 days', 'Minutes, all', 'Days', 'Unit', 'Version'],
-        people.map(p => [p.name, p.email, date(p.createdAt), date(p.lastActive), p.minutes7, p.minutesTotal, p.activeDays, p.unit, p.version]))),
   ];
 }
 
@@ -238,7 +270,7 @@ async function render(user) {
     part('AI use', async () => [aiCard(await aiUse())]),
     part('Settings for everyone', async () => [await settingsCard()]),
   ]);
-  page(h('p', null, h('a', { href: './' }, 'Back to the course')), ...parts.flat(), out);
+  page(...parts.flat(), out);
 }
 
 async function boot() {

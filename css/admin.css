@@ -6,6 +6,14 @@ th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(
 th { color: var(--soft); font-weight: 600; white-space: nowrap; }
 td.num { text-align: right; white-space: nowrap; }
 .admin .field input[type=text], .admin .field input[type=number] { min-height: 2.6rem; flex: 1 1 12rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--card); color: var(--ink); padding: 0 0.5rem; }
+.item.more.learner { padding: 0; }
+.item.more.learner summary { display: flex; align-items: center; gap: 0.8rem; margin: 0; padding: 0.7rem 1rem; color: var(--ink); list-style: none; }
+.learner summary::-webkit-details-marker { display: none; }
+.learner summary small { font-weight: 400; }
+.learner .count { flex: none; font-weight: 400; font-size: 0.9rem; }
+.learner dl { display: grid; grid-template-columns: minmax(5.5rem, max-content) minmax(0, 1fr); gap: 0.35rem 1rem; margin: 0; padding: 0.2rem 1rem 1rem; font-size: 0.92rem; }
+.learner dt { color: var(--soft); }
+.learner dd { margin: 0; overflow-wrap: anywhere; }
 .warn { color: var(--bad, #b3261e); font-weight: 600; }
 .admin th, .admin td { min-width: 5.6rem; }
 .admin .stats + .stats { margin-top: 0.5rem; }

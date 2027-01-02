@@ -1,7 +1,7 @@
 {
  "id": "spoken5",
  "title": "Spoken Japanese: requests, orders and trouble",
- "cando": ["Understand requests without ください", "Recognise shouted orders such as 逃げろ and 行くな", "React to trouble and cheer someone on"],
+ "cando": ["Understand requests without ください", "Recognise shouted orders such as {逃|に}げろ and {行|い}くな", "React to trouble and cheer someone on"],
  "lessons": [
   {"t": "When things go wrong", "words": [
    ["{大変|たいへん}", "terrible, a real problem; very hard"], ["{最悪|さいあく}", "the worst"], ["どうしよう", "what do I do?"], ["めんどくさい", "what a pain, too much bother"], ["{邪魔|じゃま}", "in the way, a nuisance"], ["うざい", "annoying (rude slang)"]
@@ -33,7 +33,7 @@
     ]
    },
    {
-    "id": "sp-meirei", "title": "Shouted orders: 待て, 逃げろ, 行くな", "pattern": "…え／…ろ／…な",
+    "id": "sp-meirei", "title": "Shouted orders: まて, にげろ, いくな", "pattern": "…え／…ろ／…な",
     "explain": [
      "Anime is full of the blunt order form. For う verbs the last sound moves to え: {待|ま}つ gives {待|ま}て, {行|い}く gives {行|い}け. For る verbs, swap る for ろ: {見|み}ろ, {逃|に}げろ.",
      "Two are irregular: する gives しろ, {来|く}る gives {来|こ}い.",

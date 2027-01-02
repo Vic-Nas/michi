@@ -864,6 +864,28 @@ export async function run() {
   });
 
   await state.wipe();
+  test('what is switched off in Settings leaves a sitting already planned', () => {
+    session.startWith([{ kind: 'practice', title: 'x', steps: [
+      { f: 'choose', item: 'k:あ', skill: 'see', seed: 1 }, { f: 'choose', item: 'k:い', skill: 'hear', seed: 1 }, { f: 'draw', item: 'k:い', skill: 'write', seed: 1 }] }]);
+    ok(session.ahead('listen') && session.ahead('draw') && !session.ahead('speak'), 'what is ahead');
+    session.drop('listen');
+    ok(!session.ahead('listen') && session.ahead('draw'), 'listening is gone, drawing is not');
+    equal(session.current().step.skill, 'see');
+    session.abandon();
+  });
+
+  await state.wipe();
+  test('sentences wait for every one of their characters', () => {
+    const kana = content.course.byType.kana;
+    const last = ['ロ', 'ン', 'ラ'];
+    kana.filter(it => !last.includes(it.jp)).forEach(it => srs.record(it.id, 'see', 3, 'choose'));
+    ok(last.every(c => !srs.kanaAll(c)) && srs.kanaAll(kana[0].jp), 'the last ones are not met');
+    content.course.byType.word.slice(0, 600).forEach(it => srs.record(it.id, 'mean', 3, 'choose'));
+    ok(sentences.readable(1).length > 50, 'there is something to read');
+    ok(sentences.readable(1).every(row => srs.kanaAll(row[0])), 'only characters met');
+  });
+
+  await state.wipe();
   test('a beginner is shown only characters already met', () => {
     const units = content.course.units.filter(u => u.stage === 0);
     const meet = u => u.items.forEach(it => srs.record(it.id, srs.skillsOf(it)[0], 3, 'choose'));

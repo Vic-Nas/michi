@@ -7,12 +7,15 @@ import * as sentences from '../sentences.js';
 import * as srs from '../srs.js';
 import { render } from '../ex/render.js';
 import { stopSpeaking } from '../audio.js';
-import { button, iconButton } from '../ui.js';
+import { button, iconButton, prose } from '../ui.js';
+import { plain } from '../kana.js';
 import { icon, hanamaru, hanko } from '../art.js';
 import { chime } from '../sfx.js';
 import { stamps } from '../stamps.js';
 
 const BREAK_EVERY_MS = 25 * 60000;
+// What can be switched off in Settings, and the steps that go with it.
+const SWITCHES = { silent: 'listen', noDraw: 'draw', quiet: 'speak' };
 const DROP_NAMES = { listen: 'listening', draw: 'drawing', speak: 'speaking' };
 
 export function show(root, { go }) {
@@ -30,7 +33,7 @@ export function show(root, { go }) {
   const host = h('div', { class: 'step' });
   clear(root).append(h('div', { class: 'sitting' },
     h('header', null,
-      iconButton('pause', 'Pause', () => go('today'), 'plain'),
+      iconButton('pause', 'Pause and leave', () => go('today'), 'plain'),
       h('div', { class: 'grow' }, title, bar),
       h('button', {
         type: 'button', class: 'link muted skip', onclick: () => {
@@ -39,7 +42,8 @@ export function show(root, { go }) {
           if (['lesson', 'check'].includes(at.block.kind) && !confirm('Leave this for now? It will come up again.')) return;
           after(session.skipBlock());
         },
-      }, 'Skip')),
+      }, 'Skip'),
+      iconButton('gear', 'Settings', () => go('settings'), 'plain')),
     host));
 
   const stop = () => { cleanup?.(); cleanup = null; stopSpeaking(); };
@@ -66,9 +70,9 @@ export function show(root, { go }) {
 
   function header(s, label) {
     const left = session.minutesLeft(s);
-    clear(title).append(h('span', null, label), h('span', null, left ? `${left} min left` : 'goal reached'));
+    clear(title).append(h('span', null, plain(label)), h('span', null, left ? `${left} min left` : 'goal reached'));
     bar.value = session.progress(s);
-    root.querySelector('.sitting header .iconbtn').hidden = false;
+    root.querySelectorAll('.sitting header .iconbtn').forEach(b => { b.hidden = false; });
   }
 
   function step(notice) {
@@ -114,7 +118,7 @@ export function show(root, { go }) {
 
     const badge = type => h('span', { class: 'badge' }, icon(type));
     const row = o => h('button', { type: 'button', class: 'choice', onclick: () => take(o) },
-      badge(o.type), h('strong', null, o.title), h('small', null, o.why));
+      badge(o.type), prose(o.title, 'strong'), prose(o.why, 'small'));
     const clean = session.flawless(s);
     if (clean) chime('done');
     const more = h('div', { class: 'choices' }, rest.slice(0, 2).map(row));
@@ -130,7 +134,7 @@ export function show(root, { go }) {
       tired && !reached ? h('p', { class: 'banner' }, 'You have been at it a while. A short pause helps it settle.') : '',
       h('div', { class: 'card next' },
         h('div', { class: 'tag' }, reached ? 'If you like' : 'Up next'),
-        badge(best.type), h('h2', null, best.title), h('p', null, best.why),
+        badge(best.type), prose(best.title, 'h2'), prose(best.why),
         button('Go', () => { if (reached) session.extend(best.minutes); take(best); }, reached ? 'ghost' : 'primary')),
       rest.length ? h('p', { class: 'or' }, 'or') : '',
       more,
@@ -148,7 +152,7 @@ export function show(root, { go }) {
     root.querySelector('.skip').hidden = true;
     clear(title).append(h('span', null, 'Done'));
     // The sitting is over, so there is nothing left to pause.
-    root.querySelector('.sitting header .iconbtn').hidden = true;
+    root.querySelectorAll('.sitting header .iconbtn').forEach(b => { b.hidden = true; });
     bar.value = 1;
     const placed = state.profile()?.setup || state.prefs().goals.length;
     const accuracy = s.answered ? Math.round(100 * s.right / s.answered) : null;
@@ -176,7 +180,15 @@ export function show(root, { go }) {
     scrollPage();
   }
 
-  if (session.current()) step();
+  // Switched off in Settings since this sitting was planned: left out from here on.
+  let ended = null;
+  for (const [pref, reason] of Object.entries(SWITCHES)) {
+    if (ended || !state.prefs()[pref] || !session.ahead(reason)) continue;
+    const r = session.drop(reason);
+    if (r.over) ended = r.session;
+  }
+  if (ended) summary(ended);
+  else if (session.current()) step();
   else choose();
   return stop;
 }

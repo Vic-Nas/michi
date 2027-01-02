@@ -85,7 +85,7 @@
     ]
    },
    {
-    "id": "sp-gozaru", "title": "The samurai and the ninja: 拙者, でござる", "pattern": "…でござる",
+    "id": "sp-gozaru", "title": "The samurai and the ninja: せっしゃ, でござる", "pattern": "…でござる",
     "explain": [
      "The screen samurai says {拙者|せっしゃ} for I, ござる for ある or いる, and でござる for です.",
      "He calls you お{主|ぬし}, or to an enemy {貴様|きさま}, and calls his lord {殿|との}.",

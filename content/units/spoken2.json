@@ -1,19 +1,19 @@
 {
  "id": "spoken2",
  "title": "Spoken Japanese: set phrases",
- "cando": ["Greet colleagues and club mates with お疲れ様", "Excuse yourself when you come in or leave", "Say sorry and goodbye the casual way"],
+ "cando": ["Greet colleagues and club mates with お{疲|つか}れ{様|さま}", "Excuse yourself when you come in or leave", "Say sorry and goodbye the casual way"],
  "lessons": [
   {"t": "At work and at the club", "notes": [
    "Japanese has fixed phrases for moments where English just smiles and says hi. Learn each one whole, with the moment it belongs to."
   ], "words": [
-   ["お{疲|つか}れ{様|さま}", "good work: hello or goodbye between colleagues"], ["お{疲|つか}れ", "hey, or bye (casual, short for お疲れ様)"], ["{失礼|しつれい}します", "excuse me (coming in, leaving, hanging up)"], ["お{先|さき}に", "ahead of you (said when leaving first)"], ["お{願|ねが}いします", "please (I'm asking you, I'm counting on you)"], ["お{待|ま}たせ", "sorry to keep you waiting"]
+   ["お{疲|つか}れ{様|さま}", "good work: hello or goodbye between colleagues"], ["お{疲|つか}れ", "hey, or bye (casual, short for おつかれさま)"], ["{失礼|しつれい}します", "excuse me (coming in, leaving, hanging up)"], ["お{先|さき}に", "ahead of you (said when leaving first)"], ["お{願|ねが}いします", "please (I'm asking you, I'm counting on you)"], ["お{待|ま}たせ", "sorry to keep you waiting"]
   ]},
   {"t": "Coming, going and making up", "words": [
    ["{行|い}ってきます", "I'm off (leaving home)"], ["いらっしゃいませ", "welcome (shop staff to a customer)"], ["じゃあね", "bye (casual)"], ["またね", "see you (casual)"], ["ごめんね", "sorry (casual)"], ["がんばって", "good luck, do your best"]
   ]},
   {"t": "Phrases that do a lot", "grammar": [
    {
-    "id": "sp-otsukare", "title": "お疲れ様: the greeting that fits all day", "pattern": "お疲れ様です／でした",
+    "id": "sp-otsukare", "title": "おつかれさま: the greeting that fits all day", "pattern": "お{疲|つか}れ{様|さま}です／でした",
     "explain": [
      "People who work or practise together greet each other with お{疲|つか}れ{様|さま}です. Word for word it says you must be tired. It works as hello, thanks and good job.",
      "When the work is over, it often becomes お{疲|つか}れ{様|さま}でした. Friends cut it down to お{疲|つか}れ.",
@@ -35,7 +35,7 @@
     ]
    },
    {
-    "id": "sp-shitsurei", "title": "失礼します: coming in and going out", "pattern": "失礼します",
+    "id": "sp-shitsurei", "title": "しつれいします: coming in and going out", "pattern": "{失礼|しつれい}します",
     "explain": [
      "{失礼|しつれい}します means roughly I am about to be rude. You say it as you enter an office, as you leave, and before you hang up a work call.",
      "Leaving before others: お{先|さき}に{失礼|しつれい}します. They answer お{疲|つか}れ{様|さま}でした.",
@@ -98,14 +98,14 @@
   ["Hana", "ゆいさん、じゃあね！", "Bye, Yui!"],
   ["Yui", "またね！　がんばって！", "See you! Keep it up!"]
  ], "questions": [
-  ["Why does Hana say 失礼します at the start?", "Hana is coming in for a first day of work", ["Hana is going home early", "Hana has broken a bowl"]],
+  ["Why does Hana say しつれいします at the start?", "Hana is coming in for a first day of work", ["Hana is going home early", "Hana has broken a bowl"]],
   ["What time does the shift end?", "Nine o'clock", ["Seven o'clock", "Ten o'clock"]],
-  ["What does Yui say to Hana when the shift is over?", "お疲れ！", ["いらっしゃいませ！", "行ってきます！"]]
+  ["What does Yui say to Hana when the shift is over?", "おつかれ！", ["いらっしゃいませ！", "いってきます！"]]
  ]},
  "talk": [
   ["Excuse me. (entering an office)", ["{失礼|しつれい}します"]],
   ["Thank you for your work. (as everyone finishes)", ["お{疲|つか}れ{様|さま}でした", "お{疲|つか}れさまでした", "お{疲|つか}れ{様|さま}です"]],
   ["Bye, see you tomorrow! (to a friend)", ["またあした", "じゃあね、またあした", "じゃあ、またあした", "また{明日|あした}ね"]]
  ],
- "prompt": ["It is your first day at a club. Greet people, then say goodbye as you leave before them.", "{失礼|しつれい}します。よろしく　お{願|ねが}いします。お{先|さき}に　{失礼|しつれい}します。お{疲|つか}れ{様|さま}でした。", ["I used 失礼します when coming in or leaving", "I said お疲れ様 to the others"]]
+ "prompt": ["It is your first day at a club. Greet people, then say goodbye as you leave before them.", "{失礼|しつれい}します。よろしく　お{願|ねが}いします。お{先|さき}に　{失礼|しつれい}します。お{疲|つか}れ{様|さま}でした。", ["I used しつれいします when coming in or leaving", "I said おつかれさま to the others"]]
 }
