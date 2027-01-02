@@ -25,6 +25,23 @@ export function noteAnswer(skill, correct) {
 
 export const accuracy = (mode = 'all') => read().acc[mode] ?? { p: 0.85, n: 0 };
 
+const RECENT = 20;
+
+/** The last answers outside lessons, where nothing had been shown a moment before. */
+export function notePace(correct, ms) {
+  if (ms > 0) write({ recent: [...(read().recent ?? []), [correct ? 1 : 0, Math.round(ms)]].slice(-RECENT) });
+}
+
+export const forgetPace = () => write({ recent: [] });
+
+/** Nearly everything right, and at once: what is being asked is well behind this learner. */
+export function ahead() {
+  const recent = read().recent ?? [];
+  if (recent.length < 10 || recent.filter(([ok]) => !ok).length > recent.length / 20) return false;
+  const times = recent.map(r => r[1]).sort((a, b) => a - b);
+  return times[Math.floor(times.length / 2)] < 5000;
+}
+
 /** 0: ease off. 1: as usual. 2: ask more of the learner. Aims at about 85% right. */
 export function level(skill) {
   const a = accuracy(MODE[skill] ?? skill);

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Michi: how fast does someone good climb?</title>
+</head>
+<body>
+  <h1 id="summary">Running…</h1>
+  <pre id="out"></pre>
+  <script type="module">
+    // A pretend learner who already knows the first `knows` units and always taps what the app
+    // suggests, without ever opening the level test. How long until the app has caught up?
+    // tools/climb.html?knows=224,120,40&days=20
+    indexedDB.open = () => { throw new Error('storage off while measuring'); };
+    const [content, state, srs, session, sentences, util] = await Promise.all(
+      ['content', 'state', 'srs', 'session', 'sentences', 'util'].map(m => import(`../js/${m}.js`)));
+
+    const params = new URLSearchParams(location.search);
+    const DAYS = Number(params.get('days')) || 20;
+    const LEVELS = (params.get('knows') || '224,120,40').split(',').map(Number);
+    await content.load('../content/');
+    await sentences.load(6, '../content/');
+
+    let now = Date.now();
+    Date.now = () => now;
+    const out = [];
+    for (const knows of LEVELS) {
+      await state.wipe();
+      const random = util.rng(7);
+      state.setProfile({ onboarded: true, createdAt: now });
+      state.setPrefs({ minutes: Array(7).fill(30), pace: 'steady' });
+      let spent = 0;
+      let questions = 0;
+      let probes = 0;
+      let reached = null;
+      const taught = new Set(); // what the app has shown this learner, recalled most of the time
+      const target = knows ? Math.min(knows, content.course.units.length - 1) : Infinity;
+      for (let day = 0; day < DAYS && !reached; day++, now += util.DAY) {
+        const morning = now;
+        session.start(30);
+        for (let turn = 0; turn < 60 && !reached; turn++) {
+          const s = session.pending();
+          if (!s || s.activeMs >= 30 * 60000) break;
+          const options = session.options(now);
+          if (!options.length) break;
+          if (!session.choose(options[0])) continue;
+          if (options[0].type === 'leap') probes++;
+          for (let cur = session.current(), guard = 0; cur && guard < 400; cur = session.current(), guard++) {
+            const step = cur.step;
+            const item = step.item && content.item(step.item);
+            const known = item ? content.unitById(item.unit).order < knows : srs.currentUnit().order < knows;
+            const learnt = item && taught.has(item.id);
+            const right = known || random() < (learnt || !item ? 0.85 : 0.25);
+            const ms = known ? 3000 : 9000;
+            if (step.f === 'intro' && item) taught.add(item.id);
+            session.shown(now);
+            now += step.f === 'intro' || step.f === 'note' || step.f === 'done' || step.f === 'verdict' ? 3000 : ms;
+            spent += now - morning > 0 ? 0 : 0;
+            if (step.f === 'leap') {
+              const { right: r, total } = session.probeScore();
+              session.leap(total > 0 && r / total >= 0.85, true);
+              session.done({ counted: false });
+              continue;
+            }
+            if (step.f === 'done') state.markLesson(step.lesson);
+            if (step.f === 'verdict') {
+              const c = session.checkScore();
+              if (c.total && c.right / c.total >= 0.8) state.markCheckpoint(step.unit, 85);
+            }
+            if (step.f === 'intro' || step.f === 'note' || step.f === 'done' || step.f === 'verdict') {
+              session.done({ counted: false, learned: step.f === 'intro' }, now);
+              continue;
+            }
+            questions++;
+            if (step.item && step.skill && !step.trace) session.grade(step.item, step.skill, right ? 3 : 1, step.f);
+            session.done({ counted: true, correct: right }, now);
+          }
+          if (srs.currentUnit().order >= target) reached = { day: day + 1 };
+        }
+        spent += session.pending()?.activeMs ?? 0;
+        session.finish();
+        now = morning;
+        await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
+      }
+      const unit = srs.currentUnit();
+      out.push(`knows ${knows} units: ${reached ? `caught up on day ${reached.day}` : `not caught up after ${DAYS} days`}; now at unit ${unit.order} of ${content.course.units.length} (${content.course.stages[unit.stage]?.title ?? unit.stage}), ${Math.round(spent / 60000)} minutes, ${questions} questions, ${probes} probes offered and taken`);
+      document.getElementById('out').textContent = out.join('\n');
+    }
+    window.result = out.join('\n');
+    document.getElementById('summary').textContent = 'Done';
+  </script>
+</body>
+</html>

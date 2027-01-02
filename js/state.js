@@ -26,6 +26,8 @@ export const DEFAULT_PREFS = {
   silent: false,
   noDraw: false,
   recognise: false,
+  recogniseAsked: false,
+  recogniseAlone: false,
   furigana: 'auto',
   romaji: 'auto',
   rate: 0.9,
@@ -122,6 +124,12 @@ export const checkpoint = unit => {
 };
 
 export function reopen(unit) {
+  const deck = docs.get('deck.' + unit);
+  if (deck) {
+    const now = Date.now();
+    for (const [id, { sk, ...card }] of Object.entries(deck.cards)) if (sk) deck.cards[id] = { ...card, u: now };
+    save('deck.' + unit, deck);
+  }
   const d = lessonsDoc();
   save('lessons', { ...d, reopened: { ...d.reopened, [unit]: Date.now() }, u: Date.now() });
 }
@@ -175,7 +183,32 @@ export function putCards(unit, cards) {
 export function* allCards() {
   for (const [id, doc] of docs) {
     if (!id.startsWith('deck.')) continue;
-    for (const [cardId, value] of Object.entries(doc.cards)) yield [cardId, value, id.slice(5)];
+    for (const [cardId, value] of Object.entries(doc.cards)) if (!value.def) yield [cardId, value, id.slice(5)];
+  }
+}
+
+// Words learned from outside the course. Their definitions are kept in decks of their own, beside
+// their cards, so that they travel and merge as the rest of the progress does.
+const PER_DECK = 150;
+
+/** [[headword, reading, meaning], unit] for each. */
+export function ownWords() {
+  const out = [];
+  for (const [id, doc] of docs) {
+    if (!id.startsWith('deck.mine-')) continue;
+    for (const value of Object.values(doc.cards)) if (value.def) out.push([value.def, id.slice(5)]);
+  }
+  return out;
+}
+
+export function addOwnWords(list) {
+  const have = new Set(ownWords().map(([def]) => def[0]));
+  let n = 1;
+  for (const def of list) {
+    if (have.has(def[0])) continue;
+    have.add(def[0]);
+    while (Object.values(docs.get(`deck.mine-${n}`)?.cards ?? {}).filter(v => v.def).length >= PER_DECK) n++;
+    putCards(`mine-${n}`, { [`def:${def[0]}`]: { def, u: Date.now() } });
   }
 }
 

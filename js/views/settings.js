@@ -61,7 +61,7 @@ export function show(root, ctx) {
     goalChips(() => state.prefs().goals, goals => { set({ goals }); again(); }),
     select('Pace of new things', prefs.pace, Object.entries(PACES).map(([k, [label]]) => [k, label]), v => set({ pace: v })),
     toggle('I can’t speak aloud', prefs.quiet, v => set({ quiet: v }), 'Leaves out speaking.'),
-    toggle('Let my phone try to understand me', prefs.recognise, v => set({ recognise: v }), 'Your phone’s speech recognition, which sends your voice to Apple or Google.'),
+    toggle('Check what I say', prefs.recognise, v => set({ recognise: v, recogniseAsked: true }), 'Your phone’s speech recognition, which sends your voice to Apple or Google.'),
     toggle('I can’t play sound', prefs.silent, v => set({ silent: v }), 'Leaves out listening.'),
     toggle('No handwriting', prefs.noDraw, v => set({ noDraw: v }), 'Leaves out drawing characters.'),
     select('Handwriting check', prefs.strict, [['lenient', 'Gentle: shape only'], ['normal', 'Normal: shape, order, direction'], ['strict', 'Strict']], v => set({ strict: v })),
@@ -179,7 +179,7 @@ export function showAbout(root, { go }) {
     h('h1', null, 'Privacy'),
     h('p', null, 'Without an account, your progress stays on your phone and nothing about you is sent to us or to Google. The app itself comes from GitHub, and stroke-order drawings from the jsDelivr network, which see your address as any website does.'),
     h('p', null, 'If you sign in with Google, these are stored on Google’s Firebase service: your name and email address, your settings, your progress and study time, the memory hooks you write and texts you paste in, error reports from the app and mistakes you report in the course. The person running this copy of the app can see your name, email, study time, place in the course and reports, and could read stored progress and texts in the database.'),
-    h('p', null, 'Recordings stay on your phone unless you ask for them to be checked: by your phone’s own speech recognition (a switch on the speaking screen, which sends your voice to Apple or Google), or by the button asking AI to listen. This app does not store them.'),
+    h('p', null, 'Recordings stay on your phone unless you ask for them to be checked: by your phone’s own speech recognition (if you say yes to it, which sends your voice to Apple or Google), or by the button asking AI to listen. This app does not store them.'),
     h('p', null, 'Reading aloud uses your phone’s voices, and some of those work through their maker’s servers.'),
     h('p', null, 'Reminder emails are sent only if you switch them on, and each one has a link that stops them.'),
     h('p', null, 'When you sign in, the site is protected by reCAPTCHA: Google’s ',
@@ -196,5 +196,8 @@ export function showAbout(root, { go }) {
       ' (', h('a', { href: 'https://creativecommons.org/licenses/by-sa/4.0/', rel: 'noopener' }, 'CC BY-SA 4.0'), '), which uses JMdict and KANJIDIC2 (',
       h('a', { href: 'https://www.edrdg.org/edrdg/licence.html', rel: 'noopener' }, 'EDRDG'), '), Jonathan Waller’s JLPT lists, and ',
       h('a', { href: 'https://tatoeba.org', rel: 'noopener' }, 'Tatoeba'), ' sentences (CC BY 2.0 FR). It was filtered and rearranged.'),
+    h('p', null, 'The dictionary is ', h('a', { href: 'https://www.edrdg.org/jmdict/j_jmdict.html', rel: 'noopener' }, 'JMdict'),
+      ', property of the Electronic Dictionary Research and Development Group, used under its ',
+      h('a', { href: 'https://www.edrdg.org/edrdg/licence.html', rel: 'noopener' }, 'licence'), ' (CC BY-SA 4.0) and shortened.'),
   ));
 }

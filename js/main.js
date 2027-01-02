@@ -3,6 +3,7 @@
 import { h, clear, toast } from './util.js';
 import * as state from './state.js';
 import * as content from './content.js';
+import * as dict from './dict.js';
 import * as sentences from './sentences.js';
 import * as srs from './srs.js';
 import * as cloud from './cloud.js';
@@ -109,6 +110,9 @@ async function boot() {
   applyTheme();
   try {
     await content.load();
+    dict.register();
+    // Near the end of the course, new words come from the dictionary.
+    if ((srs.currentUnit()?.stage ?? 0) >= content.course.stages.length - 3) dict.loadCommon();
     await sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
   } catch (err) {
     console.error(err);
@@ -125,6 +129,7 @@ async function boot() {
 
   cloud.onUser(async () => {
     // Data may have arrived from another device; redraw screens that are safe to redraw.
+    dict.register();
     await sentences.load((srs.currentUnit()?.stage ?? 2) + 1);
     const route = location.hash.slice(1).split('/')[0] || 'today';
     if (['today', 'progress', 'course', 'library', 'settings'].includes(route)) { applyTheme(); render(); }

@@ -19,7 +19,9 @@ export function show(root, { go }) {
         scene(stageScene(n)),
         h('span', { class: 'grow' }, h('strong', null, `${n}. ${stage.title}`), h('small', null, stage.about)),
         h('span', { class: 'count' }, units.length ? `${passed}/${units.length}` : '')));
-    if (!units.length) section.append(h('p', { class: 'note' }, stage.later ?? 'Opens as the course grows.'));
+    const own = units.length ? 0 : state.ownWords().length;
+    if (!units.length) section.append(h('p', { class: 'note' }, stage.later ?? 'Opens as the course grows.'),
+      own ? h('p', null, `${own} word${own > 1 ? 's' : ''} learned beyond the course.`) : '');
     else {
       section.append(h('ol', { class: 'path' }, units.map((unit, i) => {
         const done = !!state.checkpoint(unit.id);

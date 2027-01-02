@@ -12,9 +12,10 @@
   <script type="module">
     // Months of daily practice by a pretend learner who is right 85% of the time, counting how
     // often the Japanese shown is new. Run from a local server: tools/measure.html?days=180&minutes=30
+    // With &end=1 the pretend learner starts with every unit already passed.
     indexedDB.open = () => { throw new Error('storage off while measuring'); };
-    const [content, state, srs, director, planner, sentences, session, model, q, kana, util] = await Promise.all(
-      ['content', 'state', 'srs', 'director', 'planner', 'sentences', 'session', 'model', 'ex/questions', 'kana', 'util'].map(m => import(`../js/${m}.js`)));
+    const [content, state, srs, director, planner, sentences, session, model, q, kana, util, placement] = await Promise.all(
+      ['content', 'state', 'srs', 'director', 'planner', 'sentences', 'session', 'model', 'ex/questions', 'kana', 'util', 'placement'].map(m => import(`../js/${m}.js`)));
 
     const params = new URLSearchParams(location.search);
     const DAYS = Number(params.get('days')) || 180;
@@ -30,6 +31,10 @@
     let finished = 0;
     let now = Date.now() + util.DAY;
     Date.now = () => now; // so that "last seen" follows the pretend calendar
+    if (params.get('end')) placement.apply(content.course.units.length);
+    const offered = {};
+    const progress = [];
+    const met = () => [...content.course.items.values()].filter(srs.introduced).length;
 
     /** The Japanese a step puts in front of the learner, as [kind, text] pairs. */
     function shown(step) {
@@ -55,6 +60,7 @@
         if (!offers.length) break;
         const offer = offers[0];
         history.push(offer.type);
+        offered[offer.type] = (offered[offer.type] ?? 0) + 1;
         state.see('act:' + offer.type, now);
         const steps = offer.build();
         const check = { right: 0, total: 0 };
@@ -87,6 +93,10 @@
         spent += Math.max(1, planner.seconds(steps) / 60);
       }
       if (!finished && content.course.units.every(u => state.checkpoint(u.id))) finished = day + 1;
+      if (day % 30 === 29) {
+        const kinds = t => content.course.byType[t].filter(srs.introduced).length;
+        progress.push(`${(day + 1) / 30}: ${met()} met (${kinds('word')} words, ${kinds('grammar')} grammar, ${kinds('kanji')} kanji), ${srs.due(now, prefs).old.length} waiting`);
+      }
       if (day % 10 === 9) {
         document.getElementById('summary').textContent = `Day ${day + 1} of ${DAYS}`;
         await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
@@ -98,6 +108,8 @@
     months.forEach((month, i) => lines.push(`${i + 1} | ` + ['sentence', 'grammar', 'story']
       .map(k => `${k}: ${month[k]?.n ?? 0}, ${share(month[k], 'fresh')}% new, ${share(month[k], 'recent')}% recent`).join(' | ')));
     lines.push(finished ? `Course finished on day ${finished}` : `Units passed after ${DAYS} days: ${content.course.units.filter(u => state.checkpoint(u.id)).length} of ${content.course.units.length}`);
+    lines.push('Activities: ' + Object.entries(offered).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', '));
+    lines.push('Progress by month: ' + progress.join(' | '));
     window.result = lines.join('\n');
     document.getElementById('out').textContent = window.result;
     document.getElementById('summary').textContent = 'Done';

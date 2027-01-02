@@ -24,14 +24,14 @@ export function show(root, { go }) {
   const listening = canSpeak() && !state.prefs().silent;
 
   // Sentences.
-  const within = sentences.readable(0).length;
+  const within = sentences.withinReach().length;
   const practise = listen => {
     const rows = sentences.choose(8, { maxUnknown: 1 });
     if (!rows.length) { toast('Learn a few more words first'); return; }
     run(listen ? 'Listen' : 'Read', rows.map(row => readStep(row, listen, Math.random)));
   };
   main.append(h('div', { class: 'card reach center' },
-    h('p', null, h('strong', null, String(within)), h('br'), within === 1 ? 'real sentence is within your reach' : 'real sentences are within your reach'),
+    h('p', null, h('strong', null, String(within)), h('br'), within === 1 ? 'real sentence uses only words you know' : 'real sentences use only words you know'),
     within ? h('div', { class: 'row' },
       button('Read some', () => practise(false)),
       listening ? button('Listen', () => practise(true), 'ghost') : '')

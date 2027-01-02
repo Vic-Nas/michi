@@ -218,6 +218,29 @@ export function matchesJapanese(given, accepted) {
   return theirs.some(form => mine.has(form)) || theirs.some(form => [...mine].some(m => without(m) === without(form) && without(m).length > 2));
 }
 
+/** Length of the longest run of characters the two share, in order, gaps allowed. */
+function shared(a, b) {
+  let row = Array(b.length + 1).fill(0);
+  for (const c of a) {
+    const next = [0];
+    for (let j = 1; j <= b.length; j++) next[j] = c === b[j - 1] ? row[j - 1] + 1 : Math.max(row[j], next[j - 1]);
+    row = next;
+  }
+  return row[b.length];
+}
+
+/** How much of a sentence came through in what a phone wrote down, 0 to 1. */
+export function likeness(given, target) {
+  const digits = given.normalize('NFKC').replace(/\d{1,4}/g, d => kanjiNumber(Number(d)) || d);
+  let best = 0;
+  for (const mine of [given, digits, inKana(digits)].map(normalise)) {
+    for (const theirs of writings(target).map(normalise)) {
+      best = Math.max(best, shared(mine, theirs) / Math.max(mine.length, theirs.length, 1));
+    }
+  }
+  return best;
+}
+
 /** English answers: ignore case, articles and bracketed notes, accept any listed meaning. */
 export function matchesEnglish(given, meaning) {
   const norm = s => s.toLowerCase().replace(/\([^)]*\)/g, '').replace(/\b(to|a|an|the)\b/g, '')

@@ -152,6 +152,7 @@ export function grade(itemId, skill, value, format) {
   const skipped = !!srs.cardOf(it, skill)?.sk;
   srs.record(itemId, skill, value, format);
   model.noteAnswer(skill, value > 1);
+  if (block && block.kind !== 'lesson') model.notePace(value > 1, elapsed());
   if (skipped && value === 1) reopenIfShaky(it.unit);
   if (!s) return;
   // A forgotten card comes back a few questions later, once.
@@ -171,15 +172,19 @@ export function grade(itemId, skill, value, format) {
   }
 }
 
-/** When a quarter of a skipped unit turns out to be unknown, its lessons come back. */
+/** When a third of what has been checked in a skipped unit is unknown, its lessons come back. */
 function reopenIfShaky(unitId) {
   const unit = unitById(unitId);
   if (!unit || !state.checkpoint(unitId)) return;
-  const failed = unit.items.filter(i => srs.skillsOf(i).some(k => {
-    const c = srs.cardOf(i, k);
-    return c?.sk && c.l > 0;
-  })).length;
-  if (failed >= Math.max(4, Math.ceil(unit.items.length / 4))) state.reopen(unitId);
+  let asked = 0;
+  let failed = 0;
+  for (const it of unit.items) {
+    const cards = srs.skillsOf(it).map(k => srs.cardOf(it, k)).filter(c => c?.sk);
+    // A skipped card starts with two repetitions to its name, so more means it has been asked.
+    if (cards.some(c => c.n > 2)) asked++;
+    if (cards.some(c => c.l > 0)) failed++;
+  }
+  if (failed >= 2 && failed * 3 >= asked) state.reopen(unitId);
 }
 
 export const probeScore = () => pending()?.probe ?? { right: 0, total: 0 };
@@ -189,15 +194,18 @@ export function leap(passed, further = true) {
   const s = pending();
   const step = s?.blocks[s.bi]?.steps[s.si];
   if (step?.f !== 'leap') return;
+  // Not a single miss means the limit is far off, so the next look is much further.
+  const faultless = s.probe?.total > 0 && s.probe.right === s.probe.total;
   s.probe = { right: 0, total: 0 };
   let next = [];
   if (passed) {
     skip(step.units.map(unitById));
-    if (further) next = leapSteps(step.from + step.span, step.shrunk ? step.span : step.span * 2, Math.random, step.shrunk);
+    if (further) next = leapSteps(step.from + step.span, step.shrunk ? step.span : step.span * (faultless ? 4 : 2), Math.random, step.shrunk);
   } else if (further && step.span > 1) {
     next = leapSteps(step.from, Math.floor(step.span / 2), Math.random, true);
   } else {
     state.see('leap:fail');
+    model.forgetPace();
   }
   s.blocks[s.bi].steps.splice(s.si + 1, 0, ...next);
   state.setSession(s);
@@ -210,7 +218,8 @@ export function understood(correct, row, heard, now = Date.now()) {
   for (const key of row[2]) {
     const it = itemById('w:' + key);
     const card = it && srs.cardOf(it, 'mean');
-    if (card && card.due <= now) srs.record(it.id, 'mean', 3, 'read', now);
+    // Seen among others and with a sentence to help: a weaker proof than being asked it.
+    if (card && card.due <= now) srs.record(it.id, 'mean', 2, 'read', now);
   }
 }
 

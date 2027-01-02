@@ -27,6 +27,16 @@ from other people and keeps its own licence.
   sentences tagged with the words they use, and ordering exercises derived from examples. See
   `tools/import_openjlpt.py`.
 
+## The dictionary
+
+`content/dict/` is adapted from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), the
+property of the Electronic Dictionary Research and Development Group, used under the group's
+[licence](https://www.edrdg.org/edrdg/licence.html) (CC BY-SA 4.0). Changes: split into small
+files, meanings shortened, archaic and rare senses and explicit ones left out, and a list of the
+common words kept with unsuitable ones removed. See `tools/build_dictionary.py`.
+
+## The rest
+
 The lessons, explanations and stories of stages 0 to 2 (`content/units/`), and the stories of
 stages 3 to 6 (`content/stories/`), were written for Michi and are covered by
 [LICENSE](LICENSE).

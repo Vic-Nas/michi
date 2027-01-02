@@ -3,6 +3,7 @@ import { course } from '../content.js';
 import * as state from '../state.js';
 import * as srs from '../srs.js';
 import * as fluency from '../fluency.js';
+import { goalMinutes } from '../director.js';
 import { plain } from '../kana.js';
 import { toast } from '../util.js';
 import { hanko } from '../art.js';
@@ -90,7 +91,9 @@ export function show(root, { go }) {
     const in_ = Math.max(0, Math.floor((c.due - Date.now()) / DAY));
     if (in_ < 7) coming[in_]++;
   }
-  main.append(h('h2', null, 'Reviews coming up'), h('p', null, `Within a day: ${coming[0]}. Over the next week: ${coming.reduce((a, b) => a + b, 0)}.`));
+  // Told as time, never as a pile of cards owed.
+  const today = Math.min(Math.ceil(coming[0] * 11 / 60), Math.round(goalMinutes(state.prefs()) * 0.8));
+  main.append(h('h2', null, 'Review waiting'), h('p', null, coming[0] ? `About ${today || 1} minute${today > 1 ? 's' : ''} of today.` : 'Nothing is waiting today.'));
 
   const weak = srs.weakest(10);
   if (weak.length) {

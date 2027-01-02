@@ -49,7 +49,7 @@ export function show(root, { go, app }) {
   const goal = prefs.minutes[new Date().getDay()];
   const today = state.day();
   const pending = session.pending();
-  const readable = sentences.readable(0).length;
+  const readable = sentences.withinReach().length;
   const unit = srs.currentUnit();
 
   const main = h('div', { class: 'today' });
@@ -82,7 +82,7 @@ export function show(root, { go, app }) {
   main.append(h('div', { class: 'stats' },
     stat(fmtMinutes(today.ms), 'today'),
     // Until there is a sentence to boast of, count what has been met.
-    readable ? stat(String(readable), readable === 1 ? 'sentence you can read' : 'sentences you can read')
+    readable ? stat(String(readable), readable === 1 ? 'sentence made of your words' : 'sentences made of your words')
       : stat(String([...course.items.values()].filter(srs.introduced).length), 'signs and words met'),
     stat(`${weekDays()} / 7`, 'days this week'),
   ));

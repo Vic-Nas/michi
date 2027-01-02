@@ -14,6 +14,7 @@ import { plain } from './kana.js';
 import { canSpeak } from './audio.js';
 import * as ears from './ears.js';
 import * as life from './life.js';
+import * as dict from './dict.js';
 
 const STRAND = {
   welcome: 'study', review: 'study', lesson: 'study', check: 'study', contrast: 'study', leap: 'study',
@@ -21,7 +22,7 @@ const STRAND = {
   pattern: 'output', compose: 'output', forms: 'output', brush: 'output', talk: 'output', sprint: 'fluency',
 };
 // Share of activities each strand should get over a sitting.
-const TARGET = { study: 0.45, input: 0.3, output: 0.2, fluency: 0.05 };
+const TARGET = { study: 0.42, input: 0.28, output: 0.2, fluency: 0.1 };
 const HEAVY = new Set(['lesson', 'pattern', 'compose', 'talk', 'check']);
 
 export const GOALS = {
@@ -32,13 +33,33 @@ export const GOALS = {
   writing: ['Writing by hand', { brush: 1.9, pattern: 1.3, compose: 1.2 }],
 };
 
-export const PACES = { gentle: ['Gentle', 0.35], steady: ['Steady', 0.6], brisk: ['Brisk', 1] };
+export const PACES = { gentle: ['Gentle', 0.35], steady: ['Steady', 0.55], brisk: ['Brisk', 0.85] };
 
 export const goalMinutes = (prefs, now = Date.now()) => prefs.minutes[new Date(now).getDay()] || 20;
 
-/** New things worth meeting in one day at the learner's pace. */
-export const dailyNew = (prefs, now = Date.now()) =>
-  Math.max(8, Math.round(goalMinutes(prefs, now) * (PACES[prefs.pace] ?? PACES.steady)[1] * momentum()));
+/** New things worth meeting in one day at the learner's pace. Past half an hour, a minute buys less. */
+export function dailyNew(prefs, now = Date.now()) {
+  const minutes = goalMinutes(prefs, now);
+  const counted = Math.min(minutes, 30) + Math.max(0, minutes - 30) / 2;
+  return Math.max(6, Math.round(counted * (PACES[prefs.pace] ?? PACES.steady)[1] * momentum()));
+}
+
+/** More waiting for review than most of today could clear. */
+const behind = (due, prefs, now) => due.old.length * 11 > goalMinutes(prefs, now) * 60 * 0.8;
+
+/**
+ * New material is a daily amount, not one pastime among many: while today is owed some, every
+ * few activities is a lesson.
+ */
+function timeForNew({ due, history, prefs, left, now }) {
+  const today = state.day(dayKey(now)).learned;
+  if (today >= dailyNew(prefs, now) || left < 3 || model.struggling()) return false;
+  // Behind on reviews: only a trickle, but never nothing for days on end.
+  if (behind(due, prefs, now) && (today || [1, 2].some(n => state.day(dayKey(now - n * DAY)).learned))) return false;
+  // Not right after another lesson, and not ahead of a pile that is waiting.
+  if (history.slice(-2).includes('lesson')) return false;
+  return history.length > 0 || due.old.length < 10;
+}
 
 /** More new things while nearly everything is landing, fewer while it is not. */
 function momentum() {
@@ -63,6 +84,17 @@ function justMet(prefs) {
     .filter(c => c.skill);
 }
 
+/** With the units done, new things are the next most used words of the dictionary. */
+function moreWords(prefs, score) {
+  if (!dict.commonWords().length) { dict.loadCommon(); return null; }
+  const words = dict.next(6, srs.introduced);
+  if (!words.length) return null;
+  return {
+    title: 'New words', why: 'The next most used ones after what you know', score,
+    build: () => steps.studySteps(dict.learn(words), prefs),
+  };
+}
+
 // Each offer returns null when it cannot be done now, or what it would be.
 const OFFERS = {
   welcome({ due, history, prefs, random, now }) {
@@ -73,8 +105,10 @@ const OFFERS = {
     };
   },
 
-  review({ due, chunk, prefs, random }) {
-    const pool = [...due.old, ...due.fresh.slice(0, 8)];
+  review({ due, chunk, prefs, random, now }) {
+    // When behind, start with what can still be saved, not with what is already lost.
+    const waiting = behind(due, prefs, now) ? [...due.old].reverse() : due.old;
+    const pool = [...waiting, ...due.fresh.slice(0, 8)];
     if (pool.length < 3) {
       // Nothing is fading yet, but what was just met can still be practised another way.
       const recent = justMet(prefs).slice(0, 12);
@@ -87,19 +121,20 @@ const OFFERS = {
     return {
       title: 'Bring back', why: due.old.length ? 'Some things are about to fade' : 'Lock in what you just met',
       score: 0.5 + Math.min(1.6, due.old.length / 20) + (due.fresh.length ? 0.2 : 0),
-      build: () => steps.cardSteps(shuffle(pool.slice(0, Math.round(chunk * 5)), random), prefs, random),
+      build: () => steps.cardSteps(shuffle(pool.slice(0, Math.round(chunk * (behind(due, prefs, now) ? 7 : 5))), random), prefs, random),
     };
   },
 
   lesson({ due, prefs, random, now }) {
     const lesson = srs.nextLesson();
-    if (!lesson) return null;
     const enough = state.day(dayKey(now)).learned >= dailyNew(prefs, now);
-    const backlog = due.old.length * 11 > goalMinutes(prefs, now) * 60 * 0.8;
+    const backlog = behind(due, prefs, now);
+    const score = enough ? 0.15 : backlog ? 0.4 : 1.6;
+    if (!lesson) return moreWords(prefs, score);
     return {
       title: newTitle(lesson),
       why: enough ? 'You have met plenty of new things today' : backlog ? 'Bringing back older things first would help' : 'Ready for something new',
-      score: enough ? 0.15 : backlog ? 0.4 : 1.6,
+      score,
       build: () => {
         const list = steps.lessonSteps(lesson, prefs);
         // Meet the new words inside sentences straight away.
@@ -128,14 +163,17 @@ const OFFERS = {
   leap({ history, random, now }) {
     const unit = srs.currentUnit();
     const { p, n } = model.accuracy();
+    const quick = model.ahead();
     // Not for a beginner: everything right then only means it was shown a moment ago.
-    if (!state.profile()?.knewSome && course.units.filter(u => state.checkpoint(u.id)).length < 3) return null;
+    const passed = course.units.filter(u => state.checkpoint(u.id)).length;
+    if (!state.profile()?.knewSome && passed < (quick ? 1 : 3)) return null;
     // Never the opening activity, and not soon after finding the limit.
-    if (!history.length || !unit || state.checkpoint(unit.id) || n < 25 || p < 0.9) return null;
-    if (now - state.lastSeen('leap:fail') < 10 * DAY) return null;
+    if (!history.length || !unit || state.checkpoint(unit.id) || (!quick && (n < 25 || p < 0.9))) return null;
+    if (now - state.lastSeen('leap:fail') < (quick ? 1 : 10) * DAY) return null;
     return {
-      title: 'Skip ahead?', why: 'You are getting nearly everything right. Show what you already know', score: 1.1,
-      build: () => steps.leapSteps(unit.order, 1, random),
+      title: 'Skip ahead?', why: quick ? 'These are coming at once. Show what you already know' : 'You are getting nearly everything right. Show what you already know',
+      score: 1.1, quick,
+      build: () => steps.leapSteps(unit.order, quick ? 3 : 1, random),
     };
   },
 
@@ -264,13 +302,13 @@ const OFFERS = {
     const known = items(['word', 'kana', 'kanji']).filter(i => srs.introduced(i) && srs.mastery(i) > 0.5);
     if (known.length < 20) return null;
     return {
-      title: 'Speed round', why: 'Quick and easy, for fluency', score: 0.3,
+      title: 'Speed round', why: 'Quick and easy, for fluency', score: 0.45,
       build: () => [{ f: 'speed', seed: Math.floor(random() * 1e9) }],
     };
   },
 };
 
-function weigh(offer, type, { history, prefs, spent, left, now }) {
+function weigh(offer, type, { history, prefs, spent, left, now, due }) {
   let score = offer.score;
   score *= Math.max(1, ...(prefs.goals ?? []).map(g => GOALS[g]?.[1][type] ?? 1));
   // What has not been done for days comes round again.
@@ -282,9 +320,10 @@ function weigh(offer, type, { history, prefs, spent, left, now }) {
     const share = history.filter(t => STRAND[t] === STRAND[type]).length / history.length;
     score *= Math.exp(3 * (TARGET[STRAND[type]] - share));
     // Never the same kind twice running, and rarely every other time.
+    const catchingUp = type === 'review' && behind(due, prefs, now);
     if (history.at(-1) === type) score *= 0.05;
-    else if (history.at(-2) === type) score *= 0.6;
-    score /= 1 + 0.25 * history.filter(t => t === type).length;
+    else if (history.at(-2) === type && !catchingUp) score *= 0.6;
+    if (!catchingUp) score /= 1 + 0.25 * history.filter(t => t === type).length;
   }
   score *= model.liking(type);
   if (model.struggling()) score *= HEAVY.has(type) ? 0.5 : STRAND[type] === 'input' ? 1.25 : 1;
@@ -309,10 +348,20 @@ export function suggest({ left = 20, spent = 0, history = [], dropped = [], pref
   const bank = sentences.readable(1);
   const weak = due.old.slice(0, 30).filter(c => c.item.startsWith('w:')).map(c => c.item.slice(2));
   const context = { left, spent, history, prefs: effective, now, random, due, bank, weak, composer: maker.ready(), chunk: clamp(left, 3, 6) };
-  return Object.entries(OFFERS)
+  const ranked = Object.entries(OFFERS)
     .flatMap(([type, make]) => {
       const offer = make(context);
       return offer ? [{ ...offer, type, minutes: Math.round(context.chunk), score: weigh(offer, type, context) }] : [];
     })
     .sort((a, b) => b.score - a.score);
+  const jump = ranked.findIndex(o => o.quick);
+  // Someone well past this material is not made to wait for the chance to leave it behind.
+  if (jump >= 0) {
+    if (jump > 0) ranked.unshift(...ranked.splice(jump, 1));
+  } else if (timeForNew(context)) {
+    const at = ranked.findIndex(o => o.type === 'lesson');
+    // A checkpoint that is ready still goes first: it opens what comes next.
+    if (at > 0 && ranked[0].type !== 'check') ranked.unshift(...ranked.splice(at, 1));
+  }
+  return ranked;
 }

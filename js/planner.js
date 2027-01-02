@@ -145,14 +145,15 @@ export function studySteps(items, prefs = state.prefs()) {
 export function leapSteps(from, span, random = Math.random, shrunk = false) {
   const units = course.units.slice(from, from + span).filter(u => !state.checkpoint(u.id));
   if (!units.length) return [];
-  const count = Math.min(12, 6 + Math.floor(units.length / 4));
+  const count = Math.min(24, 8 + units.length);
   const probe = sample(units.flatMap(u => u.items), count, random).map(s => ({ ...s, probe: true }));
   return [...probe, { f: 'leap', from, span, shrunk, units: units.map(u => u.id) }];
 }
 
 /** The test that opens the next unit. Only exactly checkable answers. */
 export function checkpointSteps(unit, prefs = state.prefs()) {
-  const random = rng(hash(unit.id) + Math.floor(Date.now() / DAY));
+  // Another attempt the same day asks other questions.
+  const random = rng(hash(unit.id) + Math.floor((state.lastSeen('check:' + unit.id) || Date.now()) / 1000));
   const candidates = [];
   for (const it of unit.items) {
     if (it.type === 'grammar') {

@@ -19,6 +19,7 @@ import * as q from './ex/questions.js';
 import * as maker from './maker.js';
 import { conjugate, mistakes } from './conjugate.js';
 import { createPlacement, apply } from './placement.js';
+import * as dict from './dict.js';
 import { measure } from './audio.js';
 import { unknownShare } from './ai.js';
 import * as fluency from './fluency.js';
@@ -76,7 +77,7 @@ export async function run() {
   test('memory model: good answers space out, forgetting pulls in', () => {
     const t0 = Date.UTC(2030, 0, 1);
     let c = fsrs.review(null, 3, t0);
-    equal(Math.round((c.due - t0) / DAY), 3, 'first interval');
+    equal(Math.round((c.due - t0) / DAY), 5, 'first interval');
     const first = c.s;
     c = fsrs.review(c, 3, c.due);
     ok(c.s > first * 2, 'stability grows');
@@ -191,7 +192,7 @@ export async function run() {
     const all = createPlacement(4);
     guard = 0;
     while (all.next() && guard++ < 500) all.answer(true);
-    ok(guard < 100, 'a few questions per stage: ' + guard);
+    ok(guard < 60, 'someone who knows it all is through quickly: ' + guard);
     equal(all.result(), content.course.units.length);
     const some = createPlacement(5);
     const target = new Set(content.course.units.slice(0, 12).map(u => u.id));
@@ -264,6 +265,51 @@ export async function run() {
     srs.record(it.id, 'mean', 3, 'choose', Date.now() - 5 * DAY);
     equal(srs.openSkills(it), ['mean', 'hear']);
     ok(srs.mastery(it) > 0 && srs.mastery(it) < 1, 'mastery between');
+  });
+
+  test('a reopened unit forgets it was skipped', () => {
+    const unit = content.course.units[40];
+    state.putCards(unit.id, { [srs.cardId(unit.items[0].id, srs.skillsOf(unit.items[0])[0])]: { s: 9, d: 5, t: Date.now(), due: Date.now(), n: 2, l: 1, u: 1, sk: 1 } });
+    state.reopen(unit.id);
+    ok(!srs.cardOf(unit.items[0], srs.skillsOf(unit.items[0])[0]).sk, 'flag removed');
+  });
+
+  test('a learner who answers everything at once is seen to be ahead', () => {
+    model.forgetPace();
+    for (let i = 0; i < 12; i++) model.notePace(true, 2000);
+    ok(model.ahead(), 'quick and right');
+    model.notePace(false, 2000);
+    ok(!model.ahead(), 'one miss in a short run');
+    model.forgetPace();
+    for (let i = 0; i < 12; i++) model.notePace(true, 9000);
+    ok(!model.ahead(), 'right but slow');
+    model.forgetPace();
+  });
+
+  test('what a phone heard is scored by how much came through', () => {
+    ok(kana.likeness('私は学生です', '{私|わたし}は{学生|がくせい}です') === 1, 'all of it');
+    const half = kana.likeness('私は', '{私|わたし}は{学生|がくせい}です');
+    ok(half > 0.2 && half < 0.6, 'half of it: ' + half);
+    ok(kana.likeness('こんにちは', 'さようなら') < 0.4, 'something else');
+  });
+
+  test('words from the dictionary are learned and reviewed like any other', () => {
+    equal(dict.marked('食べる', 'たべる'), '{食|た}べる');
+    equal(dict.marked('お金', 'おかね'), 'お{金|かね}');
+    equal(dict.marked('すごい', 'すごい'), 'すごい');
+    const [item] = dict.learn([['薔薇園', 'ばらえん', 'rose garden']]);
+    equal([item.id, item.type, item.kana], ['w:薔薇園', 'word', 'ばらえん']);
+    srs.record(item.id, 'mean', 3, 'choose', Date.now() - 10 * DAY);
+    ok(srs.due(Date.now()).old.some(c => c.item === item.id), 'comes back');
+    equal([...state.allCards()].filter(([id]) => id.startsWith('def:')).length, 0, 'definitions are not cards');
+    ok(q.build({ f: 'choose', item: item.id, skill: 'mean', seed: 1 }).options.length === 4, 'can be asked');
+  });
+
+  test('with sound off, the skills after listening still open', () => {
+    const it = content.item('w:いえ') ?? content.course.byType.word[3];
+    const quietly = { ...state.prefs(), silent: true };
+    for (const ago of [10, 5]) srs.record(it.id, 'mean', 3, 'choose', Date.now() - ago * DAY);
+    equal(srs.openSkills(it, quietly), ['mean', 'say']);
   });
 
   test('applying placement marks units passed with reviews spread out', () => {
@@ -507,14 +553,16 @@ export async function run() {
     const [first, second] = content.course.units;
     ok(state.checkpoint(first.id) && first.lessonIds.every(state.lessonDone), 'first unit skipped');
     equal(srs.currentUnit().id, second.id);
-    // The next probe looks twice as far, and failing it narrows down.
+    // Without a single miss the next probe looks four times as far, and failing it narrows down.
     ok(answer(false) >= 5, 'second probe');
     session.leap(false);
-    equal(session.pending().blocks[0].steps.at(-1).span, 1, 'smaller step');
+    equal(session.pending().blocks[0].steps.at(-1).span, 2, 'smaller step');
     session.done({ counted: false });
-    answer(false);
-    session.leap(false);
-    session.done({ counted: false });
+    for (let i = 0; i < 2; i++) {
+      answer(false);
+      session.leap(false);
+      session.done({ counted: false });
+    }
     ok(!session.pending() && !state.checkpoint(second.id), 'stops at the limit');
 
     // Forgetting enough of a skipped unit brings its lessons back, and teaches before asking again.

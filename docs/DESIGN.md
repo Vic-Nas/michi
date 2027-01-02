@@ -46,8 +46,9 @@ judgement, to be checked against real usage.
   next question should be.
 - **Confusions**: what you picked when you were wrong. Repeated pairs (シ and ツ, に and で,
   おばさん and おばあさん) get their own contrast drill.
-- **Pace** of new material, from recent success and how much is waiting.
-- **Taste**: what you skip, and what you ask for more of.
+- **Pace** of new material: a daily amount from your minutes and pace, less when things are not
+  landing, only a trickle while much is waiting for review.
+- **Taste**: what you skip.
 
 ## 4. The director
 
@@ -76,16 +77,19 @@ alternatives. You can always take something else.
 
 | Signal | Response |
 |---|---|
-| Success falling below 70% | Easier ways of asking, no new items, reteach |
+| Success falling below 70% | Easier ways of asking, no new items |
 | Success above 92% | Harder ways of asking, new items sooner |
-| Same item missed twice in a sitting | Shown again from another angle |
+| An item missed | Asked once more a few questions later |
 | Same confusion repeatedly | A contrast drill is queued |
 | An activity skipped repeatedly | Offered less often, never forced |
-| Slower answers and more errors | A lighter activity, or a good place to stop |
-| A week or more away | A short check first, and the backlog spread out |
-| "I know this" | A quick proof, then it is skipped |
+| More errors | Lighter activities |
+| A week or more away | A short check first, then what can still be saved |
+| "I already know this" | A proof that grows with what it skips, then checks over the next weeks |
 
 ## 6. Content, and why it does not run out
+
+The units end, the words do not. Lessons then carry on with the next most used words of JMdict
+(about 20,000 beyond the course), and any word in a pasted text can be taken up the same way.
 
 | Stage | Name | Words | Kanji | Grammar | Source |
 |---|---|---|---|---|---|

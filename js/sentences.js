@@ -48,6 +48,12 @@ export function readable(maxUnknown = 0) {
   return rows().filter(row => r.unknown(row).length <= maxUnknown && row[2].some(k => r.known.has(k)) && r.letters(row));
 }
 
+/** Sentences made only of words still remembered today: the measure of progress that is shown. */
+export function withinReach(now = Date.now()) {
+  const held = new Set(course.byType.word.filter(w => srs.introduced(w) && srs.mastery(w, now) >= 0.6).map(w => w.id.slice(2)));
+  return readable(0).filter(row => row[2].every(k => held.has(k)));
+}
+
 /**
  * Choose sentences: ones using the wanted words first, then never seen, then longest ago.
  * With spread, no two lean on the same word.

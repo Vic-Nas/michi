@@ -48,14 +48,18 @@ export function possible(skill, prefs = state.prefs()) {
   return true;
 }
 
-/** Skills open for an item: the first once introduced, each next one once the last holds. */
-export function openSkills(it) {
-  const list = skillsOf(it);
+/**
+ * Skills open for an item: the first once introduced, each next one once the last holds. One that
+ * is switched off is passed over, so it does not shut away those after it.
+ */
+export function openSkills(it, prefs = state.prefs()) {
+  const list = skillsOf(it).filter(s => possible(s, prefs));
   const out = [];
   for (let i = 0; i < list.length; i++) {
     const c = cardOf(it, list[i]);
     out.push(list[i]);
-    if (!c || c.s < 2 || c.n < 2) break;
+    // Each harder way of knowing it waits until the one before is well settled.
+    if (!c || c.s < (i === 0 ? 2 : 14) || c.n < 2) break;
   }
   return out;
 }
@@ -71,8 +75,7 @@ export function due(now = Date.now(), prefs = state.prefs()) {
   const fresh = [];
   for (const it of course.items.values()) {
     if (!introduced(it)) continue;
-    for (const skill of openSkills(it)) {
-      if (!possible(skill, prefs)) continue;
+    for (const skill of openSkills(it, prefs)) {
       const c = cardOf(it, skill);
       if (!c) fresh.push({ item: it.id, skill });
       else if (c.due <= now) old.push({ item: it.id, skill, r: recall(c, now) });
@@ -138,6 +141,8 @@ export function currentUnit() {
 
 export function nextLesson() {
   const unit = currentUnit();
-  const id = unit?.lessonIds.find(l => !state.lessonDone(l));
+  let id = unit?.lessonIds.find(l => !state.lessonDone(l));
+  // A checkpoint tried and waiting to be retaken does not hold back the unit after it.
+  if (!id && unit && state.lastSeen('check:' + unit.id)) id = course.units[unit.order + 1]?.lessonIds.find(l => !state.lessonDone(l));
   return id ? course.lessons.get(id) : null;
 }

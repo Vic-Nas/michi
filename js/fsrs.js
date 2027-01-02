@@ -30,7 +30,8 @@ export function recall(card, now = Date.now()) {
 }
 
 /** Return a new card state after an answer. */
-export function review(card, grade, now = Date.now(), retention = 0.9) {
+// Aiming to recall 86 times in 100 costs far fewer reviews than 90, which leaves time for new things.
+export function review(card, grade, now = Date.now(), retention = 0.86) {
   let s, d;
   const reps = card?.n ?? 0;
   const lapses = card?.l ?? 0;

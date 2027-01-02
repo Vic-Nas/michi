@@ -1,8 +1,9 @@
 // Reads any Japanese the learner pastes: splits it into words, undoes the common verb and
-// adjective endings, and looks each one up in the course. It works offline and never guesses
+// adjective endings, and looks each one up in the course and the dictionary. It never guesses
 // silently: what it does not know is left unmarked.
 
 import { course, item } from './content.js';
+import * as dict from './dict.js';
 import { plain, isKanji, SPELLINGS } from './kana.js';
 
 const SMALL = {
@@ -56,7 +57,8 @@ const RULES = [
 let built = { size: -1 };
 function dictionary() {
   const words = course.byType.word;
-  if (built.size === words.length) return built;
+  const more = dict.commonWords();
+  if (built.size === words.length && built.more === more.length) return built;
   const written = new Map();
   const read = new Map();
   for (const w of words) {
@@ -72,7 +74,12 @@ function dictionary() {
     if (word && !written.has(kanji)) written.set(kanji, word);
   }
   if (written.has('いい')) written.set('よい', written.get('いい'));
-  built = { size: words.length, written, read };
+  // Then the dictionary's common words, by spelling only: by sound alone they would be guesses.
+  for (const def of more) {
+    // Spelled as usual, and in the kanji of a word that is more often left in kana.
+    for (const spelling of [def[0], def[3]]) if (spelling && !written.has(spelling)) written.set(spelling, dict.asWord(def));
+  }
+  built = { size: words.length, more: more.length, written, read };
   return built;
 }
 

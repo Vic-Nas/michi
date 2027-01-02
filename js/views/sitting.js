@@ -21,7 +21,7 @@ export function show(root, { go }) {
   if (!session.pending()) { go('today'); return null; }
   let nextBreak = session.pending().activeMs + BREAK_EVERY_MS;
   // How much can be read now, to show what the sitting added.
-  const readableBefore = sentences.readable(0).length;
+  const readableBefore = sentences.withinReach().length;
   const stampsBefore = new Set(stamps().filter(s => s.earned).map(s => s.id));
 
   const title = h('div', { class: 'blocktitle' });
@@ -139,7 +139,7 @@ export function show(root, { go }) {
     title.textContent = 'Done';
     bar.value = 1;
     const accuracy = s.answered ? Math.round(100 * s.right / s.answered) : null;
-    const readable = sentences.readable(0).length;
+    const readable = sentences.withinReach().length;
     const gained = readable - readableBefore;
     const fresh = stamps().filter(x => x.earned && !stampsBefore.has(x.id));
     chime('done');
@@ -148,7 +148,7 @@ export function show(root, { go }) {
       h('p', null, `${fmtMinutes(s.activeMs)} of practice, ${s.answered} answers${accuracy === null ? '' : `, ${accuracy}% right`}.`),
       s.learned ? h('p', null, `${s.learned} new things met.`) : '',
       readable ? h('p', { class: 'reach' }, h('strong', null, String(readable)),
-        ` sentences are now within your reach${gained > 0 ? `, ${gained} more than when you started` : ''}.`) : '',
+        ` sentences are now made of words you know${gained > 0 ? `, ${gained} more than when you started` : ''}.`) : '',
       fresh.length ? h('div', null, h('h3', null, fresh.length > 1 ? 'New stamps' : 'A new stamp'),
         h('div', { class: 'stamps' }, fresh.map(x => h('div', null, hanko(x.mark, true), x.title)))) : '',
       button('Back to today', () => go('today')),

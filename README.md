@@ -17,11 +17,15 @@ speaking and writing. Open the link, choose how much time you have, and start.
 - Fits the time you have. Set minutes for each weekday, stop at any point and resume later.
 - Trains your ear on the sounds that are easy to mix up, and practises prices, times, menus,
   signs and departure boards.
-- Reads your own Japanese: paste a line, tap any word, and learn the new ones.
+- Reads your own Japanese: paste a line, tap any word, and learn the new ones. A full
+  Japanese-English dictionary is behind it.
+- Does not stop when the units run out: lessons carry on with the next most used words, about
+  twenty thousand of them.
 - Shows progress as understanding: how many real sentences are now within your reach.
 - Checks handwriting on the phone: number of strokes, order, direction, shape, and the small
   differences between look-alike characters.
-- Records your voice so you can compare it with a model, and grades the flow: speed, time to
+- Records your voice so you can compare it with a model, checks with your phone's speech
+  recognition that you were understood (if you allow it), and grades the flow: speed, time to
   start and pauses. It also tracks how fast you read.
 - Has a level check for people who already know some Japanese.
 - Works offline once opened, and without an account.
@@ -97,12 +101,12 @@ A personal Google account can send about 100 of these emails a day.
 
 | Path | What |
 |---|---|
-| `content/` | Course stages and units as JSON |
+| `content/` | Course stages and units as JSON, and the dictionary in `content/dict/` |
 | `js/` | The app (plain JavaScript modules) |
 | `js/views/`, `js/ex/` | Screens and exercises |
 | `firestore.rules` | Who may read and write what |
 | `apps-script/` | Reminder emails |
-| `tools/` | Content check, dataset importer and icon generator |
+| `tools/` | Content check, dataset importers, study simulations and icon generator |
 
 ## Licence
 
