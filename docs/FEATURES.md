@@ -19,9 +19,13 @@
 - Shows progress as understanding: how many real sentences are now within your reach.
 - Checks handwriting on the phone: number of strokes, order, direction, shape, and the small
   differences between look-alike characters.
-- Records your voice so you can compare it with a model, checks with your phone's speech
-  recognition that you were understood (if you allow it), and grades the flow: speed, time to
-  start and pauses. It also tracks how fast you read.
+- Checks every sound you say, if you download the checker (about 130 MB, once): which kana came
+  out differently, vowels cut short or drawn out, a missed small っ or ん. It runs on the phone,
+  so your voice goes nowhere. For single words it also draws your pitch against the word's
+  melody.
+- Records your voice so you can compare it with a model, and grades the flow: speed, time to
+  start and pauses. Without the checker it can ask your phone's speech recognition whether you
+  were understood. It also tracks how fast you read.
 - Has a level check for people who already know some Japanese.
 - Works offline once opened, and without an account.
 - Optional, with a Google sign-in: progress on several devices, reminder emails, and short

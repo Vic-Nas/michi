@@ -1,12 +1,15 @@
 // Offline support. Online, the network always wins, so updates arrive at once; the copy kept
 // here is used when the network is missing or slow.
 
-const CACHE = 'michi-v17';
+const CACHE = 'michi-v18';
+// The speech model and what runs it (js/hear.js): large, and unchanged by updates.
+const VOICE = 'michi-voice';
+const RUNTIME = /cdn\.jsdelivr\.net\/npm\/onnxruntime-web@/;
 const FOREVER = /cdn\.jsdelivr\.net\/gh\/KanjiVG|www\.gstatic\.com\/firebasejs\/|\/data\/strokes\//;
 
 const SHELL = [
-  './', './index.html', './css/app.css', './admin.html', './css/admin.css', './manifest.webmanifest', './icons/icon.svg', './content/course.json', './content/classes.json',
-  ...['main', 'util', 'kana', 'fsrs', 'db', 'state', 'content', 'srs', 'planner', 'pitch', 'session', 'placement', 'audio',
+  './', './index.html', './css/app.css', './admin.html', './css/admin.css', './manifest.webmanifest', './icons/icon.svg', './content/course.json', './content/classes.json', './content/accent.json',
+  ...['main', 'util', 'kana', 'fsrs', 'db', 'state', 'content', 'srs', 'planner', 'pitch', 'hear', 'hear-model', 'hear-worker', 'sounds', 'ex/heard', 'session', 'placement', 'audio',
     'strokes', 'ui', 'report', 'fluency', 'keep', 'model', 'sentences', 'director', 'config', 'cloud', 'ai', 'admin', 'grading/handwriting', 'ex/render', 'ex/questions', 'ex/pad',
     'art', 'sfx', 'stamps', 'ears', 'life', 'text', 'conjugate', 'lexicon', 'dict', 'maker', 'patterns', 'views/library', 'views/text', 'views/today', 'views/sitting', 'views/course', 'views/progress', 'views/onboarding', 'views/settings',
   ].map(name => `./js/${name}.js`),
@@ -31,7 +34,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    for (const name of await caches.keys()) if (name !== CACHE) await caches.delete(name);
+    for (const name of await caches.keys()) if (name !== CACHE && name !== VOICE) await caches.delete(name);
     await self.clients.claim();
   })());
 });
@@ -50,8 +53,8 @@ async function networkFirst(request) {
   }
 }
 
-async function cacheFirst(request) {
-  const cache = await caches.open(CACHE);
+async function cacheFirst(request, name = CACHE) {
+  const cache = await caches.open(name);
   const hit = await cache.match(request);
   if (hit) return hit;
   const response = await fetch(request);
@@ -62,7 +65,8 @@ async function cacheFirst(request) {
 self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET') return;
-  if (FOREVER.test(request.url)) event.respondWith(cacheFirst(request));
+  if (RUNTIME.test(request.url)) event.respondWith(cacheFirst(request, VOICE));
+  else if (FOREVER.test(request.url)) event.respondWith(cacheFirst(request));
   else if (new URL(request.url).origin === location.origin) event.respondWith(networkFirst(request));
   // Everything else, Google's services included, goes straight to the network.
 });

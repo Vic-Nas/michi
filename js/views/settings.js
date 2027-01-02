@@ -7,6 +7,7 @@ import * as srs from '../srs.js';
 import * as session from '../session.js';
 import { leapSteps } from '../planner.js';
 import { voices, speak } from '../audio.js';
+import { setting as hearSetting } from '../ex/heard.js';
 import { button, goalChips, saveCopy, restoreCopy } from '../ui.js';
 import { PACES } from '../director.js';
 import { VERSION } from '../config.js';
@@ -61,7 +62,8 @@ export function show(root, ctx) {
     goalChips(() => state.prefs().goals, goals => { set({ goals }); again(); }),
     select('Pace of new things', prefs.pace, Object.entries(PACES).map(([k, [label]]) => [k, label]), v => set({ pace: v })),
     toggle('I can’t speak aloud', prefs.quiet, v => set({ quiet: v }), 'Leaves out speaking.'),
-    toggle('Check what I say', prefs.recognise, v => set({ recognise: v, recogniseAsked: true }), 'Your phone’s speech recognition, which sends your voice to Apple or Google.'),
+    hearSetting(),
+    toggle('Check with my phone’s recognition', prefs.recognise, v => set({ recognise: v, recogniseAsked: true }), 'Used without the sound check. Sends your voice to Apple or Google.'),
     toggle('I can’t play sound', prefs.silent, v => set({ silent: v }), 'Leaves out listening.'),
     toggle('No handwriting', prefs.noDraw, v => set({ noDraw: v }), 'Leaves out drawing characters.'),
     select('Handwriting check', prefs.strict, [['lenient', 'Gentle: shape only'], ['normal', 'Normal: shape, order, direction'], ['strict', 'Strict']], v => set({ strict: v })),

@@ -153,9 +153,20 @@ tapped r and ん with their nearest French sounds.
 ## 10. Grading without AI
 
 Choices, ordering and typing are exact, with accepted variants. Handwriting is compared with
-KanjiVG reference strokes: number, order, direction and shape. Speaking is self-compared with a
-model, helped by timing and, where the phone offers it, speech recognition as a hint. AI never
-passes or fails anyone.
+KanjiVG reference strokes: number, order, direction and shape. AI never passes or fails anyone.
+
+Speaking is checked sound by sound by a small model that runs on the phone, after one download.
+It was trained on native recordings and names what differed: a sound, a vowel's length, a small
+っ or ん. It was chosen over the alternatives: speech recognition writes down the words it
+expects and forgives too much, a recording made by a machine voice measures how unlike that
+voice the learner is, and the paid scoring services need a secret key, which a free static site
+cannot hold. Without the model, the phone's recognition and the learner's own ear do the job.
+For single words the pitch is drawn against the dictionary's melody, as advice only.
+
+What was measured, in a desktop browser, not yet on a phone: 16 recordings by five native
+speakers came through with every sound right and another line was rejected, each of a dozen
+slips planted in the expected line was named, and 12 of 13 words cut from those sentences
+matched their melody.
 
 ## 11. AI, accounts and owner
 
@@ -180,7 +191,8 @@ Each part ends in a working app.
 ## 13. Limits to be open about
 
 - Reaching the top level takes thousands of hours. The app shows pace and never promises a date.
-- The phone cannot truly grade pronunciation. A person still does it better.
+- The sound check knows which sounds came out, not how pleasant the accent is. A person still
+  judges that better.
 - Voices are the phone's own, and their quality varies.
 - Later stages come from open data and are less polished than the first three.
 - Anime itself cannot be shipped. Your own text is the bridge to it.

@@ -21,6 +21,8 @@ import { conjugate, mistakes } from './conjugate.js';
 import { createPlacement, apply } from './placement.js';
 import * as dict from './dict.js';
 import * as pitch from './pitch.js';
+import * as sounds from './sounds.js';
+import { VOCAB } from './hear-model.js';
 import { measure } from './audio.js';
 import { unknownShare } from './ai.js';
 import * as fluency from './fluency.js';
@@ -69,6 +71,28 @@ test('melody: beats, patterns and a traced voice', () => {
   equal(pitch.judge(heard(150, 120, 118), 1).verdict, 'good', 'high then low');
   equal(pitch.judge(heard(130, 131, 130), 1).verdict, 'flat', 'no movement');
   equal(pitch.judge([null, null, 1], 1).verdict, 'unclear', 'too little');
+});
+
+test('sound check: what differs is named, and nothing else', () => {
+  // A stand-in for the model's output: each phone for three frames, then a gap.
+  const heard = (phones, frames = 3) => {
+    const ids = phones.split(' ').flatMap(p => [...new Array(frames).fill(VOCAB.indexOf(p)), 0]);
+    const logp = new Float32Array(ids.length * VOCAB.length).fill(-20);
+    ids.forEach((id, t) => { logp[t * VOCAB.length + id] = -0.01; });
+    return logp;
+  };
+  const said = (line, phones) => sounds.judge(line, heard(phones), VOCAB);
+  equal(said('こんにちは。', 'k o N n i ch i w a').notes, [], 'は as the particle');
+  equal(said('こうこう', 'k o o k o o').notes, [], 'long vowels');
+  equal(said('です', 'd e s U').notes, [], 'a whispered vowel');
+  equal(said('こうこう', 'k o k o').notes, ['Hold こ for two beats.', 'Hold こ for two beats.'], 'cut short');
+  equal(said('とって', 't o t e').notes, ['Stop for a beat at the small っ, after と.']);
+  equal(said('はだか', 'h a t a k a').notes, ['だ sounded like た.']);
+  equal(said('いそ', 'i i s o').notes, ['い was held too long.']);
+  equal(said('ほん', 'h o').notes, ['The ん got lost.']);
+  ok(said('はさみをとってください', 'k o N n i ch i w a').score < 0.5, 'another line altogether');
+  equal(said('ねこ', 'n e k o').beats.map(b => b.ok), [true, true]);
+  equal(said('ねこ', 'n e k o').spans, [[0, 8], [8, 22]], 'where each beat sits');
 });
 
 export async function run() {

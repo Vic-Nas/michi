@@ -61,14 +61,21 @@ export function track(samples, rate) {
       running += sum;
       d[tau] = running ? sum * tau / running : 1;
     }
+    // The first clear period, or failing that the best one, if it is not too poor: breathy and
+    // low voices are rarely clear.
+    let pick = 0;
     for (let tau = shortest; tau < longest; tau++) {
-      if (d[tau] >= 0.15) continue;
-      while (tau + 1 < longest && d[tau + 1] < d[tau]) tau++;
-      const a = d[tau - 1], b = d[tau], c = d[tau + 1];
-      const bend = a - 2 * b + c;
-      return sr / (tau + (bend ? (a - c) / (2 * bend) : 0));
+      if (d[tau] < 0.15) {
+        while (tau + 1 < longest && d[tau + 1] < d[tau]) tau++;
+        pick = tau;
+        break;
+      }
+      if (d[tau] < 0.35 && (!pick || d[tau] < d[pick])) pick = tau;
     }
-    return null;
+    if (!pick) return null;
+    const a = d[pick - 1], b = d[pick], c = d[pick + 1];
+    const bend = a - 2 * b + c;
+    return sr / (pick + (bend ? (a - c) / (2 * bend) : 0));
   });
   // Fold back jumps of an octave, which are the usual mistake, then drop single spikes.
   const middle = median(raw.filter(Boolean));
@@ -76,18 +83,26 @@ export function track(samples, rate) {
   return folded.map((f, i) => (f ? median(folded.slice(Math.max(0, i - 2), i + 3).filter(Boolean)) : null));
 }
 
-/** Semitones above or below the speaker's middle for each of n beats, null where unvoiced. */
-export function perMora(hz, n) {
+const semitones = (parts, middle) => parts.map(p => (p.length ? 12 * Math.log2(median(p) / middle) : null));
+
+/**
+ * Semitones above or below the speaker's middle for each of n beats, null where unvoiced.
+ * `spans` says where each beat sits, in 20 ms frames, when the speech model has found it;
+ * without them the voiced stretch is cut into equal parts.
+ */
+export function perMora(hz, n, spans) {
+  if (spans) {
+    const parts = spans.map(s => (s ? hz.slice(s[0] * 2, s[1] * 2).filter(Boolean) : []));
+    const all = parts.flat();
+    return all.length ? semitones(parts, median(all)) : [];
+  }
   const first = hz.findIndex(Boolean);
   if (first < 0 || !n) return [];
   let last = hz.length - 1;
   while (!hz[last]) last--;
   const span = hz.slice(first, last + 1);
   const middle = median(span.filter(Boolean));
-  return Array.from({ length: n }, (_, i) => {
-    const part = span.slice(Math.floor(i * span.length / n), Math.ceil((i + 1) * span.length / n)).filter(Boolean);
-    return part.length ? 12 * Math.log2(median(part) / middle) : null;
-  });
+  return semitones(Array.from({ length: n }, (_, i) => span.slice(Math.floor(i * span.length / n), Math.ceil((i + 1) * span.length / n)).filter(Boolean)), middle);
 }
 
 function fit(values, shape) {
@@ -104,20 +119,28 @@ function fit(values, shape) {
 
 /**
  * How the beats compare with the expected pattern: 'good', 'other' (with the pattern it sounded
- * like), 'flat', or 'unclear' when there is too little to go on.
+ * like), 'flat', or 'unclear' when there is too little to go on. `beats`, when given, lets a
+ * fall come one beat late where it follows a long vowel or ん, as it does in natural speech.
  */
-export function judge(values, k) {
+export function judge(values, k, beats = []) {
   const n = values.length;
   const heard = values.filter(v => v !== null);
   if (n < 2 || heard.length < 2 || heard.length < n - 1) return { verdict: 'unclear' };
-  if (Math.max(...heard) - Math.min(...heard) < 1.2) return { verdict: 'flat' };
-  // Within one word, no fall and a fall after the last beat sound the same.
-  const expected = fit(values, pattern(n, k));
+  // With no fall in the word (or one only after it), all that matters is that it does not fall.
+  // The small rise at the start is often missing in running speech.
+  if (k === 0 || k >= n) {
+    let top = -Infinity, drop = 0;
+    for (const v of heard) { top = Math.max(top, v); drop = Math.max(drop, top - v); }
+    if (drop < 3) return { verdict: 'good' };
+  } else if (Math.max(...heard) - Math.min(...heard) < 1.2) return { verdict: 'flat' };
+  const fits = c => fit(values, pattern(n, c));
   let best = 0, score = -2;
   for (let c = 0; c < n; c++) {
-    const f = fit(values, pattern(n, c));
+    const f = fits(c);
     if (f > score) { score = f; best = c; }
   }
+  const late = k > 0 && k + 1 < n && /^[ーうんい]$/.test(beats[k] ?? '') ? fits(k + 1) : -1;
+  const expected = Math.max(fits(k >= n ? 0 : k), late);
   return expected > 0 && expected >= score - 0.15 ? { verdict: 'good' } : { verdict: 'other', best };
 }
 
@@ -128,17 +151,23 @@ export function describe(beats, k) {
   return `Rise after ${beats[0]}, and drop after ${beats[k - 1]}.`;
 }
 
-/** Trace a recording of a word. Resolves to null if the phone cannot read its own recording. */
-export async function analyse(blob, marked) {
+/** How the melody of a recorded word compares, or null if the word has no known pattern. */
+export function compare(samples, rate, marked, spans) {
   const beats = morae(reading(marked).replace(/[〜～]/g, ''));
   const k = accentOf(marked);
+  if (k === null || beats.length < 2) return null;
+  const values = perMora(track(samples, rate), beats.length, spans?.length === beats.length ? spans : null);
+  return { beats, k, values, ...judge(values, k, beats) };
+}
+
+/** The same from a recording, when the speech model is not there to say where the beats are. */
+export async function analyse(blob, marked) {
   const Ctx = globalThis.AudioContext ?? globalThis.webkitAudioContext;
-  if (k === null || beats.length < 2 || !Ctx) return null;
+  if (accentOf(marked) === null || !Ctx) return null;
   const ctx = new Ctx();
   try {
     const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
-    const values = perMora(track(audio.getChannelData(0), audio.sampleRate), beats.length);
-    return { beats, k, values, ...judge(values, k) };
+    return compare(audio.getChannelData(0), audio.sampleRate, marked);
   } catch {
     return null;
   } finally {

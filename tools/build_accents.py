@@ -51,7 +51,7 @@ def main():
     path = ROOT / "course.json"
     text = path.read_text(encoding="utf-8")
     if '"accents"' not in text:
-        path.write_text(text.replace("{", '{"accents": true, ', 1), encoding="utf-8")
+        path.write_text(text.replace("{\n", '{\n "accents": true,\n', 1), encoding="utf-8")
     print(len(out), "words with a pattern")
 
 

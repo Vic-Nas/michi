@@ -6,7 +6,7 @@ speaking and writing. [Open it](https://vic-nas.github.io/michi/), choose how mu
 - Picks what comes next from what you are forgetting and what you want Japanese for.
 - Teaches kana, words, kanji and grammar to about the top exam level, then carries on from a
   dictionary.
-- Checks your handwriting, and that you were understood when you speak.
+- Checks your handwriting, and every sound you say, on the phone itself.
 - Works offline and without an account.
 
 ## Docs

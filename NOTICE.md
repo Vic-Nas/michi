@@ -9,6 +9,17 @@ from other people and keeps its own licence.
   Jarrett Ye and the open spaced repetition community, implemented here.
 - Firebase JavaScript SDK, © Google, Apache License 2.0. Loaded from Google's servers when
   accounts are set up.
+- The sound check uses
+  [japanese-hubert-base-phoneme-ctc](https://huggingface.co/prj-beatrice/japanese-hubert-base-phoneme-ctc)
+  by prj-beatrice (Apache License 2.0), fine-tuned from rinna's Japanese HuBERT on the ReazonSpeech
+  recordings, in the 8-bit ONNX form published with
+  [charsiu-js](https://huggingface.co/mnaoizyyy/charsiu-js-models), and run with
+  [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT). Both are downloaded only if
+  you ask for the check.
+- `content/accent.json`, where the pitch falls in each word, is taken from
+  [Kanjium](https://github.com/mifunetoshiro/kanjium) by Uros O.
+  ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), cut down to the words of
+  the course and the common dictionary words. See `tools/build_accents.py`.
 
 ## Open data in the course
 

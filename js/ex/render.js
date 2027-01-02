@@ -9,6 +9,8 @@ import { item as itemById, unitById, sentencesFor, course, storyOf } from '../co
 import { plain, reading, matchesJapanese, likeness, toRomaji, romajiToKana, withEnding } from '../kana.js';
 import { jp, romaji, sayButton, button, autoplay, feedback, prose } from '../ui.js';
 import * as pitch from '../pitch.js';
+import * as hear from '../hear.js';
+import * as heardView from './heard.js';
 import { speak, autoSpeak, quiet, stopSpeaking, canSpeak, canRecord, record, canRecognise, recognise } from '../audio.js';
 import { scene, portrait, icon, maru, batsu } from '../art.js';
 import { chime } from '../sfx.js';
@@ -905,6 +907,9 @@ function remember(target, en, said) {
 // both at once, and then the check matters more than the recording.
 let deaf = 0;
 
+// The sound check failed to run here: do not keep trying during this visit.
+let earFailed = false;
+
 // The expected melody as dots, high or low, and the learner's own drawn over it. It is advice:
 // nothing is graded on it.
 function melodyCard({ beats, k, values, verdict, best }) {
@@ -934,8 +939,9 @@ function melodyCard({ beats, k, values, verdict, best }) {
     h('p', { class: 'note' }, 'Dots are the melody to aim for, the line is yours. This check is new and can be wrong.'));
 }
 
-// Record, and have the phone write down what it heard: understood or not is its call, with the
-// learner able to overrule it. Timing is measured and graded for flow.
+// Record, and check what was said: sound by sound with the model on the phone when it is there,
+// else by what the phone's speech recognition writes down. The learner can overrule either.
+// Timing is measured and graded for flow.
 function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, word }) {
   const after = h('div');
   const text = plain(target);
@@ -944,6 +950,7 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, wor
   let recording = null;
   let listening = null;
   let gone = false;
+  let ears = false;
 
   const answer = () => h('div', null, h('p', null, 'One way to say it:'), h('div', { class: 'big' }, jp(target, { ruby: 'always' })), sayButton(target) ?? '');
   const judge = (measured, fluency) => h('div', { class: 'row' },
@@ -960,13 +967,14 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, wor
     return h('div', null, h('p', { class: 'note' }, why), show);
   };
 
-  const checking = () => canRecognise() && state.prefs().recognise;
+  const checking = () => !ears && canRecognise() && state.prefs().recognise;
   const live = () => { mic.textContent = '⏹ Stop'; mic.classList.add('live'); };
 
   const mic = button('🎙 Record', async () => {
     if (recording || listening) return finish();
     waited = Date.now() - opened;
     if (checking() && state.prefs().recogniseAlone) {
+      // No recording alongside: this phone cannot do both.
       listening = recognise();
       if (listening) return live();
     }
@@ -1004,16 +1012,48 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, wor
       `started after ${(flow.start / 1000).toFixed(1)} s`,
       flow.pauses ? `${flow.pauses} pause${flow.pauses > 1 ? 's' : ''}` : 'no pauses',
     ] : [`${(result.totalMs / 1000).toFixed(1)} s`, 'too short to judge the flow'];
+    const player = result ? h('audio', { controls: true, src: result.url }) : '';
+    let sounds = null;
+    if (ears && result?.heard) {
+      const status = h('p', { class: 'note' }, 'Listening closely…');
+      clear(after).append(player, status);
+      try {
+        await hear.load((got, total) => { status.textContent = heardView.progress(got, total); });
+        status.textContent = 'Listening closely…';
+        sounds = await hear.listen(result.blob, reading(target));
+      } catch (err) {
+        console.warn('Sound check', err);
+        earFailed = true;
+        ears = false;
+      }
+      if (gone) return;
+    }
     const came = Math.max(0, ...heard.map(x => (matchesJapanese(x, [target]) ? 1 : likeness(x, target))));
     const understood = came >= 0.9;
     const own = () => [h('p', null, result ? 'Compare the two. How close were you?' : 'How close were you?'), judge(measured, result?.heard ? result : null)];
     const verdict = h('div');
     const melody = h('div');
-    if (word && result?.heard) pitch.analyse(result.blob, target).then(m => { if (m) melody.append(melodyCard(m)); });
-    if (understood) {
+    if (word && sounds) {
+      const m = pitch.compare(sounds.samples, 16000, target, sounds.spans);
+      if (m) melody.append(melodyCard(m));
+    } else if (word && result?.heard) {
+      pitch.analyse(result.blob, target).then(m => { if (m) melody.append(melodyCard(m)); });
+    }
+    // Continue on the checker's word, unless the learner says it got them wrong.
+    const passed = title => {
       const accept = button('Continue', () => { remember(target, en, true); ctx.done({ counted: true, ungraded: true, correct: true, measured: measured && { ...measured, close: 1 }, fluency: result?.heard ? result : null }); });
       const overrule = button('That is not what I said', () => clear(verdict).append(...own()), 'ghost');
-      verdict.append(h('p', null, h('strong', null, 'Your phone understood you.')), h('div', { class: 'row' }, accept, overrule));
+      verdict.append(h('p', null, h('strong', null, title)), h('div', { class: 'row' }, accept, overrule));
+    };
+    if (sounds) {
+      if (sounds.score < 0.5) verdict.append(h('p', null, 'That did not sound like this line. Try again, or judge for yourself.'), ...own());
+      else {
+        verdict.append(heardView.found(sounds));
+        if (!sounds.notes.length && sounds.score >= 0.9) passed('Every sound came through.');
+        else verdict.append(h('p', { class: 'note' }, 'Try again, or judge for yourself.'), ...own());
+      }
+    } else if (understood) {
+      passed('Your phone understood you.');
     } else {
       verdict.append(
         heard.length ? h('p', null, came >= 0.6 ? 'Most of it came through. ' : 'Not understood yet. ', 'It heard: ', h('span', { lang: 'ja' }, heard[0])) : '',
@@ -1024,7 +1064,7 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, wor
     }
     clear(after).append(
       reveal ? answer() : '',
-      result ? h('audio', { controls: true, src: result.url }) : '',
+      player,
       flow ? h('p', null, 'Flow: ', h('strong', null, flow.level)) : '',
       melody,
       facts.length ? h('p', { class: 'note' }, facts.join(' · ')) : '',
@@ -1035,17 +1075,34 @@ function speakingScreen(host, ctx, { ask, shown, target, en, before, reveal, wor
   }
 
   // Asked once, where it matters, not left to be found among the settings.
-  const offer = canRecognise() && canRecord() && !state.prefs().recognise && !state.prefs().recogniseAsked ? h('div', { class: 'card' },
-    h('p', null, h('strong', null, 'Should your phone check what you say?')),
-    h('p', { class: 'note' }, 'It uses your phone’s speech recognition, which sends your voice to Apple or Google. You can change this in settings.'),
-    h('div', { class: 'row' },
-      button('Yes, check me', () => { state.setPrefs({ recognise: true, recogniseAsked: true }); offer.remove(); }),
-      button('No thanks', () => { state.setPrefs({ recogniseAsked: true }); offer.remove(); }, 'ghost'))) : '';
+  const offers = h('div');
+  const askRecognition = () => {
+    if (!canRecognise() || state.prefs().recognise || state.prefs().recogniseAsked) return;
+    const card = h('div', { class: 'card' },
+      h('p', null, h('strong', null, 'Should your phone check what you say?')),
+      h('p', { class: 'note' }, 'It uses your phone’s speech recognition, which sends your voice to Apple or Google. You can change this in settings.'),
+      h('div', { class: 'row' },
+        button('Yes, check me', () => { state.setPrefs({ recognise: true, recogniseAsked: true }); card.remove(); }),
+        button('No thanks', () => { state.setPrefs({ recogniseAsked: true }); card.remove(); }, 'ghost')));
+    offers.append(card);
+  };
+  if (canRecord()) {
+    hear.installed().then(there => {
+      if (gone) return;
+      if (there) {
+        ears = !earFailed;
+        // Ready the model while the learner reads the line.
+        if (ears) hear.load().catch(() => {});
+      } else if (hear.canHear() && !heardView.asked()) {
+        offers.append(heardView.offer(yes => { if (yes) ears = true; else askRecognition(); }));
+      } else askRecognition();
+    });
+  }
 
   host.append(
     h('div', { class: 'prompt' }, h('div', { class: 'ask' }, ask), shown),
     before ?? '',
-    offer,
+    offers,
     canRecord() ? mic : unrecorded('This browser cannot record. Say it aloud anyway.'),
     skipRow(ctx, "Can't talk now", 'speak'),
     after,
