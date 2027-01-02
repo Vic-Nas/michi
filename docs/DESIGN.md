@@ -165,7 +165,7 @@ For single words the pitch is drawn against the dictionary's melody, as advice o
 
 What was measured, in a desktop browser, not yet on a phone: 16 recordings by five native
 speakers came through with every sound right and another line was rejected, each of a dozen
-slips planted in the expected line was named, and 12 of 13 words cut from those sentences
+slips planted in the expected line was named, and 11 of 12 words cut from those sentences
 matched their melody.
 
 ## 11. AI, accounts and owner

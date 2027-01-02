@@ -21,7 +21,11 @@ fully on each phone, with no accounts and no AI.
 ### Accounts, sync and AI (Firebase, free Spark plan)
 
 1. Create a Firebase project and add a web app to it.
-2. Put the web app's settings in `js/config.js` (`firebaseConfig`). They are public by design.
+2. Put the web app's settings in `js/config.js` (`firebaseConfig`). They are public by design:
+   every visitor's browser needs them, so a build secret would not hide them. GitHub will still
+   flag the `apiKey`. Close that alert as "won't fix" and do not revoke the key. What protects
+   the project is `firestore.rules`, App Check on AI Logic, and keeping the Generative Language
+   API out of the key's allowed APIs.
 3. Authentication: enable the Google provider and add your Pages domain to the authorised
    domains. In the Google Cloud console, open the OAuth client Firebase created for the web,
    add the app's address (for example `https://you.github.io`) as a JavaScript origin, and add
