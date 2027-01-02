@@ -1,6 +1,6 @@
 // Your own Japanese: paste it, tap any word, and learn the ones that are new.
 
-import { h, clear, toast } from '../util.js';
+import { h, clear, toast, scrollPage } from '../util.js';
 import * as state from '../state.js';
 import * as srs from '../srs.js';
 import * as session from '../session.js';
@@ -34,7 +34,7 @@ export function show(root, { go }) {
   const list = () => {
     const entries = state.texts().filter(s => s.t !== current);
     clear(older).append(entries.length ? h('h2', null, 'Earlier texts') : '', ...entries.map(s => h('div', { class: 'row saved' },
-      h('button', { type: 'button', class: 'choice', lang: 'ja', onclick: () => { box.value = s.t; read(); scrollTo(0, 0); } }, s.t.split('\n')[0].slice(0, 40)),
+      h('button', { type: 'button', class: 'choice', lang: 'ja', onclick: () => { box.value = s.t; read(); scrollPage(); } }, s.t.split('\n')[0].slice(0, 40)),
       h('button', { type: 'button', class: 'link small', onclick: () => { state.removeText(s.t); list(); } }, 'Remove'))));
   };
 

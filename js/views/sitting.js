@@ -1,5 +1,5 @@
 import { keepCard } from '../keep.js';
-import { h, clear, fmtMinutes } from '../util.js';
+import { h, clear, fmtMinutes, scrollPage } from '../util.js';
 import * as session from '../session.js';
 import * as state from '../state.js';
 import * as cloud from '../cloud.js';
@@ -79,7 +79,7 @@ export function show(root, { go }) {
     const box = h('div');
     clear(host).append(notice ? h('p', { class: 'banner' }, notice) : '', box);
     session.shown();
-    scrollTo(0, 0);
+    scrollPage();
     const mine = ++drawn;
     const undo = render(box, now.step, ctx);
     if (mine !== drawn) { undo?.(); return; }
@@ -137,7 +137,7 @@ export function show(root, { go }) {
       rest.length > 2 ? showAll : '',
       reached ? '' : button('Stop for now', () => summary(session.finish()), 'text'),
     );
-    scrollTo(0, 0);
+    scrollPage();
   }
 
   function summary(s) {
@@ -173,7 +173,7 @@ export function show(root, { go }) {
       }, 'ghost'),
     ));
     keepCard(host);
-    scrollTo(0, 0);
+    scrollPage();
   }
 
   if (session.current()) step();

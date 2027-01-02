@@ -1,6 +1,6 @@
 // Starts the app: loads the learner's data and the course, then shows the screen in the address.
 
-import { h, clear, toast } from './util.js';
+import { h, clear, toast, scrollPage } from './util.js';
 import * as state from './state.js';
 import * as content from './content.js';
 import * as dict from './dict.js';
@@ -69,7 +69,7 @@ function render() {
     if (on) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  scrollTo(0, 0);
+  scrollPage();
   document.title = NAMES[route] ? `${NAMES[route]} · Michi` : 'Michi: learn Japanese from zero';
   try {
     const result = ROUTES[route](root, { go, param, app });
@@ -135,12 +135,18 @@ async function boot() {
     return;
   }
   if (returning) await welcomeBack();
-  addEventListener('hashchange', () => {
+  // A new screen is read from its top, not from where the last one was left, and the arrow keys
+  // scroll it.
+  const enter = () => {
     render();
-    // A new screen is read from its top, not from where the last one was left.
     if (!root.contains(document.activeElement)) { root.tabIndex = -1; root.focus({ preventScroll: true }); }
-  });
-  render();
+  };
+  addEventListener('hashchange', enter);
+  enter();
+  // An iPhone pushes the whole page up for its keyboard, and may leave it there.
+  addEventListener('focusout', () => setTimeout(() => {
+    if (!document.activeElement?.matches('input, textarea, select')) window.scrollTo(0, 0);
+  }, 100));
   const notSaving = () => toast('This browser is not saving data. Progress will be lost when you close it.');
   if (!db.persistent) notSaving();
   db.watch(notSaving);

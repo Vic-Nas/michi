@@ -78,6 +78,11 @@ export function uniqueBy(list, key) {
   });
 }
 
+/** Everything scrolls inside #app, never the page (see css/app.css). */
+const pageBody = () => document.getElementById('app');
+export const scrolled = () => pageBody().scrollTop;
+export const scrollPage = (y = 0) => { pageBody().scrollTop = y; };
+
 export function fmtMinutes(ms) {
   const m = Math.round(ms / 60000);
   if (m < 60) return `${m} min`;

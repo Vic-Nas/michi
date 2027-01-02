@@ -1,4 +1,4 @@
-import { h, clear, toast } from '../util.js';
+import { h, clear, toast, scrollPage } from '../util.js';
 import * as state from '../state.js';
 import * as cloud from '../cloud.js';
 import * as q from '../ex/questions.js';
@@ -18,7 +18,7 @@ export function show(root, { go, param }) {
   if (state.profile()?.onboarded && !['why', 'time'].includes(param)) return void go('today', undefined, true);
   const main = h('div', { class: 'onboarding' });
   clear(root).append(main);
-  const page = (...kids) => { clear(main).append(...kids.filter(Boolean)); scrollTo(0, 0); };
+  const page = (...kids) => { clear(main).append(...kids.filter(Boolean)); scrollPage(); };
 
   // The questions about goals and time wait until after the first sitting: nobody can answer them
   // well before having seen what studying here is like.

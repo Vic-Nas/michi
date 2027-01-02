@@ -26,9 +26,16 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* The page itself never scrolls: #app does, and the tab bar stands below it. A bar pinned over a
+   scrolling page leaves a gap on iPhones, above Safari's toolbar or the edge of an installed app,
+   where the page shows through. Whatever strip the system leaves has the colour of the bar. */
+html { -webkit-text-size-adjust: 100%; background-color: var(--bg); }
 body {
   margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
   background: var(--paper), var(--bg);
   color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -40,10 +47,14 @@ body {
 [hidden] { display: none !important; }
 
 #app {
-  max-width: 36rem;
-  margin: 0 auto;
-  padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(6rem + env(safe-area-inset-bottom));
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: calc(1rem + env(safe-area-inset-top)) max(1rem, calc(50% - 17rem)) 1.5rem;
 }
+/* With no tab bar below it, the page keeps clear of the edge of the screen itself. */
+#app:not(:has(+ #tabs:not([hidden]))) { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
 h1 { font-size: 1.75rem; font-weight: 750; letter-spacing: -0.02em; margin: 0.5rem 0 1rem; line-height: 1.2; }
 h2 { font-size: 1.15rem; margin: 1.25rem 0 0.5rem; line-height: 1.3; }
 h3 { font-size: 1rem; margin: 1rem 0 0.35rem; }
@@ -120,14 +131,12 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 1rem; }
 meter { width: 5rem; height: 0.7rem; }
 
 #tabs {
-  position: fixed;
-  inset: auto 0 0 0;
+  flex: none;
   display: flex;
   justify-content: center;
-  background: var(--card);
+  background: var(--bg);
   border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
-  z-index: 5;
 }
 #tabs a {
   flex: 1;
@@ -347,7 +356,7 @@ button.item:active { background: var(--line); }
 
 .onboarding { text-align: center; }
 .onboarding h2 { font-size: 1.45rem; letter-spacing: -0.01em; }
-#app:has(.welcome) { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+#app:has(.welcome):not(:has(+ #tabs:not([hidden]))) { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
 .welcome { display: flex; flex-direction: column; min-height: calc(100vh - 2rem); min-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 .welcome .hero-mark { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 1.5rem 0.5rem; }
 .welcome h1 { font-size: 2.4rem; margin: 0.25rem 0; }

@@ -4,7 +4,7 @@
 //   ctx.elapsed()                             time on this step, 0 if the app was left
 //   ctx.drop(reason)                          leave out this kind of step for today
 
-import { h, clear, shuffle, rng, toast } from '../util.js';
+import { h, clear, shuffle, rng, toast, scrollPage } from '../util.js';
 import { item as itemById, unitById, course, storyOf } from '../content.js';
 import { plain, reading, matchesJapanese, likeness, toRomaji, withEnding } from '../kana.js';
 import { jp, romaji, sayButton, button, autoplay, feedback, prose, saidLine } from '../ui.js';
@@ -666,7 +666,7 @@ const renderers = {
         });
         questions.append(h('p', { class: 'q' }, question), grid);
       });
-      scrollTo(0, 0);
+      scrollPage();
     };
 
     const stage = h('div', null,

@@ -1,5 +1,5 @@
 /* The owner page reuses the app's look, on a wider sheet with tables. */
-body.admin #app { max-width: 70rem; }
+body.admin #app { padding-left: max(1rem, calc(50% - 34rem)); padding-right: max(1rem, calc(50% - 34rem)); }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
 th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }

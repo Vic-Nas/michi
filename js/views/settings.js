@@ -1,4 +1,4 @@
-import { h, clear, toast } from '../util.js';
+import { h, clear, toast, scrollPage, scrolled } from '../util.js';
 import * as state from '../state.js';
 import * as cloud from '../cloud.js';
 import * as ai from '../ai.js';
@@ -35,7 +35,7 @@ export function show(root, ctx) {
   const { go, app } = ctx;
   const prefs = state.prefs();
   const set = patch => { state.setPrefs(patch); app.applyTheme(); };
-  const again = () => { const at = scrollY; show(root, ctx); scrollTo(0, at); };
+  const again = () => { const at = scrolled(); show(root, ctx); scrollPage(at); };
   const main = h('div', { class: 'settings' }, topbar('Settings', () => go('progress')));
   const group = (title, ...kids) => main.append(
     title ? h('h2', { class: 'grouptitle' }, title) : '',
